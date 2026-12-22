@@ -2,7 +2,7 @@
 
 *Your day. Your path. Your pace.*
 
-**[Open the app](https://blameitonchris.github.io/ADHA/)** · Free to use in your browser · No account required
+**[Open the app](https://blameitonchris.github.io/ADHD/)** · Free to use in your browser · No account required
 
 All Days Have Direction is a daily planner, focus timer, and journal for people who want a little help starting tasks, finding their place after interruptions, and adjusting plans as the day changes.
 
