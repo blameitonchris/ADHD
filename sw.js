@@ -1,4 +1,4 @@
-const files=["assets/allura-latin-400-normal-4sUZKTf1.woff2","assets/dm-sans-latin-wght-normal-Xz1IZZA0.woff2","assets/index-CzmAIlWN.css","assets/index-w6vY8xw_.js","assets/lora-latin-wght-normal-BiLcIKcI.woff2","assets/pinyon-script-latin-400-normal-HCoaxbyT.woff2","compass.svg","icon-192.png","icon-512.png","index.html","manifest.webmanifest","third-party-licenses.txt","valley.webp"], version="0ef9eb8e779e66bd";
+const files=["assets/allura-latin-400-normal-4sUZKTf1.woff2","assets/dm-sans-latin-wght-normal-Xz1IZZA0.woff2","assets/index-CBjlW0WD.css","assets/index-vlzTRMgo.js","assets/lora-latin-wght-normal-BiLcIKcI.woff2","assets/pinyon-script-latin-400-normal-HCoaxbyT.woff2","compass.svg","icon-192.png","icon-512.png","index.html","manifest.webmanifest","third-party-licenses.txt","valley.webp"], version="0e3c53be2a7c7038";
 // files and version are generated from the production output.
 const prefix = 'direction-' + self.registration.scope + '-'
 const name = prefix + version
