@@ -1,6 +1,7 @@
 {
   "name": "ADHD — All Days Have Direction",
-  "short_name": "Direction",
+  "short_name": "ADHD",
+  "id": "./",
   "description": "Your day. Your path. Your pace.",
   "start_url": "./",
   "scope": "./",
