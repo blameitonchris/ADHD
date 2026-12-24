@@ -4,6 +4,7 @@
   "id": "./",
   "description": "Your day. Your path. Your pace.",
   "start_url": "./",
+  "shortcuts": [{"name":"At a Glance","url":"./#glance","icons":[{"src":"icon-192.png","sizes":"192x192"}]}],
   "scope": "./",
   "display": "standalone",
   "theme_color": "#12392e",
