@@ -1,0 +1,20 @@
+;(async()=>{
+ const wait=()=>new Promise(resolve=>setTimeout(resolve,480))
+ const click=async label=>{
+ const b=[...document.querySelectorAll('button')].find(x=>x.textContent.trim()===label)
+ if(!b)throw Error(label)
+ b.click();await wait()
+ }
+ await click('Quick actions')
+ await click('Talk It Out')
+ const t=document.querySelector('textarea')
+ Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(t,'Tomorrow call Sam at 2 pm for 10 minutes and buy apples at Walmart')
+ t.dispatchEvent(new Event('input',{bubbles:true}));await wait()
+ await click('Organize My Thoughts')
+ const c=document.querySelector('[data-guide=approve]')
+ if(!c||c.disabled||!c.innerText.includes('2'))throw Error('review')
+ c.click();await wait();await wait()
+ await click('Quick actions');await click('At a Glance')
+ if(!document.querySelector('.glance7'))throw Error('glance')
+ console.log('PASS WebKitGTK 390x844 reviewed and saved two items and opened At a Glance')
+})().catch(e=>console.error('FAIL '+e))

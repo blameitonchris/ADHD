@@ -1,0 +1,424 @@
+import { Talk } from './Talk'
+import { Mic, Eye, Sparkles } from 'lucide-react'
+import { talkSearch, glanceSearch } from './chapters'
+import { tools, StagePanel } from './Proactive'
+import { useState } from 'react'
+import {
+  Waypoints,
+  Bookmark,
+  BookOpen,
+  Feather,
+  Hourglass,
+  SunMoon,
+  Compass,
+  Search,
+} from 'lucide-react'
+import { Sheet, useApp, type Page } from './context'
+import { Decide, Book, Bridge, Simplify } from './Intelligence'
+import { menu as life } from './Life'
+import { menu as journey } from './Journey'
+import { ProjectForm } from './Projects'
+import { useGuide } from './useGuide'
+import { chapterFor } from './chapters'
+
+const features = [
+  [
+    'decide',
+    'Help Me Decide',
+    Waypoints,
+    'Focus',
+    'I don’t know what to do next',
+    'Compare a few activities that fit the time before your next appointment.',
+    'Today',
+    'Decision Helper',
+  ],
+  [
+    'bridge',
+    'Pick Up Where You Left Off',
+    Bookmark,
+    'Planning',
+    'I forgot what I was working on',
+    'Choose a project to see its last notes and unfinished steps, like the next room to paint.',
+    'Planner → Projects → Open project',
+    'Memory Bridge',
+  ],
+  [
+    'playbook',
+    'My Personal Playbook',
+    BookOpen,
+    'Personal growth',
+    'I want to remember what works',
+    'Save a strategy like starting with two quiet minutes and reflect on how it went.',
+    'Journal',
+    'Personal Playbook',
+  ],
+  [
+    'simplify',
+    'Simplify My Day',
+    Feather,
+    'Planning',
+    'I need a simpler schedule today',
+    'Review a lighter plan with room to rest before approving any changes.',
+    'Today → Quick actions',
+    'Emergency Day',
+  ],
+  [
+    'waiting',
+    'I Have a Few Minutes',
+    Hourglass,
+    'Daily life',
+    'I have time before an appointment',
+    'Enter ten minutes to find a short activity that fits.',
+    'Today → Quick actions',
+    'Waiting Mode',
+  ],
+] as const
+const details = [
+  [
+    'Personal growth',
+    'I want more balance',
+    'Choose a life area like health and set an intention for the week.',
+  ],
+  ['Memories', 'I want to write to my future self', 'Seal a message for your next birthday.'],
+  ['Personal growth', 'I want to try a new habit', 'Test an evening walk and record how you feel.'],
+  [
+    'Planning',
+    'I want to organize my morning',
+    'Build a sequence like breakfast, medication and packing your bag.',
+  ],
+  ['Relationships', 'I want to stay in touch', 'Choose a friend and plan your next check-in.'],
+  [
+    'Personal growth',
+    'I need to see my progress',
+    'Choose or create a project and turn its milestones into a trail.',
+  ],
+  [
+    'Daily life',
+    'I need to go shopping',
+    'Create a shopping trip, add stores and check off groceries on separate lists.',
+  ],
+  [
+    'Memories',
+    'I want to remember an accomplishment',
+    'Save a small win, like making a difficult call, with an optional photo.',
+  ],
+  [
+    'Personal growth',
+    'I want to explain what helps me',
+    'Write a section about the kind of support you prefer on busy days.',
+  ],
+  [
+    'Memories',
+    'I want to revisit my journal',
+    'Group selected memories into a chapter about a move or a new job.',
+  ],
+] as const
+function ChooseProject() {
+  const { d, show } = useApp()
+  return (
+    <Sheet title="Memory Bridge">
+      <p>Choose a project to review its progress and next step, or create one first.</p>
+      {d.projects.map((p) => (
+        <button key={p.id} className="outline" onClick={() => show(<Bridge project={p} />)}>
+          {p.title}
+        </button>
+      ))}
+      <button className="primary" onClick={() => show(<ProjectForm />)}>
+        New project
+      </button>
+    </Sheet>
+  )
+}
+function appearance(go: (p: Page) => void) {
+  go('Settings')
+  requestAnimationFrame(() => {
+    const el = document.querySelector<HTMLElement>('.settings .choices button:last-child')
+    el?.focus()
+    el?.scrollIntoView({ block: 'center' })
+  })
+}
+const normalize = (v: string) =>
+  v
+    .toLowerCase()
+    .replace(/[’']/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+export function Finder() {
+  const { start } = useGuide()
+  const { d, show, go, returnToTour } = useApp()
+  const [q, search] = useState(''),
+    [stage, set] = useState(''),
+    [category, filter] = useState('')
+  const catalog = [
+    ...tools.map(([key, name, Icon, purpose, alias, example]) => ({
+      key,
+      name,
+      Icon,
+      purpose,
+      alias,
+      example,
+      group: 'Proactive Companion',
+      where:
+        key === 'safety'
+          ? 'Settings → Privacy & backups'
+          : key === 'stuck'
+            ? 'Today → Quick actions → Help Me Get Unstuck'
+            : 'Planner',
+      stage: 6,
+      hidden: !!d.proactive?.hidden.includes(key),
+      open: () => show(<StagePanel tool={key} />),
+    })),
+    ...features.map(([key, name, Icon, group, purpose, example, where, alias], i) => ({
+      key,
+      name,
+      Icon,
+      group,
+      purpose,
+      example,
+      where,
+      alias,
+      stage: 3,
+      hidden: d.companion.disabled.includes(key),
+      open: () =>
+        show([<Decide />, <ChooseProject />, <Book />, <Simplify />, <Decide waiting />][i]),
+    })),
+    ...[...life, ...journey].map(([key, name, , Icon, Panel], i) => {
+      const [group, purpose, example] = details[i]
+      return {
+        key,
+        name,
+        Icon,
+        group,
+        purpose,
+        example,
+        alias: '',
+        where:
+          i < 5
+            ? 'Today → Quick actions → My Life'
+            : key === 'errands'
+              ? 'Planner'
+              : 'Journal → My Journey',
+        stage: i < 5 ? 4 : 5,
+        hidden: [...d.life.disabled, ...d.journey.disabled].some((x) => x === key),
+        open: () => show(<Panel />),
+      }
+    }),
+    {
+      key: 'auto',
+      name: 'Automatic Light/Dark Mode',
+      Icon: SunMoon,
+      group: 'Appearance',
+      purpose: 'I want my theme to change automatically',
+      example: 'Choose Auto and set the times for a bright morning and darker evening.',
+      alias: '',
+      where: 'Settings → Appearance',
+      stage: 5,
+      hidden: false,
+      open: () => appearance(go),
+    },
+    {
+      key: 'talk',
+      name: 'Talk It Out',
+      Icon: Mic,
+      group: 'Everyday Companion',
+      purpose:
+        "Speak or type what's on your mind and turn it into an organized plan you can review before saving.",
+      example:
+        'Try “Tomorrow call Sam and buy apples at the market.” Review each item, then confirm.',
+      alias: talkSearch,
+      where: 'Today → Quick actions',
+      stage: 7,
+      hidden: false,
+      open: () => show(<Talk />),
+    },
+    {
+      key: 'glance',
+      name: 'Always in View',
+      Icon: Eye,
+      group: 'Everyday Companion',
+      purpose:
+        "See what you're doing, what's next, and your most useful quick actions at a glance.",
+      example:
+        'Pause your reading timer and check your next appointment. Customize under Settings → Always in View.',
+      alias: glanceSearch,
+      where: 'Today → Quick actions',
+      stage: 7,
+      hidden: false,
+      open: () => go('At a Glance'),
+    },
+  ]
+  const rows = catalog.filter(
+    (x) =>
+      (!stage || stage === String(x.stage)) &&
+      (!category || category === x.group) &&
+      normalize(q)
+        .split(' ')
+        .every((word) =>
+          normalize([x.name, x.alias, x.purpose, x.example, x.group, x.where].join(' ')).includes(
+            word,
+          ),
+        ),
+  )
+  return (
+    <Sheet title="What's New" wide>
+      {!q && !category && !stage && (
+        <button className="outline" onClick={() => set('7')}>
+          <Sparkles />
+          See Stage 7 · The Everyday Companion
+        </button>
+      )}
+      <p className="script">Find your next step</p>
+      <label>
+        Find a feature
+        <input
+          type="search"
+          placeholder="Try shopping or rest"
+          value={q}
+          onChange={(e) => search(e.target.value)}
+        />
+      </label>
+      <div className="grid2 discoveryFilters">
+        <label>
+          Stage
+          <select value={stage} onChange={(e) => set(e.target.value)}>
+            <option value="">All</option>
+            {[7, 6, 3, 4, 5].map((number) => (
+              <option key={number} value={number}>
+                Stage {number}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Category
+          <select value={category} onChange={(e) => filter(e.target.value)}>
+            <option value="">All</option>
+            {Array.from(new Set(catalog.map((x) => x.group))).map((x) => (
+              <option key={x}>{x}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <small role="status">
+        {rows.length
+          ? rows.length + ' of ' + catalog.length + ' features'
+          : 'No matches. Try fewer words or change the filters.'}
+      </small>
+      {rows.some((r) => r.stage === 6) && (
+        <>
+          <h3>Stage 6 — The Proactive Companion</h3>
+          {!returnToTour && (
+            <details>
+              <summary>See how your tools work together</summary>
+              <p>
+                Making spaghetti but out of pasta sauce? See how to add it to your grocery list,
+                find time to shop and get back to cooking.
+              </p>
+              <button className="outline" onClick={() => start('connected', 0, true)}>
+                Start Walkthrough
+              </button>
+            </details>
+          )}
+        </>
+      )}
+      <div className="grid2 directory">
+        {rows.map(
+          ({ key, Icon, name, alias, stage, group, purpose, where, example, hidden, open }) => (
+            <article key={key} className="compassCard stack discovery">
+              {stage === 7 && key === rows.find((x) => x.stage === 7)?.key && (
+                <h3>Stage 7 — The Everyday Companion</h3>
+              )}
+              <small className="row">
+                <Icon aria-hidden /> Stage {stage} · {group}
+              </small>
+              <h3>{name}</h3>
+
+              <strong>{purpose}</strong>
+              <details>
+                <summary>How it works</summary>
+                {stage < 6 && alias && <small>{alias}</small>}
+                <p>{example}</p>
+                <small>
+                  {hidden
+                    ? 'Hidden · Settings → ' +
+                      ['Companion tools', 'My Life', 'My Journey', 'Proactive Companion'][stage - 3]
+                    : where +
+                      ' → ' +
+                      (key === 'glance' ? 'At a Glance' : key === 'auto' ? 'Auto' : name)}
+                </small>
+                {!returnToTour && (
+                  <button
+                    className="link"
+                    onClick={() =>
+                      stage === 7
+                        ? start(key, 0, true)
+                        : stage === 6
+                          ? start(
+                              'proactive',
+                              tools.findIndex((t) => t[0] === key),
+                              true,
+                            )
+                          : start(chapterFor[key])
+                    }
+                  >
+                    {stage >= 6 ? 'Start Tutorial' : 'Explore this chapter'}
+                  </button>
+                )}
+              </details>
+              <button className="outline" onClick={hidden ? () => go('Settings') : open}>
+                {hidden ? 'Open Settings' : 'Try it'}
+              </button>
+            </article>
+          ),
+        )}
+      </div>
+    </Sheet>
+  )
+}
+export function Discovery({ intro = false }: { intro?: boolean }) {
+  const { d, show, save, go } = useApp()
+  const { start } = useGuide()
+  if (!intro)
+    return (
+      <>
+        <button data-guide="news" className="outline" onClick={() => show(<Finder />)}>
+          <Search />
+          What's New
+        </button>
+        <button className="outline" onClick={() => start('quick')}>
+          <Compass />
+          Replay Tour
+        </button>
+      </>
+    )
+  if (d.tour6) return null
+  return (
+    <section className="card stack invitation">
+      <h2>Welcome! Would you like a tour?</h2>
+      <p>Try eight quick stops or explore the complete guide at your own pace.</p>
+      <div className="actions">
+        <button className="primary" onClick={() => start('quick')}>
+          Start Quick Tour
+        </button>
+        <button
+          className="outline"
+          onClick={() => {
+            save({ tour6: 'later' })
+            go('Show Me Around')
+          }}
+        >
+          Explore Everything
+        </button>
+        <button data-guide="news" className="outline" onClick={() => show(<Finder />)}>
+          What's New
+        </button>
+        <button className="outline" onClick={() => save({ tour6: 'later' })}>
+          Maybe Later
+        </button>
+        <button className="outline" onClick={() => save({ tour6: 'skip' })}>
+          Skip
+        </button>
+      </div>
+    </section>
+  )
+}

@@ -1,0 +1,324 @@
+import { useLayoutEffect, useRef, useState } from 'react'
+import { Compass, Pause, ArrowRight } from 'lucide-react'
+import { useGuide } from './useGuide'
+import { chapters, type Step } from './chapters'
+
+function locationFor(step: Step) {
+  const project = 'Planner → Projects → Make spaghetti'
+  if (step.panel === 'dinner') {
+    switch (step.target) {
+      case 'stuck':
+        return project + ' → Help Me Get Unstuck'
+      case 'supply':
+        return 'Help Me Get Unstuck → I need supplies or materials → Missing item'
+      case 'whatif':
+        return 'Planner → Smart Errand Bundling → Saved outings → Grocery trip'
+      case 'checkReady':
+        return project + ' → Mission Ready'
+      case 'resumeDinner':
+        return project + ' → Pick Up Where You Left Off'
+    }
+  }
+  const paths = {
+    talk7: 'Today → Quick actions → Talk It Out',
+    review7: 'Talk It Out → Organize My Thoughts',
+    view7: 'Today → Quick actions → At a Glance',
+    privacy7: 'Settings → Always in View',
+    actions: 'Today → Quick actions',
+    editor: 'Planner → Add task',
+    shops: 'Planner → Smart Errand Bundling',
+    tripForm: 'Planner → Smart Errand Bundling → New shopping trip',
+    list: 'Planner → Smart Errand Bundling → Saved outings',
+    timer: 'Focus → Quick focus',
+    projects: 'Planner → Projects',
+    projectForm: 'Planner → Projects → New project',
+    life: 'Today → Quick actions → My Life',
+    journey: 'Journal → My Journey',
+    dinner: project,
+  }
+  return step.panel ? paths[step.panel] : step.page
+}
+
+export function Spotlight({ hidden, practice }: { hidden: boolean; practice: () => void }) {
+  const { progress, chapter, sequence, step, start, advance, leave } = useGuide()
+  const layer = useRef<HTMLDialogElement>(null),
+    card = useRef<HTMLElement>(null),
+    ring = useRef<HTMLButtonElement>(null)
+  const [missing, setMissing] = useState(hidden),
+    [checked, setChecked] = useState(false)
+  const practiceCheck = step.target === 'check-product01'
+  const index = progress.step,
+    quick = progress.path === 'quick',
+    last = index === sequence.length - 1
+  const local = chapter.steps.indexOf(step)
+  const interact =
+    progress.hands && !missing && !['export', 'backup', 'reminders', 'phone'].includes(step.target)
+  useLayoutEffect(() => {
+    const dialog = layer.current!,
+      box = card.current!,
+      spot = ring.current!
+    const selector = '[data-guide="' + step.target + '"]'
+    const target = hidden
+      ? null
+      : ((step.panel === 'dinner'
+          ? document.querySelector<HTMLElement>('dialog[open] ' + selector)
+          : null) ?? document.querySelector<HTMLElement>(selector))
+    const sheet = target?.closest('dialog')
+    sheet?.classList.add('tourPanel')
+    dialog.classList.toggle('withPanel', !!sheet)
+    if (target) {
+      target.classList.add('tourTarget')
+      target.scrollIntoView({ block: 'center', behavior: 'instant' })
+      if (!sheet && innerHeight < 760) {
+        const dy = target.getBoundingClientRect().top - Math.max(48, innerHeight * 0.16)
+        window.scrollBy({ top: dy, behavior: 'instant' })
+      }
+    }
+    dialog.showModal()
+    const title = dialog.querySelector('h3')!
+    title.focus({ preventScroll: true })
+    const viewport = window.visualViewport
+    let frame = 0
+    let lastSize = ''
+    const layout = () => {
+      const w = viewport?.width ?? innerWidth,
+        h = viewport?.height ?? innerHeight,
+        x = viewport?.offsetLeft ?? 0,
+        y = viewport?.offsetTop ?? 0
+      const css = getComputedStyle(dialog)
+      const top = y + Math.max(10, parseFloat(css.paddingTop)),
+        bottom = y + h - Math.max(10, parseFloat(css.paddingBottom))
+      const left = x + Math.max(10, parseFloat(css.paddingLeft)),
+        right = x + w - Math.max(10, parseFloat(css.paddingRight))
+      const available = right - left
+      const wide = !!sheet && available >= 630
+      const cardWidth = Math.min(398, wide ? available * 0.44 : available)
+      box.style.width = cardWidth + 'px'
+      if (sheet && target) {
+        // Reserve adjacent regions before measuring the target. Only recenter on resize.
+        const size = [left, right, top, bottom].join('/')
+        if (size !== lastSize) {
+          lastSize = size
+          const panelWidth = Math.min(
+            sheet.classList.contains('wide') ? 610 : 500,
+            wide ? available - cardWidth - 24 : available,
+          )
+          const maxHeight = wide
+            ? bottom - top
+            : Math.max(82, Math.min((bottom - top) * 0.45, bottom - top - 365))
+          sheet.style.width = panelWidth + 'px'
+          sheet.style.maxHeight = maxHeight + 'px'
+          const groupLeft = left + (available - panelWidth - (wide ? cardWidth + 24 : 0)) / 2
+          sheet.style.left = groupLeft + 'px'
+          sheet.style.top =
+            (wide
+              ? (top + bottom - sheet.offsetHeight) / 2
+              : top + Math.max(0, (maxHeight - sheet.offsetHeight) / 2)) + 'px'
+          sheet.scrollTop +=
+            target.getBoundingClientRect().top +
+            target.offsetHeight / 2 -
+            sheet.getBoundingClientRect().top -
+            sheet.clientHeight / 2
+        }
+      }
+      const rect = target?.getBoundingClientRect()
+      const clip = sheet?.getBoundingClientRect()
+      const l = Math.max(left - 5, (rect?.left ?? 0) - 5),
+        r = Math.min(right + 5, (rect?.right ?? 0) + 5)
+      const t = Math.max(top, clip?.top ?? 0, (rect?.top ?? 0) - 5),
+        b = Math.min(bottom, clip?.bottom ?? bottom, (rect?.bottom ?? 0) + 5)
+      const above = t - top,
+        below = bottom - b
+      const fallback =
+        !rect ||
+        !target?.isConnected ||
+        !rect.width ||
+        b - t < 14 ||
+        r - l < 14 ||
+        (!wide && Math.max(above, below) < 156)
+      setMissing(fallback)
+      spot.style.display = fallback ? 'none' : 'block'
+      const middle = (l + r) / 2
+      const onTop = !clip && above > below
+      const room =
+        fallback || wide
+          ? bottom - top
+          : clip
+            ? bottom - clip.bottom - 16
+            : Math.max(above, below) - 16
+      box.style.maxHeight = room + 'px'
+      const bx =
+        wide && clip
+          ? clip.right + 24
+          : fallback || clip
+            ? (left + right - box.offsetWidth) / 2
+            : Math.max(left, Math.min(right - box.offsetWidth, middle - box.offsetWidth / 2))
+      const by = wide
+        ? Math.max(top, Math.min(bottom - box.offsetHeight, (t + b - box.offsetHeight) / 2))
+        : fallback
+          ? (top + bottom - box.offsetHeight) / 2
+          : clip
+            ? clip.bottom + 15
+            : onTop
+              ? t - box.offsetHeight - 15
+              : b + 15
+      box.style.left = bx + 'px'
+      box.style.top = by + 'px'
+      box.dataset.side = fallback ? 'none' : wide ? 'right' : onTop ? 'top' : 'bottom'
+      const pin = wide ? (t + b) / 2 - by : middle - bx
+      box.style.setProperty(
+        '--pin',
+        Math.min((wide ? box.offsetHeight : box.offsetWidth) - 25, Math.max(25, pin)) + 'px',
+      )
+      Object.assign(spot.style, {
+        left: l + 'px',
+        top: t + 'px',
+        width: r - l + 'px',
+        height: b - t + 'px',
+      })
+      const shade = dialog.querySelector<HTMLElement>('.tourShade')!
+      shade.style.clipPath = fallback
+        ? 'none'
+        : `polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,${l}px ${t}px,${l}px ${b}px,${r}px ${b}px,${r}px ${t}px,${l}px ${t}px)`
+    }
+    const refresh = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(layout)
+    }
+    const observer = new ResizeObserver(refresh)
+    observer.observe(box)
+    if (target) observer.observe(target)
+    if (sheet) observer.observe(sheet)
+    layout()
+    window.addEventListener('scroll', refresh, true)
+    window.addEventListener('resize', refresh)
+    viewport?.addEventListener('resize', refresh)
+    viewport?.addEventListener('scroll', refresh)
+    return () => {
+      observer.disconnect()
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', refresh, true)
+      window.removeEventListener('resize', refresh)
+      viewport?.removeEventListener('resize', refresh)
+      viewport?.removeEventListener('scroll', refresh)
+      target?.classList.remove('tourTarget')
+      if (sheet) {
+        sheet.classList.remove('tourPanel')
+        for (const prop of ['width', 'max-height', 'top', 'left']) sheet.style.removeProperty(prop)
+      }
+      dialog.close()
+    }
+  }, [step, hidden])
+  return (
+    <dialog
+      className="tour"
+      ref={layer}
+      aria-labelledby="tourTitle"
+      aria-describedby="tourCopy"
+      onCancel={(e) => {
+        e.preventDefault()
+        leave(false)
+      }}
+    >
+      <div className="tourShade" />
+      <button
+        type="button"
+        ref={ring}
+        className="tourRing"
+        disabled={!interact}
+        aria-label={'Practice · ' + step.title}
+        onClick={() => {
+          if (practiceCheck) {
+            const input = document.querySelector<HTMLInputElement>(
+              '[data-guide="check-product01"] input',
+            )
+            if (input) {
+              input.click()
+              setChecked(input.checked)
+            }
+          } else practice()
+        }}
+      />
+      <article className="coach" ref={card}>
+        <div className="coachHead">
+          <Compass aria-hidden />
+          <span>
+            {progress.path === 'thought'
+              ? 'From Thought to Action'
+              : progress.path === 'talk'
+                ? 'Talk It Out'
+                : progress.path === 'glance'
+                  ? 'Always in View'
+                  : quick
+                    ? 'Quick tour'
+                    : 'Chapter ' +
+                      (chapters.indexOf(chapter) + 1) +
+                      ' · ' +
+                      (local + 1) +
+                      '/' +
+                      chapter.steps.length}
+          </span>
+          <button aria-label="Pause tour" onClick={() => leave(false)}>
+            <Pause />
+            Pause
+          </button>
+        </div>
+        <progress value={index + 1} max={sequence.length} aria-label="Tour progress" />
+        <div className="coachBody" tabIndex={0}>
+          <h3 id="tourTitle" tabIndex={-1}>
+            {step.title}
+          </h3>
+          <div id="tourCopy">
+            {missing && (
+              <p className="tourHint">
+                This control isn’t visible. Check optional tools in Settings or continue to the next
+                step.
+              </p>
+            )}
+            <div className="tourPath" aria-label="Where to find it">
+              {locationFor(step)}
+            </div>
+            <p>{step.copy}</p>
+            {interact && (
+              <small>
+                {practiceCheck
+                  ? checked
+                    ? 'Paper towels checked in practice. Tap Next to continue.'
+                    : 'Tap the highlighted row to check Paper towels.'
+                  : 'Tap the gold outline to practice. Choose Return to tour, then Next.'}
+              </small>
+            )}
+            {progress.hands && !interact && !missing && (
+              <small>Read only in practice. Choose Next to continue.</small>
+            )}
+            {step.more && (
+              <details>
+                <summary>Learn more</summary>
+                <p>{step.more}</p>
+              </details>
+            )}
+          </div>
+        </div>
+        <div className="coachActions">
+          <button
+            className="outline"
+            disabled={!index}
+            onClick={() => start(progress.path, index - 1)}
+          >
+            Back
+          </button>
+          <button className="primary" onClick={advance}>
+            {last ? 'Finish' : 'Next'}
+            <ArrowRight />
+          </button>
+        </div>
+        <div className="coachFoot">
+          <button onClick={() => leave(false, progress.done, true)}>Skip Tour</button>
+          <small>
+            Step {index + 1} of {sequence.length}
+          </small>
+        </div>
+      </article>
+    </dialog>
+  )
+}

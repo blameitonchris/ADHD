@@ -1,0 +1,665 @@
+export const talkSearch =
+  'i want to talk instead of typing. help me organize my thoughts. make a shopping list from what i say. turn this into a schedule. voice dictation microphone transcript'
+export const glanceSearch =
+  "what's next? what’s next? how much time do i have left? show my next appointment. i want a simple view of my day. can i put this on my home screen? always in view compact focus widget"
+
+import type { Page } from './context'
+export type Panel =
+  | 'talk7'
+  | 'review7'
+  | 'view7'
+  | 'privacy7'
+  | 'dinner'
+  | 'actions'
+  | 'editor'
+  | 'shops'
+  | 'tripForm'
+  | 'list'
+  | 'timer'
+  | 'projects'
+  | 'projectForm'
+  | 'life'
+  | 'journey'
+function step(
+  page: Page,
+  target: string,
+  title: string,
+  copy: string,
+  panel?: Panel,
+  more?: string,
+) {
+  return { page, target, title, copy, panel, more }
+}
+export type Step = ReturnType<typeof step>
+const today = step.bind(null, 'Today'),
+  plan = step.bind(null, 'Planner'),
+  focus = step.bind(null, 'Focus'),
+  journal = step.bind(null, 'Journal'),
+  insight = step.bind(null, 'Insights'),
+  settings = step.bind(null, 'Settings')
+const life = (id: string, title: string, copy: string) => today(id, title, copy, 'life')
+const journey = (id: string, title: string, copy: string) => journal(id, title, copy, 'journey')
+export const chapters = [
+  {
+    id: 'welcome',
+    name: 'Welcome to ADHD',
+    steps: [
+      today(
+        'quick',
+        'Start where you are',
+        'Open Quick actions for a little help getting started. Pick one tool for today. You can leave the rest for later.',
+        undefined,
+        'Your companion offers choices. If a plan changes, try a smaller step or take a break.',
+      ),
+      today(
+        'timeline',
+        'Read your day',
+        'Check the current activity and time left above. Follow the timeline to see what comes next and how much you’ve finished. Tap an activity for details.',
+      ),
+      today(
+        'decide',
+        'Help Me Decide',
+        'When several tasks compete, open this tool to compare activities that fit before your next appointment. Add a flexible task first.',
+      ),
+    ],
+  },
+  {
+    id: 'planning',
+    name: 'Planning your day',
+    steps: [
+      plan(
+        'Week',
+        'See the whole week',
+        'Open Planner and choose Week to spot busy days. Choose Day to read a single timeline. Tap an activity to edit it.',
+      ),
+      plan(
+        'add',
+        'Plan one activity',
+        'Choose Add task for something like returning a library book. Give it a name, a day and a length.',
+      ),
+      plan(
+        'task',
+        'Name the next action',
+        'Enter a short name like “Return books”. In a real editor, leaving before saving may offer a draft next time.',
+        'editor',
+      ),
+      plan(
+        'Fixed',
+        'Protect appointments',
+        'Choose Fixed for a 9 am appointment. Use Flexible for errands and leave Start time blank to keep them on your anytime list.',
+        'editor',
+      ),
+      plan(
+        'minutes',
+        'Estimate the time',
+        'Enter minutes, including setup. When past sessions are available, compare the time estimation coach’s suggestion with your guess.',
+        'editor',
+      ),
+      plan(
+        'priority',
+        'Plan for your energy',
+        'Choose priority and energy separately. A short phone call can be urgent and tiring. For recurring activities, use Repeat weekly and choose days.',
+        'editor',
+      ),
+      plan(
+        'steps',
+        'Break it down',
+        'Tap Add a step for each small action, like “Find books” then “Pack bag”. You can focus on one step at a time.',
+        'editor',
+      ),
+      plan(
+        'submitTask',
+        'Know when it’s saved',
+        'In your own plan, tap Add to plan and wait for confirmation. Find it on the date you chose. If saving fails, keep the window open and retry or export.',
+        'editor',
+      ),
+      plan(
+        'budget',
+        'Check your time budget before What-If Machine',
+        'Compare scheduled hours with the time you have awake. Leave some free time for travel or a late lunch.',
+      ),
+      today(
+        'reset',
+        'Reset my day',
+        'If lunch runs late, open Reset my day. Review the Smart schedule assistant suggestions before applying changes. Fixed appointments stay in place.',
+      ),
+      today(
+        'simplify',
+        'An emergency day',
+        'In Quick actions, choose Simplify My Day. Review a lighter schedule and keep essentials before accepting changes.',
+        'actions',
+      ),
+    ],
+  },
+  {
+    id: 'shopping',
+    name: 'Shopping trips and errands',
+    steps: [
+      plan(
+        'errands',
+        'Plan a shopping trip',
+        'Open Smart Errand Bundling in Planner to group stores in one outing. Use Friction Detective to add a missing ingredient to a saved grocery list. Our example uses Walmart and Big Y.',
+      ),
+      plan(
+        'newTrip',
+        'Start a shopping list',
+        'Choose New shopping trip. If you see Resume shopping trip instead, review the unfinished draft and select Resume Draft.',
+        'shops',
+        'A draft is unfinished work. Wait for a saved confirmation before relying on it as a finished trip.',
+      ),
+      plan(
+        'Outing name',
+        'Give it a name',
+        'Type Shopping Trip so it’s easy to recognize later. This practice example stays out of your saved outings.',
+        'tripForm',
+      ),
+      plan(
+        'store',
+        'Add Walmart',
+        'Tap Add destination and type Walmart. Add another destination for every store you want to visit.',
+        'tripForm',
+      ),
+      plan(
+        'line0',
+        'Fill the Walmart list',
+        'Use Add item under Walmart for Dog food, Paper towels and Laundry detergent. Add a quantity like 2 bags if helpful.',
+        'tripForm',
+      ),
+      plan(
+        'line1',
+        'Give Big Y its own list',
+        'Choose Add destination again for Big Y. Under that store, use Add item for Milk, Eggs, Bread and Vegetables.',
+        'tripForm',
+      ),
+      plan(
+        'saveTrip',
+        'Save both stores together',
+        'In a real trip, tap Save outing once. Wait for “Shopping Trip saved”. Saving keeps the lists together without adding anything to your calendar.',
+        'tripForm',
+        'If you see a warning, keep this window open. Retry if offered or export a copy before reloading.',
+      ),
+      plan(
+        'savedTrips',
+        'Find Saved outings',
+        'Return to Planner → Smart Errand Bundling. Use View saved outings or scroll to Saved outings. No date is required.',
+        'shops',
+      ),
+      plan(
+        'reopen',
+        'Reopen the trip',
+        'Tap the saved name to see both lists. If it seems missing, check the same browser and the original Home Screen icon separately.',
+        'shops',
+      ),
+      plan(
+        'check-product01',
+        'Check off purchases',
+        'In your own list, tap Paper towels when it’s in the cart. Checkmarks save automatically. Wait for saving to finish before leaving.',
+        'list',
+      ),
+      plan(
+        'editLists',
+        'Change a shopping list',
+        'Use Edit shopping lists to change Milk to Whole milk. Tap Save outing again. Schedule only if you want a time on the calendar.',
+        'list',
+      ),
+    ],
+  },
+  {
+    id: 'focus',
+    name: 'Focus and time awareness',
+    steps: [
+      focus(
+        'focus',
+        'Make a little space',
+        'Stuck? Try Today → Quick actions → Help Me Get Unstuck. Choose Quick focus for a short timer, or open a planned activity and start focus there to credit its time.',
+      ),
+      focus(
+        'focusTime',
+        'Choose a length',
+        'Try 10 minutes and tap Start focus in your own session. Return through Focus to pause, resume or extend when time runs out.',
+        'timer',
+        'Set interval check-ins and transition rituals in Settings. A sleeping phone or closed browser can delay reminders.',
+      ),
+      focus(
+        'rooms',
+        'Choose your environment',
+        'Open Scenes for a calmer background. Sound is optional. Try a quiet room for reading and stop sound when you’re done.',
+      ),
+      focus(
+        'body',
+        'Work alongside someone',
+        'With no timer running, choose Body Double for a guided session. Pick an activity or project and choose your minutes.',
+      ),
+      today(
+        'rescue',
+        'Focus Rescue',
+        'Open Quick actions → Focus Rescue when you lose your place. Find your recent work or choose one small action.',
+        'actions',
+      ),
+      today(
+        'momentum',
+        'Build momentum',
+        'Try Just Two Minutes in Quick actions to begin a small job. When the timer ends, decide whether to keep going.',
+        'actions',
+      ),
+      today(
+        'waiting',
+        'Waiting for an appointment',
+        'Open I Have a Few Minutes and enter your available time. Leave a buffer and pick a short activity that fits.',
+        'actions',
+      ),
+    ],
+  },
+  {
+    id: 'projects',
+    name: 'Projects and long-term goals',
+    steps: [
+      plan(
+        'projects',
+        'Give a goal a home',
+        'Open Projects for work that spans several days, like painting a room. A task is one action, like buying brushes.',
+      ),
+      plan(
+        'project',
+        'Start a project',
+        'Choose New project. Give your goal a name and add a milestone you can recognize, like “Walls ready”.',
+        'projects',
+      ),
+      plan(
+        'projectName',
+        'Keep the next step clear',
+        'Name the project and save it. Open it to manage milestones and link daily activities. Break a linked task into smaller steps.',
+        'projectForm',
+      ),
+      plan(
+        'projects',
+        'Pick up where you left off',
+        'Open a project to find Friction Detective and Mission Ready. Use Memory Bridge to revisit notes and the next unfinished step.',
+        undefined,
+        'Add project notes, photos or a voice note to remember the paint color. Recording needs microphone permission.',
+      ),
+      journey(
+        'maps',
+        'Adventure Map',
+        'Open Journal → My Journey → Adventure Map. Choose or create a project. Its milestones become stops along a trail.',
+      ),
+      plan(
+        'archive',
+        'Keep completed projects',
+        'Archive finished work from its project. Use Archive in Projects to find it later and revisit its history.',
+        'projects',
+      ),
+    ],
+  },
+  {
+    id: 'journal',
+    name: 'Journaling, memories and reflection',
+    steps: [
+      journal(
+        'dump',
+        'Capture a thought',
+        'Open Brain Dump to catch a thought like “Ask about the keys”. Return here to sort the thought later.',
+      ),
+      journal(
+        'add',
+        'Keep a memory',
+        'Choose New entry. Write a note, attach a photo or record your voice, then save. Entries stay in this browser. Back them up privately.',
+      ),
+      journal(
+        'reflect',
+        'Look back gently',
+        'Open Weekly reflection to review the week and write about something that helped. Enable Insights in Settings if hidden.',
+      ),
+      journal(
+        'journey',
+        'Open My Journey',
+        'Choose My Journey to collect memories and keep small accomplishments close.',
+      ),
+      journey(
+        'wins',
+        'Little Wins Vault',
+        'Save a small victory like making a difficult call. Add a photo when you want to remember the moment.',
+      ),
+      life(
+        'letters',
+        'Future Me',
+        'From Today → Quick actions → My Life, choose Future Me. Write a letter and choose when to open it.',
+      ),
+      journey(
+        'chapters',
+        'Your Life in Chapters',
+        'In My Journey, create a chapter for a move or a new job. Select memories to bring together and review them before sharing.',
+      ),
+    ],
+  },
+  {
+    id: 'growth',
+    name: 'Personal growth and life balance',
+    steps: [
+      today(
+        'energy',
+        'Check in with yourself',
+        'Choose how much energy you have today to see fitting activities. A low-energy day is a useful signal, never a grade.',
+      ),
+      today(
+        'life',
+        'Open My Life',
+        'From Quick actions, choose My Life to explore intentions, experiments, routines and people.',
+        'actions',
+      ),
+      life(
+        'compass',
+        'Life Compass',
+        'Create an area like Health and Fitness. Set an intention and connect relevant activities to see where your time goes.',
+      ),
+      insight(
+        'garden',
+        'Life Balance Garden',
+        'Open the garden in Insights. Recorded time helps it grow. A planned walk alone won’t count, and missed days carry no penalty.',
+      ),
+      life(
+        'lab',
+        'Habit Laboratory',
+        'Try a small experiment like an evening walk. Record observations, then decide whether to keep it.',
+      ),
+      life(
+        'routines',
+        'Routine Builder',
+        'Turn a helpful experiment into a routine by adding its steps. Choose a short version on busy days or follow the full routine.',
+      ),
+      journal(
+        'playbook',
+        'My Personal Playbook',
+        'Save a strategy that helped, like laying out walking shoes. Return to reflect on what worked.',
+      ),
+      journey(
+        'manual',
+        'My Personal Operating Manual',
+        'Open My Journey and add a section about how you work best. Use a saved strategy to describe the support you prefer.',
+      ),
+    ],
+  },
+  {
+    id: 'people',
+    name: 'Relationships and everyday life',
+    steps: [
+      life(
+        'people',
+        'Connection Keeper',
+        'Open My Life → Connection Keeper. Add someone yourself and record a birthday or an important date. No contacts or messages are read.',
+      ),
+      life(
+        'people',
+        'Keep in touch privately',
+        'Choose a follow-up date and optional reminders. You decide when to reach out. The app never contacts another person for you.',
+      ),
+      life(
+        'compass',
+        'Make time for people',
+        'Add Family and Relationships in Life Compass. Plan a shared lunch in Planner and connect it to that area.',
+      ),
+    ],
+  },
+  {
+    id: 'insights',
+    name: 'Insights and progress',
+    steps: [
+      insight(
+        'range',
+        'Look back at your week',
+        'Choose 7 days and an ending date. Compare daily rhythms and completed activities. Try a longer range to see changes.',
+      ),
+      insight(
+        'logged',
+        'Planned time and logged time',
+        'Compare your schedule with recorded sessions. A planned hour with 20 minutes tracked contributes 20 minutes of logged time.',
+      ),
+      insight(
+        'category',
+        'Notice patterns',
+        'Review time by category and project time for linked work. Open My Life → Life Compass to revisit personal goals alongside these patterns.',
+      ),
+    ],
+  },
+  {
+    id: 'settings',
+    name: 'Personalization, privacy and backups',
+    steps: [
+      settings(
+        'Auto',
+        'Make it yours',
+        'Choose Light or Dark, or set Auto to switch at your chosen morning and evening times. Try larger text and reduced motion for comfort.',
+      ),
+      settings(
+        'categories',
+        'Choose your categories',
+        'Add a category such as Study. Pick it on activities to group related time in Insights.',
+      ),
+      settings(
+        'reminders',
+        'Choose when to be reminded',
+        'Review permissions, quiet times and privacy options. A closed browser or locked phone may delay reminders. Check the bell when you return.',
+      ),
+      settings(
+        'export',
+        'Protect your information',
+        'Choose Export backup and keep the file private. Save another copy before changing phones. Local storage does not sync across devices.',
+        undefined,
+        'Safari and a Home Screen app can have separate libraries. Check both and back up each before making changes.',
+      ),
+      settings(
+        'backup',
+        'Restore with care',
+        'Check The Safety Net before switching devices. Use Import backup and review the summary. Replace my data replaces this library. Export it first and only proceed if you mean to replace it.',
+      ),
+      settings(
+        'phone',
+        'Take your day offline',
+        'Load the app online first so it can cache its files. Reopen it in the same place offline. Keep backups in case the browser removes local data.',
+      ),
+      settings(
+        'news',
+        'Come back anytime',
+        'Open What’s New to try a feature. Show Me Around stays in the main menu, so you can repeat a chapter whenever you like.',
+      ),
+    ],
+  },
+  {
+    id: 'proactive',
+    name: 'The Proactive Companion',
+    steps: [
+      today(
+        'stuck',
+        'Friction Detective',
+        'In Quick actions, choose Help Me Get Unstuck. Pick a task and a reason. Try a suggestion or save it for your obstacle history.',
+        'actions',
+        'Choose supplies to put pasta sauce on your grocery list. Return to history to edit, resolve or delete a saved obstacle.',
+      ),
+      plan(
+        'whatif',
+        'What-If Machine',
+        'In Planner, choose an activity or outing. Adjust the earliest start and compare times and free minutes. Open Protected time to see conflicts.',
+        undefined,
+        'Review one time. Apply schedule moves only your selection. Keep original schedule cancels. Undo is available immediately after applying.',
+      ),
+      plan(
+        'ready',
+        'Mission Ready',
+        'Pick a timed activity. Add an appointment template. Edit steps to set minutes, enter travel and a buffer, then save. Check each item and save again.',
+        undefined,
+        'Ready to go shows when to begin. Turn on a preparation reminder if you use app reminders. Confirm supplies yourself.',
+      ),
+      settings(
+        'safety',
+        'The Safety Net',
+        'Open Privacy & backups. Check for pending saves or errors. Export a complete backup and verify it in Files. Import only after reviewing the replacement warning.',
+        undefined,
+        'Offline data stays in this browser. Check the original app and drafts before clearing anything. Practice cannot download private files.',
+      ),
+    ],
+  },
+  {
+    id: 'connected',
+    name: 'From Obstacle to Progress',
+    steps: [
+      plan(
+        'stuck',
+        '1 · What’s missing for dinner?',
+        'Tap Help Me Get Unstuck. Select “I need supplies or materials” and type “Pasta sauce” under Missing item.',
+        'dinner',
+        'For your own plans, choose your project instead of Make spaghetti. You can also open Today → Quick actions → Help Me Get Unstuck and choose a project there.',
+      ),
+      plan(
+        'supply',
+        '2 · Add sauce to your grocery list',
+        'Below Missing item, choose Grocery trip and Grocery store. Tap Add to Shopping List, then Save item. Sauce also goes on your dinner checklist.',
+        'dinner',
+        'No trip yet? Choose Create a new outing. Save your grocery store, then come back to add the sauce.',
+      ),
+      plan(
+        'whatif',
+        '3 · When can you shop?',
+        'Tap What-If Machine. Pick a time before dinner at 6 pm, tap Review, then Apply schedule.',
+        'dinner',
+        'Saving a list doesn’t put it on your calendar. Choose Keep original schedule to leave your plans alone.',
+      ),
+      plan(
+        'checkReady',
+        '4 · Back in the kitchen',
+        'Now that you’re home, check off Pasta sauce and Get out a pot. Scroll down and tap Save checklist.',
+        'dinner',
+        'Buying the sauce and having it ready in the kitchen are separate checks. Tick the dinner list when you have it in hand.',
+      ),
+      plan(
+        'resumeDinner',
+        '5 · Start cooking',
+        'Tap Pick Up Where You Left Off. Memory Bridge shows you already measured the pasta. Under Remaining steps, you’ll see Boil the water.',
+        'dinner',
+        'Memory Bridge uses saved milestones, notes and linked activity history. Open attached media when available.',
+      ),
+    ],
+  },
+
+  {
+    id: 'everyday',
+    name: 'The Everyday Companion',
+    steps: [
+      today(
+        'talk',
+        'Talk It Out',
+        'Open Quick actions and choose Talk It Out. You can also start from Planner or Brain Dump. Practice uses a sample, with no microphone.',
+        'actions',
+      ),
+      today(
+        'transcript',
+        'Start with a thought',
+        'Type or use keyboard dictation. For speech, tap Speak, check the processing notice and allow or deny microphone access. Stop listening, then correct the words.',
+        'talk7',
+        'If speech is unavailable, typing still works offline. Voice notes save audio only. Reopen Talk It Out to recover your draft.',
+      ),
+      today(
+        'organize',
+        'Find the separate actions',
+        'Tap Organize My Thoughts. Look for a call in Planner and apples on a shopping list. Nothing enters your plan until you approve it.',
+        'talk7',
+      ),
+      today(
+        'proposal',
+        'Check the suggestions',
+        'Change Save as or edit the details. Confirm missing times and choose a store. Preparation adds a Mission Ready step. Obstacle goes to Friction Detective.',
+        'review7',
+      ),
+      today(
+        'approve',
+        'Choose what to save',
+        'Save one item or confirm the plan. Find calls in Planner and groceries in Smart Errand Bundling → Saved outings. Practice saves nothing to your library.',
+        'review7',
+      ),
+      today(
+        'glance',
+        'Always in View',
+        'In Quick actions choose At a Glance to return to your day. Talk It Out keeps your timer in place.',
+        'actions',
+      ),
+      today(
+        'current7',
+        'Read your countdown',
+        'Here the reading timer is paused. Tap Resume focus to continue. When you return, running timers use elapsed time.',
+        'view7',
+      ),
+      today(
+        'next7',
+        'What comes next?',
+        'Call Sam appears under Up next. The appointment below shows just its time. Quick actions let you capture another thought.',
+        'view7',
+      ),
+      today(
+        'view-startup',
+        'Choose your opening screen',
+        'Enable this to start here. Today is the default. Bookmark #glance or try a long press on supported installed app icons. Web apps lack native Lock Screen widgets.',
+        'privacy7',
+      ),
+      today(
+        'view-names',
+        'Keep details private',
+        'Names and notes start hidden. Choose which details to reveal and switch to Compact focus for a smaller display.',
+        'privacy7',
+      ),
+      today(
+        'back7',
+        'Back to your schedule',
+        'Return to Today for the full timeline. The same timer follows you.',
+        'view7',
+      ),
+    ],
+  },
+]
+const connections: Record<string, string> = {
+  welcome: 'Quick actions also opens Talk It Out and At a Glance.',
+  planning: 'Use Talk It Out in Planner to review several tasks together.',
+  shopping: 'Talk It Out can group groceries by store before you save.',
+  journal: 'Open Talk It Out from Brain Dump to organize your thoughts.',
+  focus: 'At a Glance shares this timer, including pauses.',
+  proactive: 'Choose Preparation or Obstacle in Talk It Out to link a checklist or difficulty.',
+  settings:
+    'Backups include private Talk It Out drafts. Settings → Always in View controls visible details.',
+}
+for (const c of chapters)
+  if (connections[c.id])
+    c.steps[0].more = [c.steps[0].more, connections[c.id]].filter(Boolean).join(' ')
+export const quick = [
+  chapters[0].steps[0],
+  chapters[1].steps[1],
+  chapters[2].steps[0],
+  chapters[3].steps[0],
+  chapters[4].steps[0],
+  chapters[5].steps[0],
+  chapters[8].steps[0],
+  chapters[9].steps[3],
+]
+export const allSteps = chapters.flatMap((c) => c.steps)
+export function route(path: string) {
+  const lesson = chapters.find((c) => c.id === 'everyday')!.steps
+  if (path === 'thought') return [0, 1, 2, 4, 5, 7, 10].map((i) => lesson[i])
+  if (path === 'talk') return lesson.slice(0, 5)
+  if (path === 'glance') return lesson.slice(5)
+  return path === 'complete' ? allSteps : (chapters.find((c) => c.id === path)?.steps ?? quick)
+}
+export const chapterFor: Record<string, string> = {
+  decide: 'welcome',
+  bridge: 'projects',
+  playbook: 'growth',
+  simplify: 'planning',
+  waiting: 'focus',
+  compass: 'growth',
+  letters: 'journal',
+  lab: 'growth',
+  routines: 'growth',
+  people: 'people',
+  maps: 'projects',
+  errands: 'shopping',
+  wins: 'journal',
+  manual: 'growth',
+  chapters: 'journal',
+  auto: 'settings',
+}

@@ -1,0 +1,286 @@
+import { sampleDay, SevenPractice } from './SevenPractice'
+import { dinnerData } from './practiceData'
+import { StagePanel } from './Proactive'
+import { Bridge } from './Intelligence'
+import { useLayoutEffect, useState, type ReactNode } from 'react'
+import { C, Sheet, useApp } from './context'
+import type { Step } from './chapters'
+import { example, stores } from './practiceData'
+import { agenda, initial } from '../core/schedule'
+import { blank, type Data } from '../core/model'
+import { dayOf } from '../core/time'
+import { Actions, Budget, Rescue, Momentum, Thoughts, Reflection } from './Everyday'
+import { Decide, Simplify, Book } from './Intelligence'
+import { Timeline, Shortcuts } from './Today'
+import { Planner } from './Planner'
+import { Editor } from './Tasks'
+import { Reset } from './Reset'
+import { Hub, menu as life } from './Life'
+import { Errands, Journey, Trip, TripForm, menu as journey } from './Journey'
+import { Quick } from './Focus'
+import { BodyDouble, Rooms } from './Companion'
+import { Projects, ProjectForm } from './Projects'
+import { Note } from './Journal'
+import { Insights } from './Insights'
+import { Garden } from './Garden'
+import { Categories, CategoryEditor, Profile } from './Settings'
+import { Finder } from './Discover'
+
+// Only this subtree receives the disposable library. Never forward an app mutation.
+function practiceData() {
+  const data = initial()
+  data.prefs.setup = true
+  data.journey.errands = stores.map((s) => ({ ...s }))
+  data.journey.outings = [
+    { ...example, stops: [...example.stops], items: example.items?.map((i) => ({ ...i })) },
+  ]
+  return data
+}
+function Destination({ step }: { step: Step }) {
+  const { d, now, show } = useApp()
+  const { rows, today } = agenda(d, now)
+  const tool = [...life, ...journey].find(([key]) => key === step.target)
+  if (tool) {
+    const Panel = tool[4]
+    return <Panel />
+  }
+  if (step.panel?.endsWith('7') || ['talk', 'glance'].includes(step.target))
+    return <SevenPractice step={step} />
+  switch (step.target) {
+    case 'supply':
+      return <StagePanel tool="stuck" subject="dinner" supplyExample />
+    case 'checkReady':
+      return <StagePanel tool="ready" subject="dinner" />
+    case 'resumeDinner':
+      return <Bridge project={d.projects[0]} />
+    case 'stuck':
+    case 'whatif':
+    case 'ready':
+    case 'safety':
+      return (
+        <StagePanel
+          tool={step.target}
+          subject={step.panel === 'dinner' ? (step.target === 'whatif' ? 'example' : 'dinner') : ''}
+        />
+      )
+    case 'quick':
+      return <Actions />
+    case 'timeline':
+      return (
+        <Sheet title="Today’s activities">
+          <Timeline rows={rows} day={today} home />
+        </Sheet>
+      )
+    case 'decide':
+      return <Decide />
+    case 'Week':
+      return (
+        <Sheet wide title="Weekly planner">
+          <Planner />
+        </Sheet>
+      )
+    case 'add':
+      return step.page === 'Journal' ? <Note /> : <Editor />
+    case 'task':
+    case 'minutes':
+    case 'priority':
+    case 'steps':
+    case 'Fixed':
+    case 'submitTask':
+      return <Editor draft={{ ...blank(today), title: 'Return books' }} />
+    case 'budget':
+      return <Budget day={today} />
+    case 'reset':
+      return <Reset />
+    case 'simplify':
+      return <Simplify />
+    case 'newTrip':
+      return <TripForm />
+    case 'store':
+      return <TripForm />
+    case 'Outing name':
+    case 'line0':
+    case 'line1':
+    case 'editLists':
+    case 'saveTrip':
+      return <TripForm outing={d.journey.outings[0]} />
+    case 'savedTrips':
+      return <Errands />
+    case 'reopen':
+      return <Trip id={example.id} />
+    case 'focus':
+    case 'focusTime':
+      return <Quick />
+    case 'rooms':
+      return <Rooms />
+    case 'body':
+      return <BodyDouble />
+    case 'rescue':
+      return <Rescue />
+    case 'momentum':
+      return <Momentum />
+    case 'waiting':
+      return <Decide waiting />
+    case 'projects':
+    case 'archive':
+      return (
+        <Sheet title="Projects">
+          <Projects archived={step.target === 'archive'} />
+        </Sheet>
+      )
+    case 'project':
+    case 'projectName':
+      return <ProjectForm />
+    case 'dump':
+      return <Thoughts />
+    case 'reflect':
+      return <Reflection end={dayOf()} />
+    case 'journey':
+      return <Journey />
+    case 'life':
+      return <Hub />
+    case 'energy':
+      return (
+        <Sheet title="Check your energy">
+          <Shortcuts />
+        </Sheet>
+      )
+    case 'garden':
+      return <Garden />
+    case 'playbook':
+      return <Book />
+    case 'range':
+    case 'category':
+    case 'logged':
+      return (
+        <Sheet wide title="Explore Insights">
+          <Insights />
+        </Sheet>
+      )
+    case 'Auto':
+      return (
+        <Sheet title="Appearance">
+          <Profile />
+        </Sheet>
+      )
+    case 'categories':
+      return (
+        <Sheet title="Practice categories">
+          <Categories />
+          <button className="primary" onClick={() => show(<CategoryEditor />)}>
+            Add category
+          </button>
+        </Sheet>
+      )
+    case 'news':
+      return <Finder />
+    default:
+      return <Sheet title="Practice unavailable">Return to the guide to continue.</Sheet>
+  }
+}
+function openTarget(key: string) {
+  const root = document.querySelector<HTMLElement>('dialog[data-practice]')
+  if (!root) return
+  const el = root.querySelector<HTMLElement>('[data-guide="' + key + '"]')
+  if (['steps', 'store', 'line0', 'line1', 'Fixed', 'Auto', 'saveTrip', 'submitTask'].includes(key))
+    el?.click()
+  const newField: Record<string, string> = {
+    steps: '.stepEdit input',
+    store: '[data-guide="Destination"] input',
+    line0: '[data-guide="Shopping item"] input',
+    line1: '[data-guide="Shopping item"] input',
+  }
+  function focus() {
+    if (!root?.isConnected) return
+    const field = newField[key]
+      ? Array.from(root.querySelectorAll<HTMLInputElement>(newField[key])).find((x) => !x.value)
+      : (el?.querySelector<HTMLElement>('input,select') ?? el)
+    if (field) {
+      field.scrollIntoView({ block: 'center', behavior: 'instant' })
+      field.focus({ preventScroll: true })
+    }
+  }
+  const frame = requestAnimationFrame(focus)
+  return () => cancelAnimationFrame(frame)
+}
+
+export function PracticeSession({ step, exit }: { step: Step; exit: () => void }) {
+  const app = useApp()
+  const [data, setData] = useState(() =>
+    step.panel?.endsWith('7') || ['talk', 'glance'].includes(step.target)
+      ? sampleDay()
+      : step.panel === 'dinner'
+        ? dinnerData(step.target === 'checkReady', step.target === 'whatif')
+        : practiceData(),
+  )
+  const [panel, show] = useState<ReactNode>(null)
+  const [status, tell] = useState('Try it here. Nothing goes into your library.')
+  const [prompt, confirm] = useState<Parameters<typeof app.confirm>[0] | null>(null)
+  const message = (text: string) =>
+    show(
+      <Sheet title="Practice only">
+        <p>{text}</p>
+        <button className="primary" onClick={exit}>
+          Done practicing
+        </button>
+      </Sheet>,
+    )
+  const save = (patch: Partial<Data>, after?: () => void) => {
+    if (Object.keys(patch).every((k) => k === 'drafts')) return
+    setData((old) => ({ ...old, ...patch, drafts: [] }))
+    tell('Updated this example only. Your library is unchanged.')
+    after?.()
+  }
+  useLayoutEffect(() => openTarget(step.target), [step])
+  const navigate = () => message('This opens another page in the app. Your practice stays here.')
+  return (
+    <C.Provider
+      value={{
+        d: data,
+        now: step.panel === 'dinner' ? new Date(app.now).setHours(15, 0, 0, 0) : app.now,
+        page: step.page,
+        tour: app.tour,
+        modal: true,
+        returnToTour: exit,
+        status,
+        draftError: '',
+        filter: '',
+        setFilter: navigate,
+        save,
+        show,
+        confirm,
+        go: navigate,
+        guide: navigate,
+        history: navigate,
+        prefs: (patch) => save({ prefs: { ...data.prefs, ...patch } }),
+        toast: (text) => tell('Practice · ' + text),
+        start: (timer) =>
+          message(
+            'You chose ' +
+              timer.title +
+              '. In your own plan this would start a timer. No timer was started.',
+          ),
+        close: () => message('Practice complete. Your own information hasn’t changed.'),
+      }}
+    >
+      {panel ?? <Destination step={step} />}
+      {prompt && (
+        <Sheet title={prompt.title} back={() => confirm(null)}>
+          <p>{prompt.message}</p>
+          <button className="outline" onClick={() => confirm(null)}>
+            Cancel
+          </button>
+          <button
+            className="primary"
+            onClick={() => {
+              confirm(null)
+              prompt.action()
+            }}
+          >
+            {prompt.accept}
+          </button>
+        </Sheet>
+      )}
+    </C.Provider>
+  )
+}

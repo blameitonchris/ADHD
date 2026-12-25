@@ -1,0 +1,33 @@
+# Stage 3 · The Intelligent Companion
+
+This review build is for the original web app. The live site and separate Jelly Bean project are unchanged. The preview has its own browser storage. A sample day in the preview does not mean anything was removed from the live site.
+
+## Try the five tools
+
+1. **Help Me Decide** on Today offers up to two saved tasks or steps and a clearly labelled quiet break. Choose another suggestion, view a task, open Momentum, start focus or leave. The app checks today's open flexible items, available minutes, energy, priorities, timed plans, previous postponements and linked active projects. High priority or care categories help distinguish responsibilities. A target within two days or overdue and unfinished milestones increase the rank of linked activities. Explanations reflect saved information. A linked, unarchived strategy may also appear. No timer starts from opening a suggestion.
+2. **Memory Bridge** opens from Planner → Projects → a project → Pick Up Where You Left Off. Focus Rescue also links to it for a matching recent session. Check the last session outcome, total recorded time, recent project history, completed and pending milestones, today's linked tasks and the last session's open task. The display options are shared across projects. Pin a note with its attachments, play audio or open Next Time to write, photograph or record a reminder. Resume Project starts a linked timer. A project check-in can save a Next Time note alongside a reflection. Both remain in Journal.
+3. **My Personal Playbook** appears in Journal and Quick actions. Add a strategy and its category, context, notes, optional link and preferred tool. Search, pin, edit, archive, restore or confirm deletion. Try This Strategy opens Momentum, steps, Focus for environments or Journal. Return to the card to record whether you tried it, how it felt and whether you would try again. No tool launch counts as a successful attempt. The last tried date comes from the latest affirmative reflection.
+4. **Simplify My Day** in Quick actions starts a review. High priority work, rest and breaks are selected initially. Choose essential tasks with Keep today. The existing Smart Schedule ranking and Reset scheduler place selected flexible work around protected commitments with at least five minutes between new blocks. Kept tasks that do not fit become untimed today. Unselected occurrences are marked postponed and a linked copy goes to tomorrow's anytime list. Untimed tasks have no timed reminder. Compare each before and after, then review and confirm. If the plan has changed, review the new times again. Cancel before approval or undo immediately afterward. No external calendar is changed.
+5. **I Have a Few Minutes** in Quick actions opens Waiting Mode. Select 5, 10, 15 or 20 minutes or type another amount. The same rules cap suggestions at the day end or next open fixed commitment, reserving the appointment buffer and any enabled ritual pause. Steps without estimates are excluded. Start a linked task or step, short standalone focus or break. The normal timer check-in records actual elapsed time and outcome for Journal and Insights.
+
+## Data and safeguards
+
+The existing version 3 snapshot now contains a separately versioned companion section, initially version 1. Older version 1 and 2 snapshots follow the existing conversion to version 3. Parsing an older snapshot without the section creates empty strategies, pins and hidden lists, enabled tools and a three-minute appointment buffer in memory. The next ordinary save uses the existing atomic IndexedDB revision check. No database drop or bulk rewrite is needed. Unrecognized companion versions fail validation.
+
+Strategies contain their own dated reflections. Links use existing activity group or project IDs. Pins store journal entry IDs, including for notes containing photos or voice. Next Time notes use the existing project link. JSON and gzip exports carry the full snapshot, including these fields. Import still requires confirmation and replaces the library. It does not merge libraries. Browser alerts and sound remain off after import.
+
+Only use trusted backups. Removing site data, losing the browser profile or running out of space can lose local work. Keep private external backups. The app does not send strategies, notes or recommendations to an AI service.
+
+## Boundaries and next steps
+
+Recommendations use explicit local rules and estimates. They cannot know how you feel, account for outside calendars or predict actual completion times. Fixed appointments that already overlap remain unchanged. Deferred copies can coexist with tomorrow's regular recurrence. The normal timer can still be extended manually. The Playbook opens the relevant existing tool and does not track behavior automatically. Pins cover the note and its media together. Media capture and playback depend on hardware, permission and codec support. No external notifications or appointment cancellations are sent by these tools.
+
+Physical phone checks, screen reader review, large-library performance measurements, longer undo and broader historical step browsing remain future work. See [Roadmap](ROADMAP.md).
+
+## Verification
+
+- Production build and TypeScript check passed. All 33 Vitest tests passed, including previous data formats, media, decision rules, energy, buffers, overlapping appointments, postponement, project history and Playbook backup round trips.
+- 42 distinct Playwright checks passed in headless desktop Chromium. The 41-test run covered all 36 existing tests and five new workflows. The subsequent six-test Stage 3 run included an additional IndexedDB migration test. The latter removed the companion section from a disposable fixture, reopened offline, changed one preference and confirmed its export retained the old schedule and synthetic audio entry.
+- Browser coverage included task and timer history, recurrence, offline reload, JSON and gzip restore, photos and synthetic voice, storage errors, accessibility checks, helper explanations, short focus, strategy edits and reflections, project handoff and pinning, optional controls, cancellation and undo. Screens were simulated at phone, tablet and desktop widths. These checks used disposable profiles only.
+- Separate Chromium restart checks passed for the offline cache update under /ADHD/ and a missed reminder recorded once on reopen. An earlier reminder run timed out finding the button. The repeat and final run succeeded.
+- To repeat, run npm run build, npm test and npm run test:e2e. Run node tests/restart.mjs separately. With production output served at localhost port 3000, run node tests/reopen.mjs.

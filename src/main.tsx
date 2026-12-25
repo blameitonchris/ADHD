@@ -1,0 +1,159 @@
+import { Glance } from './ui/Glance'
+import { useEffect, useState } from 'react'
+import { useGuide } from './ui/useGuide'
+import { Tour, Learn } from './ui/Learn'
+import { Compass } from 'lucide-react'
+import { createRoot } from 'react-dom/client'
+import {
+  Sun,
+  CalendarDays,
+  Timer,
+  BookOpen,
+  ChartNoAxesColumn,
+  Settings as Cog,
+  Bell,
+  UserRound,
+} from 'lucide-react'
+import { Provider, useApp } from './ui/context'
+import { Today } from './ui/Today'
+import { Planner } from './ui/Planner'
+import { Focus, TimerPrompt, ActiveBar } from './ui/Focus'
+import { Journal } from './ui/Journal'
+import { Insights } from './ui/Insights'
+import { Settings, Inbox, Welcome } from './ui/Settings'
+import { enableAudio } from './core/reminders'
+import './style.css'
+
+const pages = { Today, Planner, Focus, Journal, Insights, 'Show Me Around': Learn, Settings }
+const icons = {
+  'Show Me Around': Compass,
+  Today: Sun,
+  Planner: CalendarDays,
+  Focus: Timer,
+  Journal: BookOpen,
+  Insights: ChartNoAxesColumn,
+  Settings: Cog,
+}
+function App() {
+  const { page, go, d, show, tour } = useApp()
+  const { step } = useGuide()
+  const [invite, setInvite] = useState(() => {
+    if (d.prefs.setup || d.tour6 || d.learn) return false
+    try {
+      return !localStorage.getItem('adhd.tourInvitationSeen')
+    } catch {
+      return true
+    }
+  })
+  useEffect(() => {
+    if (!invite) return
+    if (page !== 'Today' || d.tour6 || d.prefs.setup) setInvite(false)
+    try {
+      localStorage.setItem('adhd.tourInvitationSeen', '1')
+    } catch {
+      // The invitation still works for this session when storage is unavailable.
+    }
+  }, [invite, page, d.tour6, d.prefs.setup])
+  const Screen = page === 'At a Glance' ? Glance : pages[page]
+  const name = d.prefs.name.trim()
+  return (
+    <>
+      <a href="#main" className="skip">
+        Skip to content
+      </a>
+      <header>
+        <div className="wrap header">
+          <button className="brand" onClick={() => go('Today')}>
+            <img src="./compass.svg" alt="" />
+            <span>
+              ADHD <small>All Days Have Direction</small>
+            </span>
+          </button>
+          <nav aria-label="Main">
+            {(Object.keys(pages) as (keyof typeof pages)[])
+              .filter((p) => p !== 'Insights' || d.prefs.insights)
+              .map((p) => {
+                const Icon = icons[p]
+                return (
+                  <button
+                    key={p}
+                    aria-current={page === p ? 'page' : undefined}
+                    data-guide={'nav-' + p}
+                    data-invite={p === 'Show Me Around' && invite ? '' : undefined}
+                    className={
+                      p === 'Show Me Around' ? 'learnNav' : p === 'Settings' ? 'mobileSettings' : ''
+                    }
+                    onClick={() => go(p)}
+                  >
+                    <Icon />
+                    {p}
+                  </button>
+                )
+              })}
+          </nav>
+          <div className="headerTools">
+            <button className="icon" aria-label="Reminders" onClick={() => show(<Inbox />)}>
+              <Bell />
+              {d.notices.some((n) => !n.read) && <i />}
+            </button>
+            <button
+              className="icon desktopSettings"
+              aria-label="Settings"
+              onClick={() => go('Settings')}
+            >
+              <Cog />
+            </button>
+            <button
+              className="avatar"
+              aria-label="Personalize your day"
+              onClick={() => show(<Welcome />)}
+            >
+              {name ? name[0].toUpperCase() : <UserRound />}
+            </button>
+          </div>
+        </div>
+      </header>
+      <ActiveBar />
+      <main inert={tour >= 0} className="wrap" id="main" tabIndex={-1}>
+        {page === 'Planner' && tour >= 0 && step.panel === 'projects' ? (
+          <Planner previewProjects />
+        ) : (
+          <Screen key={page} />
+        )}
+      </main>
+      <footer>
+        <span />
+        Your day. Your path. Your pace.
+        <span />
+        <small className="creator">Created by: C. Miller</small>
+      </footer>
+      {page !== 'At a Glance' && <TimerPrompt />}
+      {tour >= 0 && <Tour key={tour} />}
+    </>
+  )
+}
+createRoot(document.getElementById('root')!).render(
+  <Provider>
+    <App />
+  </Provider>,
+)
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  navigator.serviceWorker
+    .register('./sw.js', { updateViaCache: 'none' })
+    .then((reg) => {
+      const check = () => {
+        if (reg.waiting && navigator.serviceWorker.controller) {
+          document.documentElement.dataset.update = 'ready'
+          window.dispatchEvent(new Event('direction-update'))
+        }
+      }
+      const watch = () => reg.installing?.addEventListener('statechange', check)
+      check()
+      watch()
+      reg.addEventListener('updatefound', watch)
+    })
+    .catch(() => console.warn('Offline installation unavailable'))
+}
+document.addEventListener('pointerdown', () => {
+  if (document.documentElement.dataset.sound === 'on') enableAudio().catch(() => {})
+})

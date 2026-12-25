@@ -1,0 +1,637 @@
+import { useEffect, useRef, useState } from 'react'
+import { Mic, AudioLines, Sparkles } from 'lucide-react'
+import {
+  capture,
+  organize,
+  emptyRow,
+  applyPlan,
+  subjects,
+  kinds,
+  timed,
+  issue,
+  type Capture,
+  type Proposal,
+} from '../core/talk'
+import { dayOf, localDate, clock, wall, nowMinute } from '../core/time'
+import { windowsFor } from '../core/proactive'
+import { blank } from '../core/model'
+import { overlaps } from '../core/schedule'
+import { Sheet, useApp } from './context'
+import { Toggle } from './common'
+import { Note } from './Journal'
+
+export function TalkButton() {
+  const { show, returnToTour } = useApp()
+  return (
+    <button
+      className="outline"
+      data-guide="talk"
+      onClick={() => show(<Talk demo={!!returnToTour} />)}
+    >
+      <Mic />
+      Talk It Out
+    </button>
+  )
+}
+type Recognition = {
+  start(): void
+  abort(): void
+  stop(): void
+  processLocally?: boolean
+  lang: string
+  interimResults: boolean
+  continuous: boolean
+  onresult: (e: { results: SpeechRecognitionResultList }) => void
+  onend: () => void
+  onerror: (e: { error: string }) => void
+}
+type Engine = {
+  new (): Recognition
+  available?: (opts: { langs: string[]; processLocally: boolean }) => Promise<string>
+}
+function Voice({
+  text,
+  write,
+  active,
+  setActive,
+}: {
+  text: string
+  write: (s: string) => void
+  active: boolean
+  setActive: (v: boolean) => void
+}) {
+  const w = window as Window & { SpeechRecognition?: Engine; webkitSpeechRecognition?: Engine }
+  const Engine = w.SpeechRecognition || w.webkitSpeechRecognition
+  const mic = useRef<Recognition | null>(null)
+  const [message, tell] = useState(''),
+    [local, setLocal] = useState(false),
+    [ask, consent] = useState(false)
+  useEffect(() => {
+    let alive = true
+    if (Engine?.available && 'processLocally' in Engine.prototype) {
+      Engine.available({ langs: ['en-US'], processLocally: true })
+        .then((result) => {
+          if (alive) setLocal(result === 'available')
+        })
+        .catch(() => {})
+    }
+    const cancel = () => {
+      if (document.hidden && mic.current) {
+        mic.current.abort()
+        tell('Listening stopped. Review your text.')
+      }
+    }
+    document.addEventListener('visibilitychange', cancel)
+    return () => {
+      alive = false
+      document.removeEventListener('visibilitychange', cancel)
+      const m = mic.current
+      mic.current = null
+      m?.abort()
+    }
+  }, [Engine])
+  function listen() {
+    if (!Engine || mic.current) return
+    consent(false)
+    try {
+      const m = new Engine()
+      if (local) {
+        m.processLocally = true
+        if (!m.processLocally) throw Error()
+      }
+      m.lang = 'en-US'
+      m.interimResults = true
+      m.continuous = true
+      m.onresult = (e) => {
+        if (mic.current === m)
+          write(
+            [text, ...Array.from(e.results, (x) => x[0].transcript)]
+              .join(' ')
+              .trim()
+              .slice(0, 20000),
+          )
+      }
+      m.onerror = (e) => {
+        if (mic.current !== m) return
+        mic.current = null
+        setActive(false)
+        tell(
+          e.error === 'not-allowed'
+            ? 'Microphone permission denied. Type below or change browser permissions.'
+            : 'Speech unavailable. Review the text or keep typing.',
+        )
+      }
+      m.onend = () => {
+        if (mic.current === m) {
+          mic.current = null
+          setActive(false)
+        }
+      }
+      mic.current = m
+      tell('')
+      setActive(true)
+      m.start()
+    } catch {
+      mic.current = null
+      setActive(false)
+      tell('Speech unavailable. Type your thoughts below.')
+    }
+  }
+  const original = useRef(text)
+  return (
+    <>
+      {active ? (
+        <div className="stack">
+          <strong role="status">Listening · Microphone on</strong>
+          <div className="actions">
+            <button className="primary" onClick={() => mic.current?.stop()}>
+              Stop listening
+            </button>
+            <button
+              className="outline"
+              onClick={() => {
+                const m = mic.current
+                mic.current = null
+                m?.abort()
+                write(original.current)
+                setActive(false)
+              }}
+            >
+              Cancel listening
+            </button>
+          </div>
+        </div>
+      ) : (
+        <>
+          <button
+            className="voice7"
+            data-guide="speak"
+            onClick={() => {
+              original.current = text
+              if (!Engine) tell('Use the keyboard microphone if available, or type below.')
+              else if (local) listen()
+              else consent(true)
+            }}
+          >
+            <Mic />
+            {Engine ? (local ? 'Speak on device' : 'Speak') : 'Keyboard dictation help'}
+          </button>
+          {ask && (
+            <div className="card stack">
+              <strong>Allow browser speech recognition?</strong>
+              <p>
+                Your browser may send audio to an external speech service for processing. Only
+                continue if you agree. Typing works privately offline.
+              </p>
+              <button className="primary" onClick={listen}>
+                I agree · Start listening
+              </button>
+              <button className="outline" onClick={() => consent(false)}>
+                Keep typing
+              </button>
+            </div>
+          )}
+          <small>
+            {!Engine ? 'Browser speech recognition unavailable. ' : ''}Typing works offline. Speech
+            may need a connection. Keyboard dictation follows your device’s privacy settings.
+          </small>
+        </>
+      )}
+      {message && <p role="status">{message}</p>}
+    </>
+  )
+}
+
+export const sample = 'Tomorrow call Sam for 10 minutes at 2 pm, and buy apples at the market'
+export function Talk({ demo = false, review = false }: { demo?: boolean; review?: boolean }) {
+  const { d, save, close, show, toast, confirm, returnToTour } = useApp()
+  const old = d.drafts?.find((x) => x.id === 'talk')
+  const [c, set] = useState<Capture>(() => {
+    if (!demo && old) {
+      try {
+        return capture.parse(JSON.parse(old.value))
+      } catch {
+        return { text: old.value.slice(0, 20000), rows: [], retain: false, partial: false }
+      }
+    }
+    return {
+      text: demo ? sample : '',
+      rows: review ? organize(sample) : [],
+      retain: false,
+      partial: false,
+    }
+  })
+  const [error, tell] = useState(''),
+    [active, setActive] = useState(false),
+    [pending, busy] = useState(false)
+  const lock = useRef(false)
+  const rest = (d.drafts ?? []).filter((x) => x.id !== 'talk')
+  const drafts = (x: Capture) =>
+    x.text || x.rows.length
+      ? [...rest, { id: 'talk', base: 'v1', value: JSON.stringify(x), at: Date.now() }]
+      : rest
+  function update(p: Partial<Capture>) {
+    if (lock.current) return
+    const next = { ...c, ...p }
+    set(next)
+    tell('')
+    save({ drafts: drafts(next) })
+  }
+  function commit(i = -1, inbox = false) {
+    if (lock.current) return
+    const selected = inbox ? [] : c.rows.filter((_, j) => i === -1 || j === i)
+    const remaining = i === -1 ? [] : c.rows.filter((_, j) => j !== i)
+    const next = { ...c, rows: remaining, partial: true }
+    try {
+      const patch = applyPlan(d, selected, inbox || (!remaining.length && c.retain) ? c.text : '')
+      const newTrip = patch.journey?.outings[d.journey.outings.length]
+      if (newTrip)
+        next.rows = remaining.map((r) =>
+          r.kind === 'Shopping' && !r.trip && r.day === selected[0].day
+            ? { ...r, trip: newTrip.id }
+            : r,
+        )
+      lock.current = true
+      busy(true)
+      save({ ...patch, drafts: remaining.length ? drafts(next) : rest }, () => {
+        toast(inbox ? 'Saved to Brain Dump.' : 'Saved · ' + selected.map((x) => x.kind).join(', '))
+        if (remaining.length) {
+          set(next)
+          lock.current = false
+          busy(false)
+          tell('Item saved. Review the remaining items.')
+        } else {
+          if (returnToTour) returnToTour()
+          else close()
+        }
+      })
+    } catch (e) {
+      tell((e as Error).message)
+    }
+  }
+  return (
+    <Sheet title="Talk It Out" wide>
+      <fieldset className="talk7 stack" disabled={pending}>
+        {!c.rows.length ? (
+          <>
+            <p className="script">Say what’s on your mind</p>
+            {demo ? (
+              <small data-guide="speak">Practice with text. No microphone needed.</small>
+            ) : (
+              <Voice
+                text={c.text}
+                write={(text) => update({ text })}
+                active={active}
+                setActive={setActive}
+              />
+            )}
+            <label data-guide="transcript">
+              Your thoughts
+              <textarea
+                rows={5}
+                maxLength={20000}
+                value={c.text}
+                disabled={active}
+                onChange={(e) => update({ text: e.target.value })}
+                placeholder={sample}
+              />
+            </label>
+            <small>
+              Drafts stay on this device and in your backups. Reopen Talk It Out to continue.
+            </small>
+            <button
+              data-guide="organize"
+              className="primary"
+              disabled={!c.text.trim() || active}
+              onClick={() => {
+                const rows = organize(c.text)
+                if (rows.length > 100) {
+                  tell('Please organize up to 100 items at a time. Your text is still here.')
+                  return
+                }
+                update({ rows: rows.length ? rows : [emptyRow(c.text)] })
+              }}
+            >
+              <Sparkles />
+              Organize My Thoughts
+            </button>
+            <details>
+              <summary>How to get a good first draft</summary>Use one thought per line or separate
+              actions with “and”. Try “Tomorrow buy milk at the market” or “Routine: Morning, wash,
+              dress”. Local English rules can miss details. Check every item.
+            </details>
+            <div className="actions">
+              <button
+                className="outline"
+                disabled={active || !c.text.trim()}
+                onClick={() =>
+                  save({ drafts: drafts(c) }, () => {
+                    toast('Draft saved. Reopen Talk It Out to continue.')
+                    close()
+                  })
+                }
+              >
+                Save draft
+              </button>
+              <button
+                className="outline"
+                disabled={active || !c.text.trim()}
+                onClick={() => commit(-1, true)}
+              >
+                Save to Brain Dump
+              </button>
+              {!demo &&
+                typeof navigator.mediaDevices?.getUserMedia === 'function' &&
+                typeof MediaRecorder !== 'undefined' && (
+                  <button
+                    className="outline"
+                    disabled={active}
+                    onClick={() => show(<Note capture />)}
+                  >
+                    <AudioLines />
+                    Voice note · Audio only
+                  </button>
+                )}
+            </div>
+          </>
+        ) : (
+          <>
+            <h3>Here’s what I found</h3>
+            <small>
+              Review before saving. Tasks go to Planner, shopping to Saved outings and notes to
+              Brain Dump.
+            </small>
+            <details>
+              <summary>Original text</summary>
+              <p>{c.text}</p>
+            </details>
+            <div className="sevenFields">
+              {c.rows.map((r, i) => (
+                <button
+                  className="outline"
+                  key={i}
+                  onClick={() => document.getElementById('suggestion-' + i)?.focus()}
+                >
+                  {i + 1}. {r.title || r.kind}
+                  {issue(r) ? ' · Check' : ''}
+                </button>
+              ))}
+            </div>
+            {c.rows.map((r, i) => (
+              <Review
+                key={i}
+                row={r}
+                index={i}
+                change={(patch) =>
+                  update({ rows: c.rows.map((x, j) => (j === i ? { ...x, ...patch } : x)) })
+                }
+                remove={() => {
+                  if (c.partial && c.rows.length === 1) {
+                    tell('Use Discard draft to remove the remaining item.')
+                    return
+                  }
+                  update({ rows: c.rows.filter((_, j) => j !== i) })
+                }}
+                submit={() => commit(i)}
+              />
+            ))}
+            <button className="outline" onClick={() => update({ rows: [...c.rows, emptyRow()] })}>
+              Add another item
+            </button>
+            <Toggle value={c.retain} change={(retain) => update({ retain })}>
+              Keep original in Brain Dump after the last save
+            </Toggle>
+            <button
+              className="primary"
+              data-guide="approve"
+              disabled={c.rows.some((r) => !!issue(r))}
+              onClick={() => commit()}
+            >
+              Confirm and save plan ({c.rows.length})
+            </button>
+            {!c.partial && (
+              <button className="link" onClick={() => update({ rows: [] })}>
+                Discard suggestions and edit text
+              </button>
+            )}
+            {c.partial && (
+              <small>
+                Some items are already saved. Discarding this draft leaves those items in place.
+              </small>
+            )}
+          </>
+        )}
+        {error && <strong role="alert">{error}</strong>}
+        {!active && (c.text || c.rows.length > 0) && (
+          <button
+            className="link red"
+            onClick={() =>
+              confirm({
+                title: 'Discard this draft?',
+                message: 'Remove the original text and unsaved suggestions?',
+                accept: 'Discard draft',
+                action: () => save({ drafts: rest }, close),
+              })
+            }
+          >
+            Discard draft
+          </button>
+        )}
+      </fieldset>
+    </Sheet>
+  )
+}
+function Review({
+  row: r,
+  index,
+  change,
+  remove,
+  submit,
+}: {
+  row: Proposal
+  index: number
+  change: (p: Partial<Proposal>) => void
+  remove: () => void
+  submit: () => void
+}) {
+  const { d } = useApp()
+  const task = timed(r),
+    link = ['Obstacle', 'Preparation'].includes(r.kind)
+  const problem = issue(r)
+  const matches = task
+    ? d.projects.filter((x) => x.status === 'Active').map((p) => ({ id: p.id, name: p.title }))
+    : link
+      ? subjects(d)
+      : []
+  const conflict =
+    task &&
+    !problem &&
+    overlaps(d, { ...blank(r.day), minutes: r.minutes, time: r.time || null }).length > 0
+  return (
+    <section tabIndex={-1} id={'suggestion-' + index} className="card stack">
+      <div className="between">
+        <strong>
+          {index + 1} · {r.kind}
+        </strong>
+        <button className="link" onClick={remove}>
+          Remove
+        </button>
+      </div>
+      {r.source && <small>{r.source}</small>}
+      <label data-guide={index === 0 ? 'proposal' : undefined}>
+        Save as
+        <select
+          value={r.kind}
+          onChange={(e) => change({ kind: e.target.value as Proposal['kind'], project: '' })}
+        >
+          {kinds.map((x) => (
+            <option key={x}>{x}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Name
+        <input value={r.title} onChange={(e) => change({ title: e.target.value })} />
+      </label>
+      {r.kind === 'Shopping' && (
+        <>
+          <label>
+            Store
+            <input value={r.store} onChange={(e) => change({ store: e.target.value })} />
+          </label>
+          <label>
+            Shopping trip
+            <select value={r.trip} onChange={(e) => change({ trip: e.target.value })}>
+              <option value="">New shared trip · 15 min per new stop</option>
+              {d.journey.outings
+                .filter((o) => o.status === 'Saved')
+                .map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.name}
+                  </option>
+                ))}
+            </select>
+          </label>
+          <small>
+            New stops use the date below as a deadline. Schedule the outing later in Smart Errand
+            Bundling.
+          </small>
+        </>
+      )}
+      {(task || r.kind === 'Shopping' || r.kind === 'Project') && (
+        <label>
+          {r.kind === 'Project' ? 'Start date (defaults to today)' : 'Date'}
+          <input type="date" value={r.day} onChange={(e) => change({ day: e.target.value })} />
+        </label>
+      )}
+      {task && (
+        <>
+          <div className="sevenFields">
+            <label>
+              Time
+              <input
+                type="time"
+                value={r.time}
+                onChange={(e) => change({ time: e.target.value })}
+              />
+            </label>
+            <label>
+              Minutes
+              <input
+                type="number"
+                min={1}
+                max={1440}
+                placeholder="Choose"
+                value={r.minutes || ''}
+                onChange={(e) => change({ minutes: Number(e.target.value) })}
+              />
+            </label>
+          </div>
+          {!r.minutes && (
+            <div className="actions">
+              {[5, 15, 30, 60].map((n) => (
+                <button key={n} className="outline" onClick={() => change({ minutes: n })}>
+                  {n} min
+                </button>
+              ))}
+            </div>
+          )}
+          {r.kind === 'Reminder' && (
+            <small>Alert at start time while the app is running. Check Settings → Reminders.</small>
+          )}
+          {r.day >= dayOf() && r.minutes > 0 && r.minutes <= 1440 && (
+            <details>
+              <summary>What-If Machine · Compare openings</summary>
+              <small>Based on saved plans only. Choose a time to preview it.</small>
+              <div className="actions">
+                {windowsFor(
+                  d,
+                  r.day === dayOf() ? Date.now() : +localDate(r.day, '00:00'),
+                  r.minutes,
+                  '',
+                ).slots.map((t) => {
+                  const time = wall(nowMinute(new Date(t)))
+                  return (
+                    <button className="outline" key={t} onClick={() => change({ time })}>
+                      {clock(time)}
+                    </button>
+                  )
+                })}
+                <small>Try another day if no openings appear.</small>
+              </div>
+            </details>
+          )}
+          {conflict && <strong>Overlaps a saved activity.</strong>}
+        </>
+      )}
+      {(task || r.kind === 'Shopping') && (
+        <label>
+          Priority
+          <select
+            value={r.priority}
+            onChange={(e) => change({ priority: e.target.value as Proposal['priority'] })}
+          >
+            <option>Normal</option>
+            <option>High</option>
+            <option>Low</option>
+          </select>
+        </label>
+      )}
+      {!link && r.kind !== 'Note' && (
+        <label>
+          Category
+          <select value={r.category} onChange={(e) => change({ category: e.target.value })}>
+            {d.categories.map((x) => (
+              <option key={x.id} value={x.id}>
+                {x.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {(task || link) && (
+        <label>
+          {link ? 'Activity or project' : 'Project'}
+          <select value={r.project} onChange={(e) => change({ project: e.target.value })}>
+            <option value="">{link ? 'Choose one' : 'None'}</option>
+            {matches.map((x) => (
+              <option key={x.id} value={x.id}>
+                {x.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {r.kind === 'Routine' && (
+        <label>
+          Routine steps in order, one per line
+          <textarea value={r.sequence} onChange={(e) => change({ sequence: e.target.value })} />
+        </label>
+      )}
+      {problem && <strong>Needs review · {problem}</strong>}
+      <button className="outline" disabled={!!problem} onClick={submit}>
+        Save this item
+      </button>
+    </section>
+  )
+}
