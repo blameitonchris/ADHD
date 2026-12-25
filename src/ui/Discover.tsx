@@ -268,7 +268,7 @@ export function Finder() {
           See Stage 7 · The Everyday Companion
         </button>
       )}
-      {iphone&&!returnToTour&&<section className="card stack"><h3>iPhone preview · Device testing pending</h3><p>Native iPhone reminders, location-aware errands and iPhone permissions. Try saving a shopping stop, then confirm its location. Delivery depends on your device and permissions.</p><button className="outline" onClick={()=>go('Settings')}>Review iPhone permissions</button><button className="primary" onClick={()=>start('iphone',0,true)}>Using ADHD on Your iPhone</button></section>}
+      {iphone&&!returnToTour&&<section className="card stack"><h3>iPhone preview · Device testing pending</h3><p>Native iPhone reminders, location-aware errands and iPhone permissions. Try saving a shopping stop, then confirm its location. Explore Home and Lock Screen widgets, Live Activities, Dynamic Island, Siri shortcuts, optional on-device suggestions and planner lock. Availability depends on hardware, permissions and signing.</p><button className="outline" onClick={()=>go('Settings')}>Review iPhone permissions</button><button className="primary" onClick={()=>start('iphone',0,true)}>Using ADHD on Your iPhone</button></section>}
       <p className="script">Find your next step</p>
       <label>
         Find a feature

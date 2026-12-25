@@ -1,4 +1,4 @@
-import {iphone} from '../core/device'
+import {iphone,device} from '../core/device'
 import { useEffect, useRef, useState } from 'react'
 import { Mic, AudioLines, Sparkles } from 'lucide-react'
 import {
@@ -225,6 +225,8 @@ export function Talk({ demo = false, review = false }: { demo?: boolean; review?
   const [error, tell] = useState(''),
     [active, setActive] = useState(false),
     [pending, busy] = useState(false)
+  const [idea,offer]=useState<{source:string;text:string}>()
+  const [thinking,think]=useState(false)
   const lock = useRef(false)
   const rest = (d.drafts ?? []).filter((x) => x.id !== 'talk')
   const drafts = (x: Capture) =>
@@ -316,6 +318,25 @@ export function Talk({ demo = false, review = false }: { demo?: boolean; review?
               <Sparkles />
               Organize My Thoughts
             </button>
+            {iphone&&!demo&&!returnToTour&&<>
+              <button className="outline" disabled={thinking||active||!c.text.trim()||c.text.length>1500} onClick={async()=>{
+                const source=c.text
+                think(true);tell('');offer(undefined)
+                try{
+                  const api=await device()
+                  if(!(await api.status()).model)throw Error()
+                  const result=await api.suggest({text:source})
+                  offer({source,text:result.text})
+                }catch{tell('On-device suggestions unavailable. Try Organize My Thoughts.')}
+                finally{think(false)}
+              }}>{thinking?'Thinking…':'Suggest steps on device'}</button>
+              <small>Optional Apple Intelligence · Up to 1,500 characters from this note only. Review dates and details before using.</small>
+              {idea&&idea.source===c.text&&<section className="card stack">
+                <strong>Suggested steps</strong><p style={{whiteSpace:'pre-wrap'}}>{idea.text}</p>
+                <button className="primary" onClick={()=>{update({rows:organize(idea.text).slice(0,100)});offer(undefined)}}>Review as tasks</button>
+                <button className="outline" onClick={()=>offer(undefined)}>Discard suggestion</button>
+              </section>}
+            </>}
             <details>
               <summary>How to get a good first draft</summary>Use one thought per line or separate
               actions with “and”. Try “Tomorrow buy milk at the market” or “Routine: Morning, wash,

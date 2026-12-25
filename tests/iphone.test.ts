@@ -5,7 +5,7 @@ import { begin, pause, resume } from '../src/core/timer'
 import { proactive } from '../src/core/proactive'
 import { readBackup } from '../src/core/storage'
 import { example, stores } from '../src/ui/practiceData'
-import { requests, validPoint, allowed } from '../src/core/iphone'
+import { summary, requests, validPoint, allowed } from '../src/core/iphone'
 const date = '2026-03-07',
   now = +new Date(date + 'T09:00:00')
 const access = {
@@ -120,4 +120,29 @@ it('validates coordinates, rejects duplicates, limits regions and handles permis
   expect(requests(d, now, access)).toHaveLength(0)
   point.latitude = 200
   expect(() => readBackup(JSON.stringify(d))).toThrow()
+})
+
+it('shares only an opted-in agenda summary and keeps a live timer independent of widgets', () => {
+  const d = data()
+  const p = d.prefs
+  d.timer = begin('Private timer title', 1800000, now)
+  expect(JSON.stringify(summary(d, now))).toBe('{"share":false,"remaining":0}')
+  p.liveFocus = true
+  expect(summary(d, now).finish).toBe(now + 1800000)
+  expect(summary(d, now).session).toBe(d.timer.id)
+  expect(summary(d, now + 1800000).session).toBeUndefined()
+  d.timer = pause(d.timer, now + 60000)
+  expect(summary(d, now + 60000).paused).toBe(1740)
+  p.widgetShare = true
+  const redacted = summary(d, now)
+  expect(redacted.remaining).toBe(1)
+  expect(redacted.next).toBe(+new Date(date + 'T12:00:00'))
+  expect(JSON.stringify(redacted)).not.toContain('Private')
+  p.widgetNames = true
+  expect(summary(d, now).name).toBe('Private')
+  expect(summary(d, now + 10800000).name).toBeUndefined()
+  const restored = readBackup(JSON.stringify(d))
+  expect(restored.prefs.widgetNames).toBe(false)
+  expect(restored.prefs.widgetShare).toBe(false)
+  expect(restored.prefs.liveFocus).toBe(false)
 })

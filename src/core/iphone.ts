@@ -1,12 +1,21 @@
 import type { Data } from './model'
-import { onDay, openItem, starts } from './schedule'
+import { agenda, onDay, openItem, starts } from './schedule'
 import { dayOf, shift, clock } from './time'
 import { lead } from './proactive'
 import { anniversary } from './life'
 import { quiet } from './quiet'
 
 export type Point = { latitude: number; longitude: number; accuracy: number }
-export type Access = { notifications: string; location: string; microphone: string; regions: boolean }
+export type Access = {
+  notifications: string
+  location: string
+  microphone: string
+  regions: boolean
+  model?: boolean
+  locked?: boolean
+  live?: boolean
+  group?: boolean
+}
 export type NativeRequest = {
   id: string
   body: string
@@ -112,4 +121,26 @@ export function requests(d: Data, now: number, access: Access) {
     .sort((a, b) => a.at! - b.at!)
   const active = regions.slice(0, arrivalLimit)
   return [...active, ...times.slice(0, 60 - active.length)]
+}
+
+export function summary(d: Data, now: number) {
+  const p = d.prefs,
+    t = d.timer,
+    share = !!p.widgetShare
+  const day = share ? agenda(d, now) : undefined
+  const upcoming = day?.open
+    .filter((i) => i.task.time && starts(i) > now)
+    .sort((a, b) => starts(a) - starts(b))[0]
+  const timeLeft = t ? t.plan - t.bank : 0
+  const finish = t && t.running !== null ? t.running + timeLeft : undefined
+  const active = t && timeLeft > 0 && (!finish || finish > now) && (share || p.liveFocus)
+  return {
+    share,
+    remaining: day?.open.length ?? 0,
+    next: upcoming ? starts(upcoming) : undefined,
+    name: upcoming && p.widgetNames ? upcoming.task.title.slice(0, 70) : undefined,
+    session: active && p.liveFocus ? t.id : undefined,
+    finish: active ? finish : undefined,
+    paused: active && t.running === null ? Math.ceil(timeLeft / 1000) : undefined,
+  }
 }

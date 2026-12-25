@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { MapPin, Bell, ShieldCheck } from 'lucide-react'
-import { device, reconcile, syncStatus } from '../core/device'
+import { Talk } from './Talk'
+import { companionStatus, device, reconcile, syncStatus } from '../core/device'
 import { type Access, allowed, arrivalLimit, validPoint, type Point } from '../core/iphone'
 import type { Errand } from '../core/model'
 import { Sheet, useApp } from './context'
@@ -32,7 +33,9 @@ export function AppleEvents() {
   useEffect(() => {
     if (!route || modal || tour >= 0) return
     set('')
-    if (route.startsWith('trip:')) {
+    if (route === 'glance') go('At a Glance')
+    else if (route === 'talk') show(<Talk />)
+    else if (route.startsWith('trip:')) {
       const id = route.slice(5)
       go('Planner')
       if (d.journey.outings.some((o) => o.id === id)) show(<Trip id={id} />)
@@ -65,9 +68,9 @@ export function PermissionCenter({ practice = false }: { practice?: boolean }) {
   const { d, prefs, show, returnToTour } = useApp()
   const demo = practice || !!returnToTour
   const { access: a, message, tell, refresh } = useAccess(demo)
-  const [status, set] = useState(syncStatus)
+  const [status, set] = useState(syncStatus + ' ' + companionStatus)
   useEffect(() => {
-    const update = () => set(syncStatus)
+    const update = () => set(syncStatus + ' ' + companionStatus)
     window.addEventListener('direction-sync', update)
     return () => window.removeEventListener('direction-sync', update)
   }, [])
@@ -157,6 +160,77 @@ export function PermissionCenter({ practice = false }: { practice?: boolean }) {
             Review location · {e.name}
           </button>
         ))}
+      <h3>Glance at your day</h3>
+      <Toggle
+        guide="homeWidget"
+        value={!!p.widgetShare}
+        change={(widgetShare) => {
+          if (!demo) prefs({ widgetShare, ...(!widgetShare ? { widgetNames: false } : {}) })
+        }}
+      >
+        Share a summary with widgets
+      </Toggle>
+      <small>
+        {a && !a.group ? 'Shared storage unavailable on this build. ' : ''}Hold the Home Screen, choose
+        Edit → Add Widget and search for Direction. On the Lock Screen, hold to customize and add a
+        widget. Tap it to open At a Glance. Updates can lag.
+      </small>
+      {p.widgetShare && (
+        <Toggle
+          value={!!p.widgetNames}
+          change={(widgetNames) => {
+            if (!demo) prefs({ widgetNames })
+          }}
+        >
+          Show next task name on Home Screen
+        </Toggle>
+      )}
+      <Toggle
+        guide="liveFocus"
+        value={!!p.liveFocus}
+        change={(liveFocus) => {
+          if (!demo) prefs({ liveFocus })
+        }}
+      >
+        Show focus as a Live Activity
+      </Toggle>
+      <small>
+        {a && !a.live ? 'Live Activities unavailable or disabled. ' : ''}Start focus to see time on the
+        Lock Screen and supported Dynamic Islands. Open Focus to pause or finish. Anyone with your phone
+        may see these details.
+      </small>
+      <h3 data-guide="shortcuts">Siri &amp; Shortcuts</h3>
+      <p>
+        In Shortcuts, search for All Days Have Direction. Try “Check my day in All Days Have Direction”
+        or open Focus or Talk It Out. Review changes in the app.
+      </p>
+      <h3 data-guide="onDevice">Apple Intelligence</h3>
+      <small>
+        {demo ? 'Practice only' : a?.model ? 'Available on device' : 'Unavailable here'}. In Talk It Out,
+        type a note and choose Suggest steps on supported devices. Always review the draft. Organize My
+        Thoughts works without a model.
+      </small>
+      <h3>Planner privacy</h3>
+      <button
+        className="outline"
+        data-guide="appLock"
+        onClick={async () => {
+          if (demo) return tell('Practice only. No device authentication.')
+          try {
+            await (await device()).protect({ enabled: !a?.locked })
+            await refresh()
+            tell('Planner lock updated.')
+          } catch {
+            tell('Lock unchanged. Check device passcode or Face ID.')
+          }
+        }}
+      >
+        {a?.locked ? 'Turn off planner lock' : 'Enable planner lock'}
+      </button>
+      <small>
+        Use Face ID, Touch ID or device passcode when returning to the app. The lock does not hide
+        notifications, exports, widgets or Live Activities. Turn off sharing separately.
+      </small>
       <h3>Microphone · {a?.microphone ?? unavailable}</h3>
       <p>
         Record audio in Brain Dump when supported. Tap Record to request access. Talk It Out also accepts

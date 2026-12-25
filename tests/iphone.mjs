@@ -40,6 +40,9 @@ await p.addInitScript(() => {
     'authorize',
     'settings',
     'locate',
+    'companion',
+    'protect',
+    'suggest',
     'exportFile',
     'reconcile',
     'addListener',
@@ -48,6 +51,10 @@ await p.addInitScript(() => {
   const access = {
     notifications: 'Not requested',
     location: 'Not requested',
+    group: true,
+    live: true,
+    model: true,
+    locked: false,
     regions: true,
     microphone: 'Not requested',
   }
@@ -72,6 +79,15 @@ await p.addInitScript(() => {
         f.pending = args.requests
         return { count: f.pending.length }
       }
+      if (name === 'companion') {
+        f.card = args
+        return { message: '' }
+      }
+      if (name === 'protect') {
+        access.locked = args.enabled
+        return
+      }
+      if (name === 'suggest') return { text: 'Fill water bottle' }
       if (name === 'exportFile') {
         f.exported = args.base64
         return { completed: true }
@@ -114,6 +130,11 @@ try {
     'openSettings',
     'talk',
     'glance',
+    'homeWidget',
+    'liveFocus',
+    'shortcuts',
+    'onDevice',
+    'appLock',
     'export',
   ]) {
     await expect(p.locator('.tourTarget')).toHaveAttribute('data-guide', target)
@@ -130,10 +151,12 @@ try {
   }
   expect(
     await p.evaluate(() =>
-      window.fake.log.filter((x) => ['authorize', 'settings', 'locate'].includes(x)),
+      window.fake.log.filter((x) =>
+        ['authorize', 'settings', 'locate', 'protect', 'suggest'].includes(x),
+      ),
     ),
   ).toEqual([])
-  console.log('15 steps and practice safe')
+  console.log('20 steps and practice safe')
   await hit('Settings')
   await hit('Enable iPhone Reminders')
   await expect(button('Disable iPhone reminders')).toBeVisible()
@@ -207,6 +230,10 @@ try {
   await expect(button('Quick actions')).toBeVisible()
   await hit('Settings')
   await expect(button('Enable iPhone Reminders')).toBeVisible()
+  await hit('Enable planner lock')
+  await hit('Turn off planner lock')
+  await p.getByRole('switch', { name: 'Share a summary with widgets' }).check()
+  await p.getByRole('switch', { name: 'Show focus as a Live Activity' }).check()
   await hit('Enable iPhone Reminders')
   await expect(button('Disable iPhone reminders')).toBeVisible()
   await p.clock.setFixedTime(new Date('2026-12-24T10:00:00'))
@@ -223,10 +250,20 @@ try {
   await p.clock.setFixedTime(new Date('2026-12-24T10:03:00'))
   await p.evaluate(() => window.fake.listeners.wake({}))
   await expect(p.locator('.clock7')).toHaveText('22:00')
+  await expect
+    .poll(() => p.evaluate(() => !!window.fake.card.finish && !!window.fake.card.session))
+    .toBe(true)
   await hit('Pause focus')
   await expect.poll(finishing).toBe(0)
+  await expect.poll(() => p.evaluate(() => window.fake.card.paused)).toBe(1320)
   await hit('Resume focus')
   await expect.poll(finishing).toBe(1)
+  await p.evaluate(() => window.fake.listeners.open({ route: 'talk' }))
+  await p.getByLabel('Your thoughts').fill('Fill my bottle')
+  await hit('Suggest steps on device')
+  await expect(button('Review as tasks')).toBeVisible()
+  await hit('Discard suggestion')
+  await expect(p.getByLabel('Your thoughts')).toHaveValue('Fill my bottle')
   expect(errors).toEqual([])
   console.log(
     'PASS empty launch, no SW, permissions, denial, fix, confirmation, restart, tap, removal, backup and restore',

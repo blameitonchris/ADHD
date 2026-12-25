@@ -1,3 +1,4 @@
+import {iphone} from "../core/device"
 import { Eye, Settings2, Pause, Play } from 'lucide-react'
 import { agenda, ends, starts, onDay, openItem } from '../core/schedule'
 import { nextFixed } from '../core/everyday'
@@ -59,9 +60,9 @@ export function GlanceSettings() {
         </Toggle>
       ))}
       <small>
-        Bookmark the #glance link or use Today → Quick actions. Some installed apps offer a
+        {iphone? "Choose iPhone Features & Permissions in Settings to share with widgets and Live Activities." : <>Bookmark the #glance link or use Today → Quick actions. Some installed apps offer a
         long-press shortcut. Native Lock Screen widgets are unavailable. Time updates when you
-        return.
+        return.</>}
       </small>
       {!returnToTour && (
         <a

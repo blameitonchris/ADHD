@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: native-simulator-${{ github.ref }}
+  group: direction-check-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   simulator:
@@ -23,12 +23,35 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: '24'
+      - name: Inventory installed SDKs and iPhones
+        run: bash scripts/ios-simulator.sh inventory
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund --fetch-retries=2
+      - name: Build React
+        run: npm run build
+      - name: Prepare Swift package and local iPhone assets
+        run: npm run ios:sync
       - name: Build and exercise simulator
         shell: bash
         run: |
           mkdir -p reports
           set -o pipefail
-          bash scripts/ios-simulator.sh 2>&1 | tee reports/build.log
+          bash scripts/ios-simulator.sh native 2>&1 | tee reports/build.log
+      - name: Report diagnostics on the GitHub check
+        if: always()
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          path = pathlib.Path('reports/build.log')
+          if path.exists():
+              lines = path.read_text(errors='replace').splitlines()
+              issues = [s for s in lines if re.search('error:|npm error|failed to|fatal error|simctl:|BUILD FAILED',s,re.I)]
+              for line in dict.fromkeys(issues[:15]):
+                  print('::error::' + line[:700].replace('%','%25'))
+              for line in lines[-6:]:
+                  print('::notice::' + line[:400].replace('%','%25'))
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:

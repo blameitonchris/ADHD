@@ -631,6 +631,11 @@ if(iphone)chapters.push({id:'iphone',name:'Using ADHD on Your iPhone',steps:[
  settings('openSettings','Review permission','Check notification and location access in iPhone Settings. Microphone access is optional for recordings.'),
  today('talk','Talk It Out','Type or use keyboard dictation. Review suggestions before saving. Audio notes are separate.','actions'),
  today('glance','Always in View','At a Glance uses your saved timer and catches up when you reopen.','actions'),
+ settings('homeWidget','See your day at a glance','In iPhone Features & Permissions, share a summary. Hold the Home Screen to add Direction. Customize the Lock Screen separately. Names stay hidden by default.'),
+ settings('liveFocus','Take your timer with you','Enable Live Activities. Start Focus, lock your phone and check the countdown. Tap it to return. Dynamic Island appears on compatible models.'),
+ settings('shortcuts','Open your day with Siri','Find All Days Have Direction in Shortcuts. Ask Siri to check your day or open Talk It Out. The app opens for review.'),
+ settings('onDevice','Turn a note into steps','Open Talk It Out. Type “Pack lunch and fill water bottle”. Suggest steps on device, review as tasks, then choose what to save. Use Organize My Thoughts if unavailable.'),
+ settings('appLock','Protect the planner','Enable planner lock and confirm with device authentication. Return from another app to unlock. Check widget and notification visibility separately.'),
  settings('export','Protect your plans','Export a private backup to Files and check it is there. Restore replaces this app’s library. There is no automatic sync.')
 ]})
 const connections: Record<string, string> = {
