@@ -1,0 +1,240 @@
+// Serve only files from the copied Xcode bundle via a synthetic origin.
+// No network, Apple services or physical location are involved.
+import { chromium, expect } from '@playwright/test'
+import { existsSync, mkdirSync } from 'node:fs'
+import { resolve } from 'node:path'
+const root = resolve('ios/App/App/public')
+const b = await chromium.launch({
+  executablePath:
+    process.env.CHROMIUM_PATH || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined),
+})
+const p = await b.newPage({
+  viewport: { width: 390, height: 844 },
+  reducedMotion: 'reduce',
+  hasTouch: true,
+})
+const errors = []
+p.on('pageerror', (e) => errors.push(e.message))
+const button = (name) => p.getByRole('button', { name, exact: true })
+const hit = (name) => button(name).click()
+p.setDefaultTimeout(9000)
+const dir = 'test-results-iphone'
+mkdirSync(dir, { recursive: true })
+const shot = async (name) => {
+  await p.waitForTimeout(300)
+  await p.screenshot({ path: dir + '/' + name + '.png' })
+}
+await p.route('**/*', (route) => {
+  const url = new URL(route.request().url()),
+    file = resolve(root, '.' + (url.pathname === '/' ? '/index.html' : url.pathname))
+  if (url.origin !== 'https://bundle.invalid' || !file.startsWith(root + '/') || !existsSync(file)) {
+    errors.push(url.href)
+    return route.abort()
+  }
+  return route.fulfill({ path: file })
+})
+await p.addInitScript(() => {
+  window.webkit = { messageHandlers: { bridge: {} } }
+  const names = [
+    'status',
+    'authorize',
+    'settings',
+    'locate',
+    'exportFile',
+    'reconcile',
+    'addListener',
+    'removeListener',
+  ]
+  const access = {
+    notifications: 'Not requested',
+    location: 'Not requested',
+    regions: true,
+    microphone: 'Not requested',
+  }
+  window.fake = { access, log: [], listeners: {}, pending: [] }
+  window.Capacitor = {
+    PluginHeaders: [
+      {
+        name: 'Direction',
+        methods: names.map((name) => ({ name, rtype: name === 'addListener' ? 'callback' : 'promise' })),
+      },
+    ],
+    nativeCallback: (_, name, args, cb) => {
+      window.fake.listeners[args.eventName] = cb
+      return args.eventName
+    },
+    nativePromise: async (_, name, args) => {
+      const f = window.fake
+      f.log.push(name)
+      if (name === 'status') return { ...access }
+      if (name === 'authorize') access.notifications = 'Allowed'
+      if (name === 'reconcile') {
+        f.pending = args.requests
+        return { count: f.pending.length }
+      }
+      if (name === 'exportFile') {
+        f.exported = args.base64
+        return { completed: true }
+      }
+      if (name === 'locate') {
+        if (f.deny) {
+          access.location = 'Denied'
+          throw Error('Denied')
+        }
+        access.location = 'Allowed'
+        return { latitude: 41.1, longitude: -72.1, accuracy: 20 }
+      }
+    },
+  }
+})
+try {
+  await p.goto('https://bundle.invalid/')
+  await expect(button('Quick actions')).toBeVisible()
+  console.log('Synthetic first render ms', await p.evaluate(() => Math.round(performance.now())))
+  await expect(p.locator('.timelineRow')).toHaveCount(0)
+  expect(await p.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length)).toBe(0)
+  await hit('Settings')
+  await expect(p.getByText('Notifications · Not requested')).toBeVisible()
+  await p.locator('[data-guide="permissions"]').scrollIntoViewIfNeeded()
+  await shot('permissions')
+  await hit("What's New")
+  await hit('Using ADHD on Your iPhone')
+  for (const target of [
+    'permissions',
+    'nativeAlerts',
+    'newTrip',
+    'store',
+    'saveTrip',
+    'location-demo0',
+    'locate',
+    'radius',
+    'arrival',
+    'savePoint',
+    'arrivalSwitch',
+    'openSettings',
+    'talk',
+    'glance',
+    'export',
+  ]) {
+    await expect(p.locator('.tourTarget')).toHaveAttribute('data-guide', target)
+    await expect(p.locator('.tourRing')).toBeVisible()
+    if (target === 'arrival') await shot('tutorial')
+    if (target !== 'export') {
+      await p.locator('.tourRing').click()
+      await expect(p.locator('dialog[data-practice]')).toBeVisible()
+      if (target === 'locate' || target === 'nativeAlerts' || target === 'openSettings')
+        await p.locator('dialog[data-practice] [data-guide="' + target + '"]').click()
+      await hit('Return to tour')
+    }
+    await p.locator('.coachActions .primary').click()
+  }
+  expect(
+    await p.evaluate(() =>
+      window.fake.log.filter((x) => ['authorize', 'settings', 'locate'].includes(x)),
+    ),
+  ).toEqual([])
+  console.log('15 steps and practice safe')
+  await hit('Settings')
+  await hit('Enable iPhone Reminders')
+  await expect(button('Disable iPhone reminders')).toBeVisible()
+  await hit('Planner')
+  await hit('Smart Errand Bundling')
+  await hit('New shopping trip')
+  await p.getByLabel('Outing name').fill('Grocery trip')
+  for (const [store, product] of [
+    ['Walmart', 'Apples'],
+    ['Big Y', 'Eggs'],
+  ]) {
+    await hit('Add destination')
+    await p.getByLabel('Destination', { exact: true }).last().fill(store)
+    await button('Add item').last().click()
+    await p.getByLabel('Shopping item', { exact: true }).last().fill(product)
+  }
+  await hit('Save outing')
+  await button('Use My Location').first().click()
+  await p.evaluate(() => (window.fake.deny = true))
+  await hit('Use My Location')
+  await expect(p.getByText(/No current location/)).toBeVisible()
+  await p.evaluate(() => (window.fake.deny = false))
+  await hit('Use My Location')
+  await expect(p.getByText(/41.10000/)).toBeVisible()
+  await p.getByRole('switch', { name: 'Remind Me When I Arrive' }).check()
+  await shot('review')
+  expect(await p.evaluate(() => window.fake.pending)).toEqual([])
+  await hit('Confirm and save destination')
+  await expect.poll(() => p.evaluate(() => window.fake.pending.length)).toBe(1)
+  const pending = await p.evaluate(() => window.fake.pending[0])
+  expect(pending.body).not.toContain('Walmart')
+  await p.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click()
+  await hit('Close')
+  await hit('Close')
+  await hit('Settings')
+  const master = p.getByRole('switch', { name: 'Allow arrival reminders for confirmed stops' })
+  await master.uncheck()
+  await expect.poll(() => p.evaluate(() => window.fake.pending.length)).toBe(0)
+  await hit('Review location · Walmart')
+  await expect(p.getByText(/Arrivals are paused/)).toBeVisible()
+  await expect(button('Confirm and save destination')).toBeDisabled()
+  await p.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click()
+  await master.check()
+  await expect.poll(() => p.evaluate(() => window.fake.pending.length)).toBe(1)
+  await p.reload()
+  await p.evaluate(() => {
+    const f = window.fake
+    f.access.notifications = 'Allowed'
+    f.access.location = 'Allowed'
+  })
+  await p.waitForFunction(() => window.fake.listeners.wake)
+  await p.evaluate(() => window.fake.listeners.wake({}))
+  await expect.poll(() => p.evaluate(() => window.fake.pending.length)).toBe(1)
+  await p.evaluate((route) => window.fake.listeners.open({ route }), pending.route)
+  await expect(p.getByRole('dialog', { name: 'Grocery trip' })).toBeVisible()
+  await shot('shopping')
+  await hit('Review saved location')
+  await hit('Remove saved location and reminder')
+  await expect.poll(() => p.evaluate(() => window.fake.pending.length)).toBe(0)
+  await p.reload()
+  await hit('Settings')
+  await hit('Export backup')
+  await p.waitForFunction(() => window.fake.exported)
+  const data = Buffer.from(await p.evaluate(() => window.fake.exported), 'base64')
+  expect(JSON.parse(data).journey.outings[0].items).toHaveLength(2)
+  await p
+    .locator('input[type=file]')
+    .last()
+    .setInputFiles({ name: 'copy.json', mimeType: 'application/json', buffer: data })
+  await hit('Replace my data')
+  await expect(button('Quick actions')).toBeVisible()
+  await hit('Settings')
+  await expect(button('Enable iPhone Reminders')).toBeVisible()
+  await hit('Enable iPhone Reminders')
+  await expect(button('Disable iPhone reminders')).toBeVisible()
+  await p.clock.setFixedTime(new Date('2026-12-24T10:00:00'))
+  await hit('Today')
+  await hit('Custom focus timer')
+  await p.getByPlaceholder('Quick focus').fill('Study')
+  await p.getByRole('dialog').getByRole('button', { name: 'Start focus' }).click()
+  const finishing = () =>
+    p.evaluate(() => window.fake.pending.filter((x) => x.id.startsWith('finish-')).length)
+  await expect.poll(finishing).toBe(1)
+  await hit('Today')
+  await hit('Quick actions')
+  await hit('At a Glance')
+  await p.clock.setFixedTime(new Date('2026-12-24T10:03:00'))
+  await p.evaluate(() => window.fake.listeners.wake({}))
+  await expect(p.locator('.clock7')).toHaveText('22:00')
+  await hit('Pause focus')
+  await expect.poll(finishing).toBe(0)
+  await hit('Resume focus')
+  await expect.poll(finishing).toBe(1)
+  expect(errors).toEqual([])
+  console.log(
+    'PASS empty launch, no SW, permissions, denial, fix, confirmation, restart, tap, removal, backup and restore',
+  )
+} catch (e) {
+  console.log(errors, await p.evaluate(() => window.fake?.log.slice(-15)))
+  await shot('failure')
+  throw e
+} finally {
+  await b.close()
+}

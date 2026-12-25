@@ -1,3 +1,4 @@
+import {iphone} from '../core/device'
 export const talkSearch =
   'i want to talk instead of typing. help me organize my thoughts. make a shopping list from what i say. turn this into a schedule. voice dictation microphone transcript'
 export const glanceSearch =
@@ -5,6 +6,7 @@ export const glanceSearch =
 
 import type { Page } from './context'
 export type Panel =
+  | 'appleStop'
   | 'talk7'
   | 'review7'
   | 'view7'
@@ -614,6 +616,23 @@ export const chapters = [
     ],
   },
 ]
+if(iphone)chapters.push({id:'iphone',name:'Using ADHD on Your iPhone',steps:[
+ settings('permissions','Your own iPhone library','This app works offline with its own data. Your Safari library stays separate. The gold outline opens safe practice.'),
+ settings('nativeAlerts','Enable iPhone reminders','Tap Enable and review the iOS prompt in Settings. Generic previews hide names. Lock Screen alerts depend on iOS. Reopen regularly to refresh the schedule.'),
+ plan('newTrip','Plan a shopping trip','In Planner open Smart Errand Bundling and start a trip. Practice uses a sample list.','shops'),
+ plan('store','Add the destination','Add a store and your shopping list. A name alone cannot identify a location.','tripForm'),
+ plan('saveTrip','Save the trip first','Save the outing. Open it in Saved outings to choose a specific stop.','tripForm'),
+ plan('location-demo0','Find the right stop','Open Use My Location at the saved stop. Permission is requested only when you ask for a reading.','list'),
+ plan('locate','Verify your location','While at the store tap Use My Location. Check the coordinates and accuracy. This example never requests a fix.','appleStop'),
+ plan('radius','Check the radius','Choose an area large enough for your location accuracy. Alerts may be late or missed.','appleStop'),
+ plan('arrival','Remind Me When I Arrive','Enable this for the stop. Allow Precise Location and notifications first. Leave it off to keep a written list.','appleStop'),
+ plan('savePoint','Confirm the destination','Save only after checking the point. Tap a delivered arrival notification to open its shopping list. Re-entry can alert again.','appleStop'),
+ settings('arrivalSwitch','Pause arrivals','Disable this switch to pause all regions. Quiet hours also pause them. Review saved locations here to remove one.'),
+ settings('openSettings','Review permission','Check notification and location access in iPhone Settings. Microphone access is optional for recordings.'),
+ today('talk','Talk It Out','Type or use keyboard dictation. Review suggestions before saving. Audio notes are separate.','actions'),
+ today('glance','Always in View','At a Glance uses your saved timer and catches up when you reopen.','actions'),
+ settings('export','Protect your plans','Export a private backup to Files and check it is there. Restore replaces this app’s library. There is no automatic sync.')
+]})
 const connections: Record<string, string> = {
   welcome: 'Quick actions also opens Talk It Out and At a Glance.',
   planning: 'Use Talk It Out in Planner to review several tasks together.',

@@ -1,3 +1,4 @@
+import {iphone} from '../core/device'
 import { useEffect, useRef, useState } from 'react'
 import { Mic, AudioLines, Sparkles } from 'lucide-react'
 import {
@@ -61,7 +62,7 @@ function Voice({
   setActive: (v: boolean) => void
 }) {
   const w = window as Window & { SpeechRecognition?: Engine; webkitSpeechRecognition?: Engine }
-  const Engine = w.SpeechRecognition || w.webkitSpeechRecognition
+  const Engine = iphone?undefined:w.SpeechRecognition || w.webkitSpeechRecognition
   const mic = useRef<Recognition | null>(null)
   const [message, tell] = useState(''),
     [local, setLocal] = useState(false),

@@ -1,3 +1,4 @@
+import {DestinationEditor} from './IPhone'
 import { Talk } from './Talk'
 import { talkSearch, glanceSearch } from './chapters'
 import { sampleDay, SevenPractice } from './SevenPractice'
@@ -183,6 +184,7 @@ export function Learn() {
     if (s.panel === 'life') show(<Hub />)
     else if (s.panel === 'journey') show(<Journey />)
     else if (s.panel === 'actions') show(<Actions />)
+    else if(s.panel==='appleStop')show(<Errands/>)
     else if (s.panel === 'shops' || s.panel === 'list' || s.panel === 'tripForm') show(<Errands />)
     else if (s.panel === 'timer') show(<Quick />)
     else if (s.panel === 'editor') show(<Editor />)
@@ -471,7 +473,7 @@ function Practice({ step }: { step: Step }) {
         draftError: '',
       }}
     >
-      {panel?.endsWith('7') ? (
+      {panel==='appleStop'?<DestinationEditor practice stop={stores[0]} outing={example.id}/>:panel?.endsWith('7') ? (
         <SevenPractice key={step.target} step={step} />
       ) : panel === 'dinner' ? (
         step.target === 'supply' ? (

@@ -1,3 +1,4 @@
+import {iphone} from '../core/device'
 import { TalkButton } from './Talk'
 import { StageLink } from './Proactive'
 import { useDraft } from './Draft'
@@ -29,7 +30,7 @@ import { CheckIn, Quick } from './Focus'
 import { estimate } from '../core/everyday'
 import { Progress } from './Projects'
 import { Note } from './Journal'
-export const limitation =
+export const limitation = iphone?'Enable iPhone reminders in Settings. Delivery depends on iOS and the scheduling window.':
   'Browser alerts can be delayed or missed while asleep or closed. Use a separate alarm or calendar for important events.'
 
 export function Details({ item }: { item: Item }) {

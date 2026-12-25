@@ -20,6 +20,7 @@ function locationFor(step: Step) {
     }
   }
   const paths = {
+    appleStop:'Planner → Smart Errand Bundling → Saved outings → Use My Location',
     talk7: 'Today → Quick actions → Talk It Out',
     review7: 'Talk It Out → Organize My Thoughts',
     view7: 'Today → Quick actions → At a Glance',

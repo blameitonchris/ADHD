@@ -1,3 +1,5 @@
+import {iphone} from '../core/device'
+import {PermissionCenter} from './IPhone'
 import { GlanceSettings } from './Glance'
 import { StageLink, StageSettings, recordExport } from './Proactive'
 import { Discovery } from './Discover'
@@ -325,7 +327,7 @@ function Reminders() {
           >
             Soft chime
           </Toggle>
-          <p role="status">
+          {!iphone&&<><p role="status">
             Browser permission ·{' '}
             {notify
               ? Notification.permission === 'default'
@@ -371,10 +373,11 @@ function Reminders() {
           ) : (
             <small>System notifications need a supported browser and secure connection.</small>
           )}
+          </>}
           {err && <p role="alert">{err}</p>}
         </>
       )}
-      <small>{limitation} Sound may need a tap in each new tab.</small>
+      <small>{limitation} {!iphone&&'Sound may need a tap in each new tab.'}</small>
     </section>
   )
 }
@@ -426,7 +429,7 @@ function DataSettings() {
         Privacy & backups
       </h2>
       <StageLink tool="safety" />
-      <p>
+      {iphone?<p>Stored in this app on this iPhone, separately from Safari. No automatic sync. Deleting the app may erase your library. Export a private backup including saved coordinates, recordings and drafts. Restoring turns off system alerts and arrivals.</p>:<><p>
         Records stay in this browser profile without app-level encryption. Anyone with access to
         this profile may see them. Sharing is optional. Clearing site data, storage limits or device
         loss may erase your history.
@@ -435,15 +438,15 @@ function DataSettings() {
         Safari and a Home Screen app may have separate libraries. Open the same one each time.
         Export regularly. Your JSON includes unfinished drafts, notes and attachments in plain,
         unencrypted form. Keep it private.
-      </small>
+      </small></>}
       <button
         data-guide="export"
         className="primary"
-        onClick={() => {
+        onClick={async() => {
           error('')
           try {
             inspectBackup(serializeBackup(d))
-            backup(d)
+            if(await backup(d)===false)return
             recordExport()
           } catch {
             error('Could not prepare the file. Check free memory and try again.')
@@ -462,7 +465,7 @@ function DataSettings() {
             error('')
             try {
               inspectBackup(serializeBackup(d))
-              await archiveBackup(d)
+              if(await archiveBackup(d)===false)return
               recordExport()
             } catch {
               error('Compression unavailable or over 128 MiB. Use Export backup for JSON.')
@@ -488,7 +491,7 @@ function DataSettings() {
         />
       </label>
       {err && <p role="alert">{err}</p>}
-      {typeof navigator.storage?.persist === 'function' && (
+      {!iphone && typeof navigator.storage?.persist === 'function' && (
         <>
           <small>
             Ask this browser to reduce automatic storage cleanup for this site. Keep backups even if
@@ -519,7 +522,7 @@ function DataSettings() {
           confirm({
             title: 'Erase all local data?',
             message:
-              'This permanently removes all activities, settings, sessions, notes and media from this browser. Export a backup first if you want to keep them.',
+              iphone ? 'This erases all records and media from this app on this iPhone. Export a backup first.' : 'This permanently removes all activities, settings, sessions, notes and media from this browser. Export a backup first if you want to keep them.',
             accept: 'Erase everything',
             danger: true,
             action: () => replace(initial(false)),
@@ -588,7 +591,7 @@ export function Settings() {
           </section>
         </div>
         <div className="stack">
-          <section className="card stack">
+          {iphone?<div data-guide="phone"><PermissionCenter/></div>:<section className="card stack">
             <h2 data-guide="phone">On your phone</h2>
             <details>
               <summary>Install & use offline</summary>
@@ -603,7 +606,7 @@ export function Settings() {
                 transferring your data.
               </p>
             </details>
-          </section>
+          </section>}
           <EverydaySettings />
           <ToolSettings />
           <button className="outline" onClick={() => show(<GlanceSettings />)}>

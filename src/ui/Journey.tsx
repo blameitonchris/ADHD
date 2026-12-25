@@ -1,3 +1,5 @@
+import {iphone} from '../core/device'
+import {DestinationEditor} from "./IPhone"
 import { StageLink } from './Proactive'
 import { useDraft } from './Draft'
 import { draftForms } from '../core/model'
@@ -1030,6 +1032,7 @@ export function Trip({ id, justSaved = false }: { id: string; justSaved?: boolea
               {e.place === e.name ? 'Store' : e.place} {e.address} · {e.minutes} min{' '}
               {e.travel > 0 && ' + ' + e.travel + ' min travel'} · {e.priority} {e.deadline}
             </small>
+            {iphone&&!ended&&<button data-guide={'location-'+e.id} className="outline" onClick={()=>show(<DestinationEditor stop={e} outing={o.id}/>)}>{e.destination?'Review saved location':'Use My Location'}</button>}
             {[e.description, e.shopping, e.notes].filter(Boolean).map((v, n) => (
               <p key={n}>{v}</p>
             ))}

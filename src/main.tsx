@@ -1,3 +1,5 @@
+import {iphone} from './core/device'
+import {AppleEvents} from './ui/IPhone'
 import { Glance } from './ui/Glance'
 import { useEffect, useState } from 'react'
 import { useGuide } from './ui/useGuide'
@@ -113,6 +115,7 @@ function App() {
           </div>
         </div>
       </header>
+      {iphone&&<AppleEvents/>}
       <ActiveBar />
       <main inert={tour >= 0} className="wrap" id="main" tabIndex={-1}>
         {page === 'Planner' && tour >= 0 && step.panel === 'projects' ? (
@@ -137,7 +140,7 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </Provider>,
 )
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
+if (!iphone && 'serviceWorker' in navigator && import.meta.env.PROD) {
   navigator.serviceWorker
     .register('./sw.js', { updateViaCache: 'none' })
     .then((reg) => {

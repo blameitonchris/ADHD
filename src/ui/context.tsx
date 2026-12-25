@@ -1,3 +1,4 @@
+import {reconcile,iphone} from '../core/device'
 import { themeAt, nextSwitch } from '../core/appearance'
 import {
   createContext,
@@ -166,6 +167,7 @@ export function Provider({ children }: { children: ReactNode }) {
       .then((s) => {
         latest.current = s.data
         revision.current = s.revision
+        reconcile(s.data,true)
         setData(s.data)
         if (location.hash === '#glance' || s.data.prefs.glance?.startup) setPage('At a Glance')
       })
@@ -183,6 +185,7 @@ export function Provider({ children }: { children: ReactNode }) {
     }
     window.addEventListener('hashchange', shortcut)
     const tick = () => {
+      if(iphone&&!document.hidden&&!writing.current)reconcile(undefined,true)
       setNow(Date.now())
       setOffline(!navigator.onLine)
     }
@@ -261,6 +264,7 @@ export function Provider({ children }: { children: ReactNode }) {
           alreadyDelivered = true
           return match
         })
+        if (!quietSave) reconcile(next)
         setConfirmed(Date.now())
         if (alreadyDelivered) deliverAfterSave = undefined
       } catch (err) {

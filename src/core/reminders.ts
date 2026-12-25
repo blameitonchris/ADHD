@@ -1,3 +1,4 @@
+import {iphone} from './device'
 import { lead } from './proactive'
 import { anniversary, ready } from './life'
 import { type Data, type Notice, type Prefs, type Item } from './model'
@@ -5,10 +6,8 @@ import { onDay, openItem, starts } from './schedule'
 import { clock, dayOf, shift, nowMinute, wall } from './time'
 import { elapsed, remaining } from './timer'
 import { download } from './storage'
-export function quiet(p: Prefs, now: Date) {
-  const t = wall(nowMinute(now))
-  return p.quiet && (p.from < p.to ? t >= p.from && t < p.to : t >= p.from || t < p.to)
-}
+import {quiet} from './quiet'
+export {quiet}
 // Reconcile wall-clock events on launch and wake, even if the page was suspended.
 export function due(d: Data, now: number) {
   const out: Notice[] = []
@@ -110,7 +109,7 @@ export async function deliver(p: Prefs, notice: Notice) {
     tone.start()
     tone.stop(audio.currentTime + 0.75)
   }
-  if (p.push && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+  if (!iphone && p.push && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
     const opts = {
       body: 'A reminder is ready. Open the app to review it.',
       tag: notice.id,

@@ -4,7 +4,8 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createHash } from 'node:crypto'
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  build: {outDir: mode === 'iphone' ? 'dist-iphone' : 'dist',target:mode==='iphone'?'safari16':undefined},
   base: './',
   plugins: [
     react(),
@@ -25,6 +26,7 @@ export default defineConfig({
         ]
       },
       closeBundle() {
+        if(mode==='iphone')return
         const dir = 'dist'
         const files = readdirSync(dir, { recursive: true, withFileTypes: true })
           .filter((f) => f.isFile() && f.name !== 'sw.js')
@@ -49,4 +51,4 @@ export default defineConfig({
       },
     },
   ],
-})
+}))

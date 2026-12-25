@@ -146,6 +146,9 @@ const project = z
   .refine((p) => !p.target || p.target >= p.start)
 export type Project = z.infer<typeof project>
 const prefs = z.object({
+  iphoneAlerts:z.boolean().optional(),
+  iphoneDetails:z.boolean().optional(),
+  arrivals:z.boolean().optional(),
   glance: z
     .object({
       startup: z.boolean(),
@@ -369,6 +372,7 @@ const mapRecord = z.object({
   details: z.array(detail).refine(unique),
 })
 const errand = z.object({
+  destination:z.object({latitude:z.number().min(-90).max(90),longitude:z.number().min(-180).max(180),accuracy:z.number().nonnegative(),radius:z.int().min(100).max(1000),enabled:z.boolean(),outing:id}).optional(),
   id,
   key: key.nullable(),
   name,

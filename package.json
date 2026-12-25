@@ -8,9 +8,15 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run tests/core.test.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "ios:build": "tsc --noEmit && vite build --mode iphone",
+    "ios:sync": "npm run ios:build && cap sync ios",
+    "ios:open": "cap open ios",
+    "ios:test": "vitest run tests/iphone.test.ts && node tests/iphone.mjs"
   },
   "dependencies": {
+    "@capacitor/core": "9.2.1",
+    "@capacitor/ios": "9.2.1",
     "@fontsource-variable/dm-sans": "^5.3.1",
     "@fontsource-variable/lora": "^5.3.1",
     "@fontsource/allura": "^5.3.1",
@@ -23,6 +29,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@capacitor/cli": "9.2.1",
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",

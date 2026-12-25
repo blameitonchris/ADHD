@@ -1,3 +1,4 @@
+import {iphone} from '../core/device'
 import { Talk } from './Talk'
 import { Mic, Eye, Sparkles } from 'lucide-react'
 import { talkSearch, glanceSearch } from './chapters'
@@ -267,6 +268,7 @@ export function Finder() {
           See Stage 7 · The Everyday Companion
         </button>
       )}
+      {iphone&&!returnToTour&&<section className="card stack"><h3>iPhone preview · Device testing pending</h3><p>Native iPhone reminders, location-aware errands and iPhone permissions. Try saving a shopping stop, then confirm its location. Delivery depends on your device and permissions.</p><button className="outline" onClick={()=>go('Settings')}>Review iPhone permissions</button><button className="primary" onClick={()=>start('iphone',0,true)}>Using ADHD on Your iPhone</button></section>}
       <p className="script">Find your next step</p>
       <label>
         Find a feature

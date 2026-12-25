@@ -1,3 +1,4 @@
+import {iphone,exportFile} from './device'
 import { openDB } from 'idb'
 import { schema, type Data, uid } from './model'
 import { initial, onDay, openItem } from './schedule'
@@ -47,7 +48,7 @@ export async function load(): Promise<Snapshot> {
       throw new Error('Invalid snapshot')
     return { ...saved, data: upgrade(saved.data) }
   }
-  const snapshot = { data: initial(), revision: uid() }
+  const snapshot = { data: initial(!iphone), revision: uid() }
   await Promise.all([tx.store.add(snapshot, 'snapshot'), tx.done])
   return snapshot
 }
@@ -104,6 +105,7 @@ export async function persist(data: Data, revision: string) {
   return next
 }
 export function download(data: string | Blob, mime: string, filename: string) {
+  if(iphone) return exportFile(new Blob([data],{type:mime}),filename).catch(()=>{window.alert('Export canceled or unavailable. Check Files and try again.');return false})
   const url = URL.createObjectURL(new Blob([data], { type: mime }))
   const a = document.createElement('a')
   a.href = url
@@ -115,7 +117,7 @@ export function serializeBackup(d: Data) {
   return JSON.stringify({ backupVersion: 1, exportedAt: new Date().toISOString(), ...d })
 }
 export function backup(d: Data) {
-  download(serializeBackup(d), 'application/json', 'direction-' + dayOf() + '.json')
+  return download(serializeBackup(d), 'application/json', 'direction-' + dayOf() + '.json')
 }
 // Bound expanded archive bytes to avoid unbounded decompression on phones.
 const archiveLimit = 128 * 1024 * 1024
@@ -123,7 +125,7 @@ export async function archiveBackup(d: Data) {
   const source = new Blob([serializeBackup(d)])
   if (source.size > archiveLimit) throw new Error('Use JSON for backups over 128 MiB.')
   const stream = source.stream().pipeThrough(new CompressionStream('gzip'))
-  download(
+  return download(
     await new Response(stream).blob(),
     'application/gzip',
     'direction-' + dayOf() + '.json.gz',
@@ -203,6 +205,9 @@ export function inspectBackup(raw: string) {
       throw new Error('Invalid active timer')
   }
   // Never silently enable sound or system notifications on another device.
+  if(data.prefs.iphoneAlerts)data.prefs.iphoneAlerts=false
+  if(data.prefs.arrivals)data.prefs.arrivals=false
+  for(const e of data.journey.errands)if(e.destination)e.destination.enabled=false
   data.prefs.push = false
   data.prefs.sound = false
   return {

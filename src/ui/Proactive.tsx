@@ -1,3 +1,4 @@
+import {iphone} from '../core/device'
 import { estimate } from '../core/everyday'
 import { useState, useEffect } from 'react'
 import { Compass, ShieldCheck, Route, ListChecks } from 'lucide-react'
@@ -733,6 +734,7 @@ function Ready({ subject }: { subject: string }) {
   const valid = l.steps.length > 0 && l.steps.every((x) => x.name.trim())
   return (
     <Sheet title="Mission Ready">
+      {iphone&&<small>For scheduled outings, enable preparation reminders here. Use Planner → Smart Errand Bundling → Saved outings to review each stop’s arrival region.</small>}
       <small>
         Choose a plan first. Add steps or use a template, then save your checklist before switching
         activities.
@@ -983,6 +985,7 @@ function Safety() {
     <Sheet title="The Safety Net">
       <article className="compassCard stack">
         <ShieldCheck />
+        {iphone&&<small>Independent iPhone library · Saved locations are private backup data. Review or remove them in Settings → iPhone Features &amp; Permissions.</small>}
         <h3>
           {returnToTour
             ? 'Example · Saved locally'
@@ -1004,7 +1007,7 @@ function Safety() {
           {confirmed ? new Date(confirmed).toLocaleString() : 'None observed'}
         </small>
         <small>
-          Browser reports {online ? 'online' : 'offline'} · Persistent storage · {persist} · No
+          {iphone?'Device':'Browser'} reports {online ? 'online' : 'offline'} · Persistent storage · {persist} · No
           automatic sync
         </small>
       </article>
@@ -1012,7 +1015,7 @@ function Safety() {
         {!last || Date.now() - last > 30 * 86400000 ? 'Backup recommended' : 'Backup history'}
       </h3>
       <p>
-        Last download requested here · {last ? new Date(last).toLocaleString() : 'None recorded'}.
+        {iphone?'Last completed share action':'Last download requested here'} · {last ? new Date(last).toLocaleString() : 'None recorded'}.
         Check Files or Downloads to verify the file exists.
       </p>
       <p>

@@ -33,3 +33,8 @@ DerivedData/
 *.xcuserstate
 *.zip
 direction-*.json*
+dist-iphone/
+ios/App/CapApp-SPM/symlinks/
+.swiftpm/
+.build/
+test-results-iphone/
