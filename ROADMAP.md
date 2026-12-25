@@ -1,5 +1,11 @@
 # Roadmap
 
+## Apple milestones
+
+1. Build the [iPhone foundation](HOW_TO_BUILD_ADHD_FOR_IPHONE.md) on Xcode 27+, then exercise the [hardware checks](APPLE_PHASES_A_B_NATIVE_FOUNDATION_REPORT.md#physical-iphone-checks). Profile large backups and interrupted saves.
+2. Resolve device issues, finalize the identifier and review privacy before an authorized [TestFlight beta](APPLE_STORE_READINESS_CHECKLIST.md).
+3. Consider a private read-only App Group snapshot for WidgetKit. Evaluate ActivityKit, App Intents, on-device language models and optional Face ID separately. None ship in this foundation.
+
 ## Stage 7 follow-up
 
 Test speech consent, interruptions, offline launch, keyboard and VoiceOver on physical iPhones in Safari and installed mode. Measure large-library draft performance and test more everyday phrases. Evaluate a read-only widget prototype only after choosing how to share data privately.

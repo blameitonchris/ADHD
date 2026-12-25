@@ -10,6 +10,14 @@ All Days Have Direction is a daily planner, focus timer, and journal for people 
 
 The editable Stage 7 project lives on **main**. See `src/core` for planning and storage, `src/ui` for the interface and tutorial, `public` for bundled assets and `tests` for verification. Use Node 24 and npm. Run `npm ci`, then `npm run dev`. For production run `npm test`, `npm run build`, then `npm run test:e2e` with Chromium installed. Set CHROMIUM_PATH if necessary. Use `npm run preview` to inspect the built PWA.
 
+## iPhone development preview
+
+The [Xcode project](ios/App/App.xcodeproj) bundles the shared interface locally. It starts empty in its own library, with optional native alerts and confirmed shopping destinations. The live browser app keeps its existing sample day and browser storage. Apple compilation and device tests remain pending.
+
+With Node 24 and dependencies installed, run `npm run ios:sync` then `npm run ios:test` for the simulated bridge tests. Install Chromium with `npx playwright install chromium` if needed. On a Mac use Xcode 27+ and `npm run ios:open`. The app targets iOS 16+.
+
+[First iPhone build](HOW_TO_BUILD_ADHD_FOR_IPHONE.md) · [Permissions and walkthrough](IPHONE_PRIVACY_AND_TUTORIAL.md) · [Apple engineering report](APPLE_PHASES_A_B_NATIVE_FOUNDATION_REPORT.md) · [GitHub recovery](GITHUB_SOURCE_RECOVERY_REPORT.md)
+
 ## Stage 7 · The Everyday Companion
 
 - **Today → Quick actions → Talk It Out** accepts typed or spoken thoughts. Try “Tomorrow call Sam for 10 minutes at 2 pm and buy apples at the market”. Choose **Organize My Thoughts** and review each suggestion. Check dates, stores, durations and links before approving. Reopen the tool to recover an unfinished draft.
@@ -35,7 +43,7 @@ Choose **Show Me Around** after Insights, or use the compass row below the main 
 
 **Hands-on practice** opens the highlighted tool in a disposable practice session. Tap Quick actions to open the menu, then Return to tour to stay on step 1. Only Next moves the tour forward. You can check and uncheck Paper towels directly on the spotlight. Practice changes disappear when you return. Backup, export, reminder and phone settings are read-only during the tour. Opening a real tool from search or Try it takes you out of the tutorial. The usual save rules apply there.
 
-[Spotlight walkthrough and verification](UPDATE_6_2_TUTORIAL_AND_USABILITY_REPORT.md) · [Phone screenshots](evidence62/Spotlight.pdf) · [iPhone checklist](evidence62/iPhone-checklist.md)
+[Spotlight walkthrough and verification](UPDATE_6_2_TUTORIAL_AND_USABILITY_REPORT.md)
 
 ## Shopping and recovery
 
@@ -150,7 +158,7 @@ Export a backup before upgrading. Close other app tabs and reopen online to pick
 
 You don't need API keys or a database server. Open the app through the server. Double-clicking the HTML file won't start it correctly.
 
-## Your first few minutes
+## Your first few minutes on the website
 
 - **Today** opens with a labeled sample day. Tap **Sample day** or the profile circle for setup. Enter a name, choose a theme and categories, and turn off sample activities for a blank day. Revisit this anytime under **Settings → Setup & sample activities**. Removing samples keeps personal entries and session history.
 - Choose **Add task**, give it a name and a duration, then pick a time to see reminder options. Leave the time blank for an anytime task. Choose **Fixed** for an appointment. You can also add small steps and a weekly repeat rule.
