@@ -1,0 +1,37 @@
+name: iPhone simulator
+on:
+  workflow_dispatch:
+  push:
+    branches: [iphone/cloud-cd]
+    paths: ['ios/**', 'src/**', 'scripts/ios-*', '.github/workflows/iphone.yml', 'package*.json', 'capacitor.config.ts', 'vite.config.ts']
+permissions:
+  contents: read
+concurrency:
+  group: simulator-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  simulator:
+    if: github.repository == 'blameitonchris/ADHD' && github.event.repository.private == false
+    runs-on: xcode-27
+    timeout-minutes: 35
+    env:
+      CAP_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Build and exercise simulator
+        shell: bash
+        run: |
+          mkdir -p reports
+          set -o pipefail
+          bash scripts/ios-simulator.sh 2>&1 | tee reports/build.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simulator-evidence
+          path: reports/
+          retention-days: 2
