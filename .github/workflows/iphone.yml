@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: simulator-${{ github.ref }}
+  group: native-simulator-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   simulator:

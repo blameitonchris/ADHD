@@ -1,4 +1,6 @@
 import UIKit
+import ActivityKit
+import FoundationModels
 import AVFoundation
 import CoreLocation
 import UserNotifications
@@ -15,7 +17,7 @@ final class DirectionController: CAPBridgeViewController {
 final class DirectionPlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManagerDelegate, NotificationHandlerProtocol {
     let identifier = "DirectionPlugin"
     let jsName = "Direction"
-    let pluginMethods: [CAPPluginMethod] = ["status", "authorize", "locate", "settings", "reconcile", "exportFile"]
+    let pluginMethods: [CAPPluginMethod] = ["status", "authorize", "locate", "settings", "reconcile", "exportFile", "protect", "suggest", "companion"]
         .map { CAPPluginMethod(name: $0, returnType: CAPPluginReturnPromise) }
 
     private let center = UNUserNotificationCenter.current()
@@ -34,10 +36,8 @@ final class DirectionPlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManagerDeleg
                      NSNotification.Name.NSSystemTimeZoneDidChange] {
             NotificationCenter.default.addObserver(self, selector: #selector(refresh), name: name, object: nil)
         }
-        if let route = AppDelegate.launchRoute {
-            AppDelegate.launchRoute = nil
-            notifyListeners("open", data: ["route": route], retainUntilConsumed: true)
-        }
+        NotificationCenter.default.addObserver(self, selector: #selector(routeReady), name: ShortcutRoute.event, object: nil)
+        routeReady()
     }
 
     @objc private func refresh() { notifyListeners("wake", data: [:]) }
@@ -85,7 +85,12 @@ final class DirectionPlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManagerDeleg
             }
             let enabled = CLLocationManager.locationServicesEnabled()
             DispatchQueue.main.async {
-                call.resolve(["notifications": alerts, "microphone": mic,
+                var model = false
+                if #available(iOS 26, *) { model = SystemLanguageModel.default.isAvailable }
+                var live = false
+                if #available(iOS 16.2, *) { live = ActivityAuthorizationInfo().areActivitiesEnabled }
+                call.resolve(["model": model, "live": live, "locked": UserDefaults.standard.bool(forKey: "privatePlanner"),
+                              "group": DaySnapshot.file != nil, "notifications": alerts, "microphone": mic,
                               "location": enabled ? self.locationStatus() : "Services disabled",
                               "regions": enabled && CLLocationManager.isMonitoringAvailable(for: CLCircularRegion.self)])
             }

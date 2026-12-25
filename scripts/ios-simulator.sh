@@ -25,7 +25,11 @@ if(p){console.log(p.udid);break}}')
 if [[ -z "$phone" ]]; then echo "::error::No available iPhone simulator"; exit 2; fi
 echo "Selected $phone"
 xcrun simctl bootstatus "$phone" -b
+sdk=$(xcrun --sdk iphonesimulator --show-sdk-path)
+xcrun --sdk iphonesimulator swiftc -sdk "$sdk" -target arm64-apple-ios16.0-simulator ios/App/Shared.swift ios/Tests/main.swift -o "$PWD/ios/DerivedData/DayChecks"
+xcrun simctl spawn "$phone" "$PWD/ios/DerivedData/DayChecks" | tee reports/checks.txt
 app="$PWD/ios/DerivedData/Build/Products/Debug-iphonesimulator/App.app"
+test -x "$app/PlugIns/DirectionWidgets.appex/DirectionWidgets"
 xcrun simctl install "$phone" "$app"
 bundle=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")
 xcrun simctl launch "$phone" "$bundle"

@@ -7,10 +7,12 @@ struct CapacitorApp: App {
 
     var body: some Scene {
         WindowGroup {
-            CapacitorView()
+            PrivatePlanner()
                 .ignoresSafeArea()
                 .onOpenURL { url in
-                    SceneDelegateProxy.shared.handle(openURL: url)
+                    if url.scheme == "adhd-direction", let host = url.host, ["focus", "glance"].contains(host) {
+                        ShortcutRoute.send(host == "focus" ? "Focus" : "glance")
+                    } else { SceneDelegateProxy.shared.handle(openURL: url) }
                 }
                 .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
                     SceneDelegateProxy.shared.handle(userActivity: activity)
