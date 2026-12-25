@@ -23,7 +23,7 @@ struct Provider: TimelineProvider {
         if let day = entry.day {
             let midnight = Calendar.current.dateInterval(of: .day, for: entry.date)?.end ?? entry.date.addingTimeInterval(21600)
             let expiry = min(midnight, day.updated.addingTimeInterval(21600))
-            if let next = day.next, next > entry.date && next < expiry {
+            for next in Set([day.next, day.currentEnd, day.fixed, day.finish].compactMap { $0 }).sorted() where next > entry.date && next < expiry {
                 entries.append(Entry(date: next, day: day))
             }
             entries.append(Entry(date: expiry, day: nil))
@@ -52,16 +52,20 @@ struct DayView: View {
     @ViewBuilder var content: some View {
         if let day = entry.day {
             if family == .accessoryInline {
-                Text(day.label)
+                if let next = day.next, next > entry.date { Text(next, style: .time) }
+                else { Text(day.label) }
             } else if family == .accessoryCircular {
-                VStack { Image(systemName: "checkmark.circle"); Text("\(day.remaining)") }
-                    .accessibilityLabel("\(day.remaining) tasks left")
+                VStack { Image(systemName: "checkmark.circle"); Text(day.timeOnly ? "Day" : "\(day.remaining)") }
+                    .accessibilityLabel(day.label)
             } else {
                 VStack(alignment: .leading, spacing: 4) {
                     if family != .accessoryRectangular {
                         Label("Today", systemImage: "location.north.circle.fill").font(.caption.bold()).foregroundStyle(.yellow)
                     }
                     Text(day.label).font(.headline)
+                    if (family == .systemLarge || family == .systemMedium), let end = day.currentEnd, end > entry.date {
+                        Text(day.current ?? "In progress").lineLimit(1)
+                    }
                     if day.finish != nil || day.pausedSeconds != nil {
                         Countdown(finish: day.finish, paused: day.pausedSeconds).font(.title2)
                     } else if let next = day.next, next > entry.date {
@@ -69,7 +73,17 @@ struct DayView: View {
                         if let name = day.name, family != .accessoryRectangular {
                             Text(name).lineLimit(2).privacySensitive()
                         }
-                    } else { Text("Open your day").font(.caption) }
+                    } else { Text(day.remaining == 0 && !day.timeOnly ? "All clear" : "Open your day").font(.caption) }
+                    if family == .systemMedium || family == .systemLarge {
+                        if let fixed = day.fixed, fixed > entry.date {
+                            HStack { Text("Appointment"); Text(fixed, style: .time) }.font(.caption)
+                        }
+                        if family == .systemLarge {
+                            Divider()
+                            Link("Open Focus", destination: URL(string: "adhd-direction://focus")!)
+                            Link("At a Glance", destination: URL(string: "adhd-direction://glance")!)
+                        }
+                    }
                 }.minimumScaleFactor(0.75)
             }
         } else { Label("Open Direction", systemImage: "location.north.circle") }
@@ -77,7 +91,7 @@ struct DayView: View {
     var body: some View {
         let view = content.privacySensitive().widgetURL(URL(string: "adhd-direction://glance"))
         let forest = Color(red: 0.08, green: 0.24, blue: 0.19)
-        let home = family == .systemSmall || family == .systemMedium
+        let home = family == .systemSmall || family == .systemMedium || family == .systemLarge
         if #available(iOS 17, *) {
             view.foregroundStyle(home ? Color.white : Color.primary).containerBackground(for: .widget) { forest }
         } else {
@@ -92,7 +106,7 @@ struct DayWidget: Widget {
         StaticConfiguration(kind: "DirectionDay", provider: Provider()) { DayView(entry: $0) }
             .configurationDisplayName("Your day")
             .description("Check focus time or your next activity. Enable sharing in Direction first.")
-            .supportedFamilies([.systemSmall, .systemMedium, .accessoryInline, .accessoryCircular, .accessoryRectangular])
+            .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryInline, .accessoryCircular, .accessoryRectangular])
     }
 }
 
@@ -101,7 +115,13 @@ struct FocusLive: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: FocusAttributes.self) { context in
             HStack {
-                Label(context.state.label, systemImage: "timer").bold()
+                VStack(alignment: .leading) {
+                    Label(context.isStale ? "Open Focus" : context.state.title ?? context.state.label, systemImage: "timer").bold().lineLimit(1)
+                    if let start = context.state.start, let end = context.state.finish, start < end {
+                        ProgressView(timerInterval: start...end, countsDown: false).labelsHidden().tint(.yellow)
+                        HStack { Text("Ends"); Text(end, style: .time) }.font(.caption)
+                    }
+                }
                 Spacer()
                 Countdown(finish: context.state.finish, paused: context.state.pausedSeconds)
                     .font(.title2).multilineTextAlignment(.trailing)

@@ -39,8 +39,61 @@ struct OpenCapture: AppIntent {
         return .result()
     }
 }
+struct AddPlan: AppIntent {
+    static var title: LocalizedStringResource = "Add a task"
+    static var description = IntentDescription("Open a task draft. Review it before saving.")
+    static var openAppWhenRun = true
+    @Parameter(title: "Task") var task: String
+    func perform() async throws -> some IntentResult {
+        let value = task.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !value.isEmpty, value.utf16.count <= 160 else {
+            throw $task.needsValueError("Use a task name up to 160 characters.")
+        }
+        await ShortcutRoute.send("add:" + value)
+        return .result()
+    }
+}
+struct StartSession: AppIntent {
+    static var title: LocalizedStringResource = "Start a focus session"
+    static var description = IntentDescription("Review the duration, then press Start focus.")
+    static var openAppWhenRun = true
+    @Parameter(title: "Minutes", default: 25) var minutes: Int
+    func perform() async throws -> some IntentResult {
+        guard (1...1440).contains(minutes) else { throw $minutes.needsValueError("Choose 1 to 1440 minutes.") }
+        await ShortcutRoute.send("start:" + String(minutes))
+        return .result()
+    }
+}
+struct OpenToday: AppIntent {
+    static var title: LocalizedStringResource = "Open today's plan"
+    static var openAppWhenRun = true
+    func perform() async throws -> some IntentResult {
+        await ShortcutRoute.send("Today")
+        return .result()
+    }
+}
+struct OpenShopping: AppIntent {
+    static var title: LocalizedStringResource = "Open shopping trips"
+    static var openAppWhenRun = true
+    func perform() async throws -> some IntentResult {
+        await ShortcutRoute.send("shopping")
+        return .result()
+    }
+}
+
+@available(iOS 26, *)
+@Generable
+struct DraftLines {
+    @Guide(description: "Up to ten short, plain text actions. One action per string.")
+    var lines: [String]
+}
+
 struct DirectionShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
+        AppShortcut(intent: AddPlan(), phrases: ["Add a task in \(.applicationName)"], shortTitle: "Add a task", systemImageName: "plus.circle")
+        AppShortcut(intent: StartSession(), phrases: ["Start focus in \(.applicationName)"], shortTitle: "Start focus", systemImageName: "play.circle")
+        AppShortcut(intent: OpenToday(), phrases: ["Open today in \(.applicationName)"], shortTitle: "Open today", systemImageName: "calendar")
+        AppShortcut(intent: OpenShopping(), phrases: ["Open shopping in \(.applicationName)"], shortTitle: "Shopping trips", systemImageName: "cart")
         AppShortcut(intent: OpenDay(), phrases: ["Check my day in \(.applicationName)"], shortTitle: "Check my day", systemImageName: "sun.max")
         AppShortcut(intent: OpenFocus(), phrases: ["Open focus in \(.applicationName)"], shortTitle: "Open focus", systemImageName: "timer")
         AppShortcut(intent: OpenCapture(), phrases: ["Talk it out in \(.applicationName)"], shortTitle: "Talk It Out", systemImageName: "text.bubble")
@@ -109,9 +162,17 @@ extension DirectionPlugin {
         }
         Task {
             do {
-                let session = LanguageModelSession(instructions: "Turn the user's notes into a short plain text task list, one action per line. Keep dates and times exactly as given. Do not infer new commitments. Return only the list.")
-                let result = try await session.respond(to: text)
-                call.resolve(["text": String(result.content.prefix(4000))])
+                let instructions: String
+                switch call.getString("mode") {
+                case "break": instructions = "Break the named activity into small, concrete steps."
+                case "stuck": instructions = "Suggest small next steps for the stated obstacle. Do not diagnose. Where relevant suggest Momentum Mode, Mission Ready or Smart Errand Bundling."
+                case "schedule": instructions = "Select the IDs of the most important activities in schedule order. Return only IDs exactly as supplied. Do not invent any."
+                default: instructions = "Organize only the tasks present in this note. Keep stores, dates, quantities and durations as given."
+                }
+                let session = LanguageModelSession(model: SystemLanguageModel.default, instructions: instructions)
+                let result = try await session.respond(to: text, generating: DraftLines.self)
+                let lines = result.content.lines.prefix(10).map { String($0.prefix(160)) }
+                call.resolve(["text": lines.joined(separator: "\n")])
             } catch { call.reject("Try a shorter note or use Organize My Thoughts.") }
         }
     }
@@ -124,9 +185,14 @@ extension DirectionPlugin {
             if let url = DaySnapshot.file {
                 do {
                     if call.getBool("share") == true {
-                        let day = DaySnapshot(updated: Date(), remaining: call.getInt("remaining") ?? 0,
+                        var day = DaySnapshot(updated: Date(), remaining: call.getInt("remaining") ?? 0,
                             next: call.getDouble("next").map { Date(timeIntervalSince1970: $0 / 1000) },
                             name: call.getString("name"), finish: finish, pausedSeconds: paused)
+                        day.timeOnly = call.getBool("timeOnly") == true
+                        day.current = call.getString("current")
+                        day.currentEnd = call.getDouble("currentEnd").map { Date(timeIntervalSince1970: $0 / 1000) }
+                        day.fixed = call.getDouble("fixed").map { Date(timeIntervalSince1970: $0 / 1000) }
+                        guard day.valid(at: Date()) else { call.reject("Invalid summary."); return }
                         try JSONEncoder().encode(day).write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
                     } else if FileManager.default.fileExists(atPath: url.path) {
                         try FileManager.default.removeItem(at: url)
@@ -137,7 +203,8 @@ extension DirectionPlugin {
             if #available(iOS 16.2, *) {
                 let id = call.getString("session")
                 let active = id != nil && (paused != nil || (finish ?? .distantPast) > Date())
-                let state = FocusAttributes.ContentState(finish: finish, pausedSeconds: paused)
+                let state = FocusAttributes.ContentState(finish: finish, pausedSeconds: paused,
+                    title: call.getString("activityTitle"), start: call.getDouble("start").map { Date(timeIntervalSince1970: $0 / 1000) })
                 let content = ActivityContent(state: state, staleDate: finish)
                 var found = false
                 for item in Activity<FocusAttributes>.activities {
@@ -146,7 +213,7 @@ extension DirectionPlugin {
                         await item.update(content)
                     } else { await item.end(nil, dismissalPolicy: .immediate) }
                 }
-                if active && !found, let id {
+                if active && !found, ActivityAuthorizationInfo().areActivitiesEnabled, let id {
                     do {
                         _ = try Activity.request(attributes: FocusAttributes(session: id), content: content, pushType: nil)
                     } catch { issues.append("Could not start Live Activity. Check iPhone settings.") }

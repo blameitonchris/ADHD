@@ -14,12 +14,21 @@ struct DaySnapshot: Codable, Equatable {
     let finish: Date?
     let pausedSeconds: Int?
 
+    var current: String? = nil
+    var currentEnd: Date? = nil
+    var fixed: Date? = nil
+    var timeOnly = false
+    var zone = TimeZone.current.identifier
+
     func valid(at date: Date) -> Bool {
-        Calendar.current.isDate(updated, inSameDayAs: date) && date >= updated &&
+        remaining >= 0 && zone == TimeZone.current.identifier &&
+            (name?.count ?? 0) <= 70 && (current?.count ?? 0) <= 70 &&
+            Calendar.current.isDate(updated, inSameDayAs: date) && date >= updated &&
             date.timeIntervalSince(updated) < 6 * 3600
     }
 
     var label: String {
+        if timeOnly { return "Today" }
         if pausedSeconds != nil { return "Focus paused" }
         if finish != nil { return "Focus" }
         return remaining == 1 ? "1 task left" : "\(remaining) tasks left"
@@ -31,6 +40,8 @@ struct FocusAttributes: ActivityAttributes {
     struct ContentState: Codable, Hashable {
         let finish: Date?
         let pausedSeconds: Int?
+        var title: String? = nil
+        var start: Date? = nil
         var label: String { pausedSeconds == nil ? "Focus" : "Paused" }
     }
 }

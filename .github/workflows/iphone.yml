@@ -31,12 +31,36 @@ jobs:
         run: npm run build
       - name: Prepare Swift package and local iPhone assets
         run: npm run ios:sync
-      - name: Build and exercise simulator
+      - name: Type-check widget sources against the iOS SDK
+        timeout-minutes: 3
         shell: bash
+        continue-on-error: true
         run: |
-          mkdir -p reports
-          set -o pipefail
-          bash scripts/ios-simulator.sh native 2>&1 | tee reports/build.log
+          xcrun --sdk iphonesimulator swiftc -typecheck -parse-as-library -sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" -target arm64-apple-ios16.0-simulator ios/App/Shared.swift ios/App/Widgets/Widgets.swift 2>&1 | tee -a reports/build.log
+      - name: Resolve packages and list destinations
+        timeout-minutes: 4
+        shell: bash
+        run: bash scripts/ios-simulator.sh validate 2>&1 | tee -a reports/build.log
+      - name: Compile iPhone app and embedded widgets
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        shell: bash
+        run: bash scripts/ios-simulator.sh compile 2>&1 | tee -a reports/build.log
+      - name: Boot selected iPhone
+        if: ${{ !cancelled() }}
+        id: boot
+        timeout-minutes: 5
+        shell: bash
+        run: bash scripts/ios-simulator.sh boot 2>&1 | tee -a reports/build.log
+      - name: Run Swift checks inside simulator
+        if: ${{ !cancelled() && steps.boot.outcome == 'success' }}
+        timeout-minutes: 3
+        shell: bash
+        run: bash scripts/ios-simulator.sh test 2>&1 | tee -a reports/build.log
+      - name: Install and launch app in simulator
+        timeout-minutes: 3
+        shell: bash
+        run: bash scripts/ios-simulator.sh launch 2>&1 | tee -a reports/build.log
       - name: Report diagnostics on the GitHub check
         if: always()
         shell: bash
