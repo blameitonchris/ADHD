@@ -112,7 +112,7 @@ export function Learn() {
   const [browse, setBrowse] = useState(false),
     [q, search] = useState(''),
     [hands, toggle] = useState(progress.hands)
-  const query = q.trim().toLowerCase()
+  const query = q.trim().toLowerCase().replaceAll("’", "'")
   const matches = allSteps.filter(
     (s) =>
       (chapters.some((c) => ['premium', 'siri'].includes(c.id) && c.steps.includes(s)) &&

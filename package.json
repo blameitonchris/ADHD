@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "vitest run tests/core.test.ts",
+    "test": "vitest run tests/core.test.ts tests/stage8.test.ts",
     "test:e2e": "playwright test",
     "ios:build": "tsc --noEmit && vite build --mode iphone",
     "ios:sync": "npm run ios:build && cap sync ios",

@@ -174,7 +174,7 @@ test('directory, shortcut and seven isolated connected steps', async ({ page: p 
   await hit(p, 'Back to Today')
   const before = await backup(p)
   await hit(p, 'Show Me Around')
-  await hit(p, "What's New")
+  await p.locator('.learnLinks').getByRole('button', {name:"What's New"}).click()
   await p.getByRole('dialog').getByRole('searchbox').fill('Help me organize my thoughts')
   await expect(p.locator('.discovery')).toHaveCount(1)
   await p.locator('.discovery').getByText('Try it').click()

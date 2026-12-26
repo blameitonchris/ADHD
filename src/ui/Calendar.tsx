@@ -72,7 +72,7 @@ export async function refreshCalendar(selection = state.selection, request = fal
     state.sources = result.sources
     publishCalendar(saved.ids.length ? occurrences(result.events, saved.titles) : [])
     state.message = saved.ids.length
-      ? calendarRows.length + ' appointments in the next year and past month.'
+      ? calendarRows.length + (calendarRows.length===1?' appointment':' appointments')+' in the next year and past month.'
       : 'Select calendars to show appointments.'
   } catch {
     if (generation !== epoch) return
@@ -88,7 +88,7 @@ export async function refreshCalendar(selection = state.selection, request = fal
     }
   }
 }
-function disconnect() {
+export function disconnect() {
   ++epoch
   state = {
     selection: null,

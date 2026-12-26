@@ -23,7 +23,7 @@ for (const width of [320, 390, 1024]) {
         heights.push(await banner.evaluate((x) => x.getBoundingClientRect().height))
         await hit('Close')
       }
-      expect(heights[0]).toBe(heights[1])
+      expect(heights[0]).toBeCloseTo(heights[1], 2)
     }
   })
 }

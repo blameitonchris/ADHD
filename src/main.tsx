@@ -128,7 +128,7 @@ function App() {
         {page === 'Planner' && tour >= 0 && step.panel === 'projects' ? (
           <Planner previewProjects />
         ) : (
-          <Screen key={page} />
+          <Suspense fallback={<p className="routeLoading" role="status">Opening {page}…</p>}><Screen key={page} /></Suspense>
         )}
       </main>
       <footer>
@@ -138,13 +138,13 @@ function App() {
         <small className="creator">Created by: C. Miller</small>
       </footer>
       {page !== 'At a Glance' && <TimerPrompt />}
-      {tour >= 0 && <Tour key={tour} />}
+      {tour >= 0 && <Suspense fallback={<p role="status">Opening tour…</p>}><Tour key={tour} /></Suspense>}
     </>
   )
 }
 createRoot(document.getElementById('root')!).render(
   <Provider>
-    <Suspense fallback={<p role="status">Opening your planner…</p>}><App /></Suspense>
+    <App />
   </Provider>,
 )
 if (!iphone && 'serviceWorker' in navigator && import.meta.env.PROD) {

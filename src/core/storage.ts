@@ -1,5 +1,5 @@
-import {track,type Ledger} from './changes'
-import {iphone,exportFile} from './device'
+import { track, type Ledger } from './changes'
+import { iphone, exportFile } from './device'
 import { openDB } from 'idb'
 import { schema, type Data, uid } from './model'
 import { initial, onDay, openItem } from './schedule'
@@ -7,9 +7,9 @@ import { dayOf } from './time'
 
 type Snapshot = { data: Data; revision: string; ledger?: Ledger }
 let committed: Snapshot | undefined
-export function localStats(){
- const rows=committed?.ledger?.records??[]
- return {tracked:rows.length,deleted:rows.filter(x=>x.deleted).length}
+export function localStats() {
+  const rows = committed?.ledger?.records ?? []
+  return { tracked: rows.length, deleted: rows.filter((x) => x.deleted).length }
 }
 let connection: ReturnType<typeof openDB> | undefined
 const open = () =>
@@ -39,7 +39,19 @@ export function upgrade(raw: unknown) {
       ...(raw.version === 1 ? { projects: [] } : {}),
     })
   }
-  return schema.parse(raw)
+  const parsed = schema.parse(raw)
+  // Reject a newer library instead of silently stripping unsupported fields.
+  function known(input: unknown, output: unknown, root = false) {
+    if (!input || typeof input !== 'object') return
+    for (const field of Object.keys(input)) {
+      if (root && (field === 'backupVersion' || field === 'exportedAt')) continue
+      if (!output || typeof output !== 'object' || !Object.hasOwn(output, field))
+        throw Error('Unknown backup records')
+      known(Reflect.get(input, field), Reflect.get(output, field))
+    }
+  }
+  known(raw, parsed, true)
+  return parsed
 }
 export async function load(): Promise<Snapshot> {
   const db = await open()
@@ -52,6 +64,8 @@ export async function load(): Promise<Snapshot> {
     await tx.done
     if (!saved || typeof saved.revision !== 'string' || !saved.revision)
       throw new Error('Invalid snapshot')
+    if (saved.ledger && (saved.ledger.version !== 1 || !Array.isArray(saved.ledger.records)))
+      throw Error('Unknown local history')
     committed = { ...saved, data: upgrade(saved.data) }
     return committed
   }
@@ -68,7 +82,10 @@ export async function matchingRevision(data: Data) {
   const db = await open()
   const current: Snapshot | undefined = await db.get('local', 'snapshot')
   if (!current || typeof current.revision !== 'string' || !current.revision) return
-  if (JSON.stringify(current.data) === JSON.stringify(schema.parse(data))) {committed=current;return current.revision}
+  if (JSON.stringify(current.data) === JSON.stringify(schema.parse(data))) {
+    committed = current
+    return current.revision
+  }
 }
 
 function beginWrite(db: Awaited<ReturnType<typeof open>>) {
@@ -80,12 +97,19 @@ function beginWrite(db: Awaited<ReturnType<typeof open>>) {
     throw err
   }
 }
+export const erasedPreferences = new WeakSet<Data['prefs']>()
 export async function persist(data: Data, revision: string) {
   const checked = schema.parse(data)
   const next = uid()
-  const prior = committed?.revision===revision?committed:undefined
-  if(!prior)throw new Conflict()
-  const snapshot={data:checked,revision:next,ledger:track(prior.data,checked,prior.ledger,next)}
+  const prior = committed?.revision === revision ? committed : undefined
+  if (!prior) throw new Conflict()
+  const snapshot = {
+    data: checked,
+    revision: next,
+    ledger: erasedPreferences.has(data.prefs)
+      ? undefined
+      : track(prior.data, checked, prior.ledger, next),
+  }
   const db = await open()
   const tx = beginWrite(db)
   // Consume each revision once. A second tab using the same revision hits
@@ -113,11 +137,15 @@ export async function persist(data: Data, revision: string) {
     if (err instanceof DOMException && err.name === 'ConstraintError') throw new Conflict()
     throw err
   }
-  committed=snapshot
+  committed = snapshot
   return next
 }
 export function download(data: string | Blob, mime: string, filename: string) {
-  if(iphone) return exportFile(new Blob([data],{type:mime}),filename).catch(()=>{window.alert('Export canceled or unavailable. Check Files and try again.');return false})
+  if (iphone)
+    return exportFile(new Blob([data], { type: mime }), filename).catch(() => {
+      window.alert('Export canceled or unavailable. Check Files and try again.')
+      return false
+    })
   const url = URL.createObjectURL(new Blob([data], { type: mime }))
   const a = document.createElement('a')
   a.href = url
@@ -217,10 +245,17 @@ export function inspectBackup(raw: string) {
       throw new Error('Invalid active timer')
   }
   // Never silently enable sound or system notifications on another device.
-  for(const key of ['widgetShare','widgetNames','liveFocus','liveNames','widgetTimeOnly'] as const) if(data.prefs[key])data.prefs[key]=false
-  if(data.prefs.iphoneAlerts)data.prefs.iphoneAlerts=false
-  if(data.prefs.arrivals)data.prefs.arrivals=false
-  for(const e of data.journey.errands)if(e.destination)e.destination.enabled=false
+  for (const key of [
+    'widgetShare',
+    'widgetNames',
+    'liveFocus',
+    'liveNames',
+    'widgetTimeOnly',
+  ] as const)
+    if (data.prefs[key]) data.prefs[key] = false
+  if (data.prefs.iphoneAlerts) data.prefs.iphoneAlerts = false
+  if (data.prefs.arrivals) data.prefs.arrivals = false
+  for (const e of data.journey.errands) if (e.destination) e.destination.enabled = false
   data.prefs.push = false
   data.prefs.sound = false
   return {

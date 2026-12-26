@@ -1,7 +1,7 @@
 // Serve only files from the copied Xcode bundle via a synthetic origin.
 // No network, Apple services or physical location are involved.
 import { chromium, expect } from '@playwright/test'
-import { existsSync, mkdirSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 const root = resolve('ios/App/App/public')
 const b = await chromium.launch({
@@ -36,6 +36,7 @@ await p.route('**/*', (route) => {
 await p.addInitScript(() => {
   window.webkit = { messageHandlers: { bridge: {} } }
   const names = [
+    'calendar',
     'status',
     'authorize',
     'settings',
@@ -73,6 +74,12 @@ await p.addInitScript(() => {
     nativePromise: async (_, name, args) => {
       const f = window.fake
       f.log.push(name)
+      if (name === 'calendar') {
+        if (!f.allowCalendar) throw Error('Access denied')
+        const start = Date.now()
+        const event = {id:'a',start,end:start+60000,title:'Private event',allDay:false,busy:true}
+        return {sources:[{id:'test',name:'Family calendar'}],events:args.ids.includes('test')?[event,event]:[]}
+      }
       if (name === 'status') return { ...access }
       if (name === 'authorize') access.notifications = 'Allowed'
       if (name === 'reconcile') {
@@ -109,6 +116,18 @@ await p.addInitScript(() => {
   }
 })
 try {
+  if(process.env.CHECK_SIM_SCRIPT){
+    const harness=readFileSync('ios/Tests/shopping.js','utf8')
+    for(const phase of ['create','edit','verify']){
+      await p.goto('https://bundle.invalid/')
+      await expect(button('Quick actions')).toBeVisible()
+      const result=await p.evaluate('(async (phase)=>{'+harness+'})('+JSON.stringify(phase)+')')
+      expect(result).toBe('PASS '+phase+' seven items')
+      console.log('Chromium harness only',result)
+      await p.goto('about:blank')
+    }
+    expect(errors).toEqual([])
+  } else {
   await p.goto('https://bundle.invalid/')
   await expect(button('Quick actions')).toBeVisible()
   console.log('Synthetic first render ms', await p.evaluate(() => Math.round(performance.now())))
@@ -118,6 +137,32 @@ try {
   await expect(p.getByText('Notifications · Not requested')).toBeVisible()
   await p.locator('[data-guide="permissions"]').scrollIntoViewIfNeeded()
   await shot('permissions')
+  expect(await p.evaluate(()=>window.fake.log.includes('calendar'))).toBe(false)
+  await hit('Apple Calendar')
+  await hit('Connect Apple Calendar')
+  await expect(p.getByText(/Calendar unavailable/)).toBeVisible()
+  await p.evaluate(()=>window.fake.allowCalendar=true)
+  await hit('Connect Apple Calendar')
+  await p.getByLabel('Family calendar').check()
+  await expect(p.getByText(/1 appointment in/)).toBeVisible()
+  await hit('Close')
+  await hit('Planner')
+  await expect(p.locator('.dayDetail .calendarEvent')).toHaveCount(1)
+  await expect(p.locator('.dayDetail .calendarEvent')).toContainText('Busy')
+  await hit('Settings')
+  await hit('Apple Calendar')
+  await p.getByRole('switch',{name:'Show event titles in Planner'}).click()
+  await hit('Close')
+  await hit('Planner')
+  await expect(p.locator('.dayDetail .calendarEvent')).toContainText('Private event')
+  await hit('Settings')
+  await hit('Apple Calendar')
+  await hit('Disconnect Apple Calendar')
+  await hit('Close')
+  await hit('Planner')
+  await expect(p.locator('.dayDetail .calendarEvent')).toHaveCount(0)
+  await hit('Settings')
+  console.log('PASS synthetic calendar permission, selection, privacy and disconnect')
   await hit("What's New")
   for (const phrase of [
     'How do I add a widget?',
@@ -335,6 +380,7 @@ try {
   console.log(
     'PASS empty launch, no SW, permissions, denial, fix, confirmation, restart, tap, removal, backup and restore',
   )
+  }
 } catch (e) {
   console.log(errors, await p.evaluate(() => window.fake?.log.slice(-15)))
   await shot('failure')

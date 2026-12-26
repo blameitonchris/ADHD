@@ -29,7 +29,7 @@ test('feature actions stay together at the bottom of every tile', async ({ page 
       for (const m of metrics) {
         expect(Math.abs(m.gap)).toBeLessThan(1)
         expect(Math.abs(m.width - metrics[0].width)).toBeLessThan(1)
-        expect(m.height).toBe(metrics[0].height)
+        expect(m.height).toBeCloseTo(metrics[0].height, 2)
         if (!expanded) expect(m.label).toBeCloseTo(metrics[0].label, 0)
       }
       if (expanded) await chapters.locator('summary').click()

@@ -1,7 +1,7 @@
 # ADHD — All Days Have Direction
 ## Update 6.2 · Show Me Around
 
-[View 68 phone screenshots in one PDF](evidence62/Spotlight.pdf) · [Browse full-size PNGs](evidence62/gallery.html) · [Physical iPhone checklist](evidence62/iPhone-checklist.md)
+View 68 phone screenshots in one PDF (historical archive only) · Browse full-size PNGs (historical archive only) · [Physical iPhone checklist](evidence62/iPhone-checklist.md)
 
 ### 1. Navigation
 
@@ -50,13 +50,13 @@ Today offers Start Quick Tour, Explore Everything, What’s New and Maybe Later.
 
 ### 9. Mobile screenshots
 
-The 17-page [gallery](evidence62/Spotlight.pdf) shows the running Chromium build at 320 × 568 and 390 × 844 in light mode, plus 375 × 812 and 430 × 932 in dark mode. The smallest and largest use larger text. These are phone-sized desktop captures with synthetic data. The final landscape-only spacing change does not affect these portrait views.
+The 17-page gallery (historical archive only) shows the running Chromium build at 320 × 568 and 390 × 844 in light mode, plus 375 × 812 and 430 × 932 in dark mode. The smallest and largest use larger text. These are phone-sized desktop captures with synthetic data. The final landscape-only spacing change does not affect these portrait views.
 
 [Today](evidence62/screens/390-today.png) · [Planner](evidence62/screens/375-planner.png) · [New trip](evidence62/screens/390-new-trip.png) · [Add item](evidence62/screens/375-list.png) · [Check an item](evidence62/screens/320-checks.png) · [Focus](evidence62/screens/430-focus.png) · [Projects](evidence62/screens/390-project.png) · [Resume](evidence62/screens/375-resume.png)
 
 ### 10. Accessibility findings
 
-The guide moves focus to each heading, supplies text for the highlighted action and supports Escape, Back, Next, Pause, Skip Tour and Finish. System and app reduced-motion styles are respected. All 264 portrait step checks found the target and a separate in-bounds card. An early 320-pixel check exposed an oversized store target. Narrowing it to Paper towels fixed that problem. A short landscape check exposed a cramped paragraph. Sharing the last row between navigation and progress gave it more room. [Final keyboard and simulated inset checks](evidence62/insets-final.log) passed at three sizes. Actual VoiceOver, Dynamic Type and physical touch comfort remain unverified.
+The guide moves focus to each heading, supplies text for the highlighted action and supports Escape, Back, Next, Pause, Skip Tour and Finish. System and app reduced-motion styles are respected. All 264 portrait step checks found the target and a separate in-bounds card. An early 320-pixel check exposed an oversized store target. Narrowing it to Paper towels fixed that problem. A short landscape check exposed a cramped paragraph. Sharing the last row between navigation and progress gave it more room. Final keyboard and simulated inset checks (historical archive only) passed at three sizes. Actual VoiceOver, Dynamic Type and physical touch comfort remain unverified.
 
 ### 11. Shopping workflow
 
@@ -66,19 +66,19 @@ The exact Chromium test created Shopping Trip with Walmart holding Dog food, Pap
 
 ### 12. iPhone compatibility
 
-Desktop WebKitGTK created the seven-item trip, checked the first item and reopened it both offline with the server stopped and online. [Shopping log](evidence62/webkit.log). [WebKit tour log](evidence62/webkit-tour.log) records all 66 steps at 390 × 844. The first test required an active desktop window. The virtual desktop window was inactive, so the repeat verified the document’s active heading on each step. WebKit ignored the interactive-widget viewport hint. No simulator or physical iPhone was used.
+Desktop WebKitGTK created the seven-item trip, checked the first item and reopened it both offline with the server stopped and online. Shopping log (historical archive only). WebKit tour log (historical archive only) records all 66 steps at 390 × 844. The first test required an active desktop window. The virtual desktop window was inactive, so the repeat verified the document’s active heading on each step. WebKit ignored the interactive-widget viewport hint. No simulator or physical iPhone was used.
 
 ### 13. Backups and persistence
 
-Tutorial state is an optional field in the existing library. It records a single resume position, completed chapters, practice mode and pause or completion status. Older exports still load. Restoring an older backup clears absent tutorial preferences. The offline tour test compared exported libraries before and after, excluding export time and tutorial fields. No personal records changed. The [upgrade test](evidence62/restart.log) preserved the prior snapshot, image and shopping notes during service-worker replacement and offline editing.
+Tutorial state is an optional field in the existing library. It records a single resume position, completed chapters, practice mode and pause or completion status. Older exports still load. Restoring an older backup clears absent tutorial preferences. The offline tour test compared exported libraries before and after, excluding export time and tutorial fields. No personal records changed. The upgrade test (historical archive only) preserved the prior snapshot, image and shopping notes during service-worker replacement and offline editing.
 
 ### 14. Automated checks
 
-[Unit suite](evidence62/unit.log) passed 53 tests, including old and new tutorial backup formats. Production type checking and bundling succeeded. The initial JavaScript chunk remains above the 500 kB warning threshold at approximately 597 kB minified and 185 kB compressed. No backend, dependency or Android package changes were required.
+Unit suite (historical archive only) passed 53 tests, including old and new tutorial backup formats. Production type checking and bundling succeeded. The initial JavaScript chunk remains above the 500 kB warning threshold at approximately 597 kB minified and 185 kB compressed. No backend, dependency or Android package changes were required.
 
 ### 15. Browser checks
 
-All 79 browser tests passed. After the landscape-only CSS adjustment, all 21 targeted repeats passed. See [full Chromium results](evidence62/browser.log), [targeted repeat](evidence62/final-browser.log), [screen measurements](evidence62/screens.log) and [reminder timings](evidence62/timing.log). The targeted run repeats cases from the full suite. All four restart timing combinations recorded one in-app missed reminder and preserved the sealed letter without exposing the message in the alert. This does not establish that the original warning can never recur.
+All 79 browser tests passed. After the landscape-only CSS adjustment, all 21 targeted repeats passed. See full Chromium results (historical archive only), targeted repeat (historical archive only), screen measurements (historical archive only) and reminder timings (historical archive only). The targeted run repeats cases from the full suite. All four restart timing combinations recorded one in-app missed reminder and preserved the sealed letter without exposing the message in the alert. This does not establish that the original warning can never recur.
 
 ### 16. Still to verify on a physical device
 

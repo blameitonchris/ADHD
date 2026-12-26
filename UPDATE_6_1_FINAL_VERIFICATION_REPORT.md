@@ -5,7 +5,7 @@
 
 **Release verification** — GitHub Pages marked build 1498064491 built and deployment 8806995235 successful for [commit f4d36b2](https://github.com/blameitonchris/ADHD/commit/f4d36b25ac057550e35d31d8a31a7a5b11c2c09b) at [the live site](https://blameitonchris.github.io/ADHD/). All 16 production files matched the remote Git tree. The previous hashed JS and CSS remain available for older clients. The local preview returned HTTP 200 and the shopping guide opened. The workspace network blocked direct live requests, so the public interface could not be independently opened here.
 
-[Phone review, 18 pages](evidence61/Phone-review.pdf) · [Interactive gallery](evidence61/gallery.html) · [iPhone checklist](evidence61/iPhone-checklist.md) · [Owner preview](https://7c429914dde881918a4086dd173a0cef--3000--preview.chatgpt.site/)
+Phone review, 18 pages (historical archive only) · Interactive gallery (historical archive only) · [iPhone checklist](evidence61/iPhone-checklist.md) · [Owner preview](https://7c429914dde881918a4086dd173a0cef--3000--preview.chatgpt.site/)
 
 ## 1. Original Shopping Incident
 
@@ -32,7 +32,7 @@ A tester entered a Walmart and Big Y trip on an iPhone and later could not find 
 
 ## 4. Walmart and Big Y Test Evidence
 
-[Final Chromium results](evidence61/final-browser.log) · [Exact assertions](tests/update61.spec.ts) · [Failure tests](tests/update6.spec.ts)
+Final Chromium results (historical archive only) · [Exact assertions](tests/update61.spec.ts) · [Failure tests](tests/update6.spec.ts)
 
 Chromium 156 on Linux, persistent isolated profile, 375 × 812 touch viewport, synthetic data. The final bundle was index-CeKwGzP4.js. All 30 requested steps completed.
 
@@ -63,7 +63,7 @@ The following Chromium checks used isolated libraries. Each row gives the expect
 
 ## 5. Intermittent Save Warning Investigation
 
-[Update 6 events](evidence61/timing.log) · [First corrected run](evidence61/recheck.log) · [Final run](evidence61/recheck-final.log) · [Harness](tests/timing61.mjs)
+Update 6 events (historical archive only) · First corrected run (historical archive only) · Final run (historical archive only) · [Harness](tests/timing61.mjs)
 
 A fresh persistent desktop profile started at 10:05 with a sealed letter and a 10:20 appointment due for a reminder at 10:15. After saving, the browser closed and reopened at 10:35. We checked the inbox, reloaded, restarted and advanced to the next day to check letter privacy. Time was simulated. Process exits were real.
 
@@ -80,8 +80,8 @@ On a conflict during automatic reminder catch-up, Provider.save now rereads the 
 
 ## 6. iPhone and Safari Compatibility
 
-- Desktop Chromium tested phone dimensions, touch, quota injection, reload, offline mode, persistent profiles, updates and draft recovery. [Inset checks](evidence61/insets.log) simulated 47/34 and 20/0 pixel top/bottom insets with larger text. Search and Destination could scroll into view with 245 pixels removed for a keyboard.
-- [Desktop WebKitGTK on Linux](evidence61/webkit-final.log) created both stores and seven items at 390 × 844, checked the first item, exited, reopened with the local server stopped and reopened online. Both reads showed all seven and the first checkbox true. WebKit ignored the interactive-widget viewport hint. The real iPhone keyboard must be checked.
+- Desktop Chromium tested phone dimensions, touch, quota injection, reload, offline mode, persistent profiles, updates and draft recovery. Inset checks (historical archive only) simulated 47/34 and 20/0 pixel top/bottom insets with larger text. Search and Destination could scroll into view with 245 pixels removed for a keyboard.
+- Desktop WebKitGTK on Linux (historical archive only) created both stores and seven items at 390 × 844, checked the first item, exited, reopened with the local server stopped and reopened online. Both reads showed all seven and the first checkbox true. WebKit ignored the interactive-widget viewport hint. The real iPhone keyboard must be checked.
 - No iOS simulator, physical Safari or installed iPhone app was used. Real suspension, forced termination, device storage pressure, safe areas, Home Screen updates and keyboard behavior need device testing.
 
 **Finding a missing trip safely** — Open the original device, browser profile and original link. Check Planner → Smart Errand Bundling → Saved outings and Individual errands, including old notes. Repeat from the original Home Screen icon. A different profile or installation can have its own library. Do not assume synchronization. Export each relevant library separately before any import. Keep any open private session open. Never clear website data, reinstall, replace data or reset a library to troubleshoot.
@@ -96,7 +96,7 @@ The gallery contains 72 real app captures across 320 × 568 light enlarged, 375 
 
 [Today](evidence61/screens/390-tour-1.png) · [Planner](evidence61/screens/390-tour-2.png) · [Shopping](evidence61/screens/320-tour-3.png) · [Focus](evidence61/screens/375-tour-4.png) · [Projects](evidence61/screens/390-tour-5.png) · [People](evidence61/screens/390-tour-6.png) · [Journal](evidence61/screens/430-tour-7.png) · [Backups](evidence61/screens/390-tour-8.png) · [Finish](evidence61/screens/390-tour-end.png)
 
-[Measured visibility](evidence61/screens.log) records controls, direct action, underlying target and target label. All 32 step views had the highlighted direct action and navigation visible. The explanation sits in page flow. At 320 × 568 enlarged, the underlying page control was not fully visible initially on steps 2–8. Scroll to see it or use the highlighted action to leave and try the tool. The other sizes showed both. Next, Back, Skip, Finish, dismissal, replay from Settings and heading focus were exercised. Finish returns to Today. Export confirmed completion state, unchanged sample series count and no added outings. The tour stores a preference. It does not require creating records.
+Measured visibility (historical archive only) records controls, direct action, underlying target and target label. All 32 step views had the highlighted direct action and navigation visible. The explanation sits in page flow. At 320 × 568 enlarged, the underlying page control was not fully visible initially on steps 2–8. Scroll to see it or use the highlighted action to leave and try the tool. The other sizes showed both. Next, Back, Skip, Finish, dismissal, replay from Settings and heading focus were exercised. Finish returns to Today. Export confirmed completion state, unchanged sample series count and no added outings. The tour stores a preference. It does not require creating records.
 
 ## 9. Shopping Workflow Improvements
 
@@ -104,13 +104,13 @@ Open Planner → Smart Errand Bundling → New shopping trip. Name the trip. Use
 
 ## 10. Backup and Data Safety
 
-serializeBackup exports the complete library. inspectBackup and readBackup validate versions and structure. [Unit tests](evidence61/unit.log) cover unsupported versions, duplicate and corrupt records. The section 4 restore used a separate empty library and compared the complete journey after re-export. No restore was attempted on user data.
+serializeBackup exports the complete library. inspectBackup and readBackup validate versions and structure. Unit tests (historical archive only) cover unsupported versions, duplicate and corrupt records. The section 4 restore used a separate empty library and compared the complete journey after re-export. No restore was attempted on user data.
 
-[Stage 5 upgrade](evidence61/from-stage5.log) and [Update 6 upgrade](evidence61/from-update6.log) both passed. The waiting worker activated after old clients closed. Only the new scoped cache remained. The saved snapshot matched before editing, paused focus was available, and the journal image decoded offline. Adding Dog treats offline kept the original stops, notes and IDs. The first Update 6 test comparison incorrectly treated an empty items array as a mismatch against the absent legacy field. The corrected assertion verifies an initially empty list, one new item and equality of all remaining trip fields. No app data conversion was needed.
+Stage 5 upgrade (historical archive only) and Update 6 upgrade (historical archive only) both passed. The waiting worker activated after old clients closed. Only the new scoped cache remained. The saved snapshot matched before editing, paused focus was available, and the journal image decoded offline. Adding Dog treats offline kept the original stops, notes and IDs. The first Update 6 test comparison incorrectly treated an empty items array as a mismatch against the absent legacy field. The corrected assertion verifies an initially empty list, one new item and equality of all remaining trip fields. No app data conversion was needed.
 
 ## 11. Performance
 
-[Production build](evidence61/build.log) succeeded. JavaScript was 572.02 kB minified, 175.02 kB gzip, versus approximately 571.34 / 174.84 kB previously. The 500 kB warning remains. Cards render when the directory opens. Collapsing details reduces visual density. No measured startup speedup is claimed. Splitting the bundle was deferred to avoid changing offline module availability during a reliability release.
+Production build (historical archive only) succeeded. JavaScript was 572.02 kB minified, 175.02 kB gzip, versus approximately 571.34 / 174.84 kB previously. The 500 kB warning remains. Cards render when the directory opens. Collapsing details reduces visual density. No measured startup speedup is claimed. Splitting the bundle was deferred to avoid changing offline module availability during a reliability release.
 
 ## 12. Outstanding Risks
 
@@ -121,7 +121,7 @@ The phone incident has no definitive cause. An abrupt kill before a draft commit
 |Area|Status|
 |---|---|
 |Build, validation, backup parsing|Verified. 52 unit tests passed.|
-|Shopping, faults, offline use, backup restore, upgrades|Verified in the stated desktop environments. [75 browser tests](evidence61/browser.log) passed before final filter and copy polish. [17 targeted tests](evidence61/final-browser.log) passed again on the final build. Counts overlap.|
+|Shopping, faults, offline use, backup restore, upgrades|Verified in the stated desktop environments. 75 browser tests (historical archive only) passed before final filter and copy polish. 17 targeted tests (historical archive only) passed again on the final build. Counts overlap.|
 |Phone layouts, keyboard space and insets|Verified only in simulated testing. Short-screen scrolling remains.|
 |Safari and installed iPhone experience|Needs physical iPhone testing.|
 |Exact incident attribution and complete elimination of warning|Incomplete.|

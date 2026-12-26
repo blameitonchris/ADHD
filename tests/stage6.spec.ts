@@ -139,7 +139,7 @@ test('offline searches and standalone Stage 6 chapter', async ({ page: p }) => {
   await p.context().setOffline(true)
   await p.reload()
   await click(p, 'Show Me Around')
-  await click(p, "What's New")
+  await p.locator('.learnLinks').getByRole('button', {name:"What's New"}).click()
   const search = p.getByRole('searchbox').last()
   for (const [term, tool] of [
     ['I need supplies.', 'Friction Detective'],

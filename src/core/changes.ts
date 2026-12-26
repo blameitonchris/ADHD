@@ -23,6 +23,23 @@ export function records(data: Data) {
   }
   return result
 }
+// Compare validated JSON values without serializing whole photo or audio payloads.
+function equal(a: unknown, b: unknown): boolean {
+  if (a === b) return true
+  if (
+    !a ||
+    !b ||
+    typeof a !== 'object' ||
+    typeof b !== 'object' ||
+    Array.isArray(a) !== Array.isArray(b)
+  )
+    return false
+  const keys = Object.keys(a)
+  return (
+    keys.length === Object.keys(b).length &&
+    keys.every((k) => Object.hasOwn(b, k) && equal(Reflect.get(a, k), Reflect.get(b, k)))
+  )
+}
 export function track(
   old: Data | undefined,
   next: Data,
@@ -34,7 +51,7 @@ export function track(
   const index = new Map(ledger?.records.map((change) => [change.key, change]))
   for (const key of new Set([...before.keys(), ...after.keys()])) {
     const prev = index.get(key)
-    if (prev && JSON.stringify(before.get(key)) === JSON.stringify(after.get(key))) continue
+    if (prev && equal(before.get(key), after.get(key))) continue
     index.set(key, { key, base: prev?.revision ?? null, revision, deleted: !after.has(key) })
   }
   return { version: 1, records: [...index.values()] }
@@ -46,7 +63,10 @@ export function reconcileChange<T>(
   incoming: Change & { value?: T },
 ) {
   if (
+    typeof incoming.key !== 'string' ||
     !incoming.key ||
+    typeof incoming.revision !== 'string' ||
+    !(incoming.base === null || (typeof incoming.base === 'string' && incoming.base.length > 0)) ||
     !incoming.revision ||
     incoming.base === incoming.revision ||
     incoming.deleted !== (incoming.value === undefined) ||
@@ -54,8 +74,7 @@ export function reconcileChange<T>(
   )
     throw Error('Invalid change')
   if (local?.revision === incoming.revision) {
-    if (JSON.stringify(local.value) !== JSON.stringify(incoming.value))
-      throw Error('Inconsistent revision')
+    if (!equal(local.value, incoming.value)) throw Error('Inconsistent revision')
     return { state: 'duplicate', local } as const
   }
   if (local?.base === incoming.revision) return { state: 'stale', local } as const

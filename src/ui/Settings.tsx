@@ -1,3 +1,5 @@
+import {disconnect} from './Calendar'
+import {erasedPreferences} from '../core/storage'
 import {Help8} from './Polished'
 import {iphone} from '../core/device'
 import {PermissionCenter} from './IPhone'
@@ -387,11 +389,16 @@ function DataSettings() {
   const [err, error] = useState('')
   const [storage, status] = useState('')
   const [packing, pack] = useState(false)
-  function replace(next: Data) {
+  function replace(next: Data, erase=false) {
+    if(erase) erasedPreferences.add(next.prefs)
     setFilter('')
     save(
       { proactive: undefined, drafts: undefined, learn: undefined, tour6: undefined, ...next },
       () => {
+        if(erase){
+          if(iphone)disconnect()
+          try{localStorage.removeItem('direction.lastActive')}catch{ /* Storage may be unavailable */ }
+        }
         go('Today')
         toast('Your local data was updated.')
       },
@@ -526,7 +533,7 @@ function DataSettings() {
               iphone ? 'This erases all records and media from this app on this iPhone. Export a backup first.' : 'This permanently removes all activities, settings, sessions, notes and media from this browser. Export a backup first if you want to keep them.',
             accept: 'Erase everything',
             danger: true,
-            action: () => replace(initial(false)),
+            action: () => replace(initial(false),true),
           })
         }
       >

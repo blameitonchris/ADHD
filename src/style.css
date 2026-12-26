@@ -3382,6 +3382,7 @@ dialog.tourPanel[open] {
   font-size: 1rem;
 }
 .shoppingCheck input[type='checkbox'] {
+  flex-shrink: 0;
   width: 23px;
   height: 23px;
   margin: 0;
@@ -3423,5 +3424,5 @@ dialog.tourPanel[open] {
 }
 @media (max-width: 650px) {
   .pins8 .link { width: 100%; justify-content: start; }
-  .pins8 .outline { min-width: 7rem; }
+  .pins8 .outline { min-width: 0; padding: 6px 3px; font-size: .86rem; }
 }
