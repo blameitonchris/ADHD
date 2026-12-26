@@ -3297,3 +3297,68 @@ dialog.tourPanel[open] {
 .mini7 .clock7 {font-size:2rem}
 .mini7 h2 {font-size:1.25rem}
 .mini7 {gap:8px;max-width:420px}
+
+/* Keep task creation at the calendar's right edge, above Projects. */
+.plannerHeader {
+  margin-bottom: 20px;
+}
+.plannerHeader .heading {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.plannerHeader .heading .actions:not(:empty) {
+  flex: none;
+  margin: 0;
+}
+.plannerTools {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.plannerTools button {
+  min-width: 0;
+  padding: 10px 6px;
+  gap: 6px;
+  text-wrap: balance;
+}
+.plannerHeader .heading .actions button {
+  width: 100%;
+  padding-inline: 6px;
+}
+@media (min-width: 940px) {
+  .plannerHeader .heading .actions:not(:empty) {
+    width: calc((100% - 60px) / 7);
+  }
+  .plannerTools button {
+    font-size: 0.875rem;
+    padding-inline: 4px;
+    gap: 4px;
+  }
+}
+@media (max-width: 939px) {
+  .plannerHeader .heading .actions:not(:empty) {
+    width: calc((100% - 10px) / 2);
+  }
+  .plannerTools {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+  }
+  .plannerTools button:first-child:nth-last-child(odd) {
+    grid-column: span 2;
+  }
+}
+@media (min-width: 621px) and (max-width: 939px) {
+  .plannerHeader .heading .actions:not(:empty) {
+    width: calc((100% - 30px) / 4);
+  }
+  .plannerTools {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .plannerTools:has(> :nth-child(5)):not(:has(> :nth-child(7))) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

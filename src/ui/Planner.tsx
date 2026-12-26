@@ -35,25 +35,29 @@ export function Planner({ previewProjects = false }: { previewProjects?: boolean
     )
   return (
     <>
-      <Heading title="Planner" subtitle="Make time for what matters.">
-        <TalkButton />
-        <LifeLink />
-        <JourneyLink tool="errands" />
-        <StageLink tool="whatif" />
-        <StageLink tool="ready" />
-        {iphone && (
-          <button className="outline" onClick={() => show(<ExplainDay day={day} />)}>
-            Explain my schedule
+      <div className="plannerHeader">
+        <Heading title="Planner" subtitle="Make time for what matters.">
+          <Add action={() => show(<Editor day={day} />)} />
+        </Heading>
+        <div className="plannerTools">
+          <TalkButton />
+          <LifeLink />
+          <JourneyLink tool="errands" />
+          <StageLink tool="whatif" />
+          <StageLink tool="ready" />
+          {iphone && (
+            <button className="outline" onClick={() => show(<ExplainDay day={day} />)}>
+              Explain my schedule
+            </button>
+          )}
+          <button data-guide="budget" className="outline" onClick={() => show(<Budget day={day} />)}>
+            Time budget
           </button>
-        )}
-        <button data-guide="budget" className="outline" onClick={() => show(<Budget day={day} />)}>
-          Time budget
-        </button>
-        <button data-guide="projects" className="outline" onClick={() => setProjects(true)}>
-          Projects
-        </button>
-        <Add action={() => show(<Editor day={day} />)} />
-      </Heading>
+          <button data-guide="projects" className="outline" onClick={() => setProjects(true)}>
+            Projects
+          </button>
+        </div>
+      </div>
       <section className="card stack planner">
         <div className="between tools">
           <div className="row">
