@@ -1,4 +1,8 @@
 # ADHD — All Days Have Direction
+
+## Evidence note
+
+The linked screenshots are original historical captures recovered from the project archives. Full galleries and historical run logs are omitted from this repository. For current UI and checks see the [Stage 8 test guide](docs/stage8/TESTING.md).
 ## Update 6.1 · Final verification
 
 **Decision** — The shopping workflow passed desktop testing. Physical iPhone reliability remains unverified. The owner subsequently authorized updating the existing live site. No separate deployment, storage reset, Android changes or real library tests were performed.

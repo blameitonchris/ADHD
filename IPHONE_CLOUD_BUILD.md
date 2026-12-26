@@ -1,5 +1,11 @@
 # Build from Linux with GitHub Actions
 
+## Stage 8 workflow
+
+Run on the development branch. Inspect compiler-and-swift for inventory and early checks, then simulator-evidence for diagnostics and screenshots. Artifacts expire after two days. Each shopping phase launches the app in the same simulator container and requires an explicit result from WKWebView. The script is bundled only by the simulator workflow. Use `CHECK_SIM_SCRIPT=1 node tests/iphone.mjs` after `npm run ios:sync` to debug the script in Chromium. Only the GitHub job runs the actual simulator.
+
+[Stage 8 report](STAGE_8_POLISHED_COMPANION_REPORT.md)
+
 You can check the Swift build without owning a Mac. The hosted runner is temporary. It cannot provide an interactive phone or install the app on your friend's iPhone.
 
 1. Open [iPhone simulator](https://github.com/blameitonchris/ADHD/actions/workflows/iphone.yml). Choose **Run workflow**, select the revision you want to check and run it. This button becomes available when the workflow is on main. Pushing relevant changes to iphone/cloud-cd also runs it. No deployment happens from this workflow.

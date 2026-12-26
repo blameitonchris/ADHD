@@ -1,5 +1,9 @@
 # Stage 6 · The Proactive Companion
 
+## Evidence note
+
+The linked screenshots are original historical captures recovered from the project archives. Full galleries and historical run logs are omitted from this repository. For current UI and checks see the [Stage 8 test guide](docs/stage8/TESTING.md).
+
 ## Start with one goal
 
 Choose **Show Me Around → Try the connected walkthrough**. You start with a spaghetti dinner and no pasta sauce. Each gold spotlight opens an example. Choose **Return to tour** when you’re ready, then **Next**. Back revisits a stop. Pause saves your place for Continue My Tour. Skip Tour exits. Replay the lesson from the same button.

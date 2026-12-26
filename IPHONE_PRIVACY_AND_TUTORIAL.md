@@ -1,5 +1,13 @@
 # Your iPhone library and permissions
 
+## Stage 8 lessons and privacy
+
+Show Me Around → Browse chapters → Stage 8 covers saved lists, checking groceries, pins, returning after time away, reporting, calendar permission, local saves, Safety Net and phone setup. Make ADHD Your Own links shopping to a schedule review and a safe return. Practice uses separate data and suppresses real permission requests and report sharing. Search for “Did my changes save?” or “Connect Apple Calendar.”
+
+EventKit uses full read permission on iOS 17+ and event access on iOS 16. Only checked sources are queried. Event details are held in memory. Selection identifiers and the title preference stay on the device. With widget sharing enabled a busy time may be projected without the calendar title. Local return time is used for the welcome prompt. Reports contain the edited message and category plus optional technical details. Sharing uses the chosen device service. Review the destination and text first.
+
+[Stage 8 test guide](docs/stage8/TESTING.md) · [Safety Net and backup instructions](docs/stage8/LOCAL_DATA.md)
+
 ## From a thought to a focus session
 
 1. Open **Today → Quick actions → Talk It Out**. Type “Pack lunch and fill my water bottle.” Choose **Suggest steps on device** to request a draft on a supported Apple Intelligence device. This action sends only the current note to Apple’s on-device model. No external service or automated plan change is involved. Review the output, choose **Review as tasks**, then correct and approve the items. Use **Organize My Thoughts** for local rules without a model.

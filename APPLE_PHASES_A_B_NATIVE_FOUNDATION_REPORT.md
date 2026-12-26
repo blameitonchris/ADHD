@@ -1,5 +1,9 @@
 # All Days Have Direction · Apple foundation
 
+## Stage 8 follow-up
+
+This earlier assessment is historical. EventKit now reads selected calendars in the iPhone target. Apple appointments remain outside the editable task database. The simulator job separates boot, Swift tests, launch and shopping restarts. See the [Stage 8 report](STAGE_8_POLISHED_COMPANION_REPORT.md) for current evidence and the [Stage 8 test guide](docs/stage8/TESTING.md) for outstanding physical-device checks.
+
 **Status** — Editable source recovered on GitHub. Capacitor project generated, populated and tested at the interface and scheduling layers. The Swift code awaits its first Xcode build. There is no installable or signed iPhone build yet.
 
 ## Source and architecture

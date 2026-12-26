@@ -1,5 +1,9 @@
 # Apple Phases C and D · Engineering and release status
 
+## Stage 8 follow-up
+
+This earlier assessment is historical. EventKit now reads selected calendars in the iPhone target. Apple appointments remain outside the editable task database. The simulator job separates boot, Swift tests, launch and shopping restarts. See the [Stage 8 report](STAGE_8_POLISHED_COMPANION_REPORT.md) for current evidence and the [Stage 8 test guide](docs/stage8/TESTING.md) for outstanding physical-device checks.
+
 **Decision** — continue development on Linux with a standard GitHub-hosted Apple Silicon runner. The repository is public. GitHub Actions uses xcode-27, read-only source access, two-day artifact retention and no distribution signing, App Store upload, Pages publishing or invitation step. Standard public runner time is free under GitHub's public repository terms. Check current storage allowance and billing before changing visibility or using larger runners. No purchase, private signing material, release or Apple account login was involved.
 
 ## Native evidence

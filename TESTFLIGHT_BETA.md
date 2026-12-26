@@ -1,5 +1,9 @@
 # All Days Have Direction · TestFlight plan
 
+## Stage 8 candidate · no distribution
+
+Use the [Stage 8 test guide](docs/stage8/TESTING.md) in addition to this plan. Focus on checkbox persistence, calendar permission changes, unexpected reminders, safe upgrades and offline reopening. Report through Settings → Help & Support → Report a Problem. Remove personal text and inspect the preview before sharing. Signing, upload and tester invitations remain pending.
+
 **Draft beta information** — Build 1.0 (1) is the current development version. No beta was uploaded, approved or distributed. Confirm the next unused number in App Store Connect before signing. Set CURRENT_PROJECT_VERSION to that number in both targets. Increment it for every later upload.
 
 **Beta description** — Plan a day, start a focus session and pick up where you left off. Please try a shopping trip, a small plan and one interruption. Check which iPhone features are available on your phone. Use made-up information.

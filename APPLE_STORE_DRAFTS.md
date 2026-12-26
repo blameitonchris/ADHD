@@ -1,5 +1,11 @@
 # App Store drafts · Owner review required
 
+## Stage 8 working copy
+
+Suggested description addition after validation — Pin three everyday tools, check items off as you shop and review unfinished plans after time away. On iPhone you can choose which calendars to see alongside your plans.
+
+Draft privacy text — If you connect Calendar, the app reads selected events to show availability and leaves Apple Calendar unchanged. Hide event titles, disconnect in Help & Support or revoke access in iPhone Settings. Your problem report is shared only through a destination you choose. Review the text for personal details first. The app stores preferences, a return timestamp and local change markers. There is no automatic cloud transfer. Confirm data handling across SDKs and third-party share destinations before finalizing privacy answers.
+
 ## Listing
 
 **Name** — All Days Have Direction

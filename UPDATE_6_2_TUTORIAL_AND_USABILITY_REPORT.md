@@ -1,4 +1,8 @@
 # ADHD — All Days Have Direction
+
+## Evidence note
+
+The linked screenshots are original historical captures recovered from the project archives. Full galleries and historical run logs are omitted from this repository. For current UI and checks see the [Stage 8 test guide](docs/stage8/TESTING.md).
 ## Update 6.2 · Show Me Around
 
 View 68 phone screenshots in one PDF (historical archive only) · Browse full-size PNGs (historical archive only) · [Physical iPhone checklist](evidence62/iPhone-checklist.md)

@@ -66,9 +66,12 @@ try {
   await wait("!!document.querySelector('.learnHero input')")
   if (!(await read("document.querySelector('.learnHero input').checked")))
     await click('.learnHero input')
-  await click('.learnHero .actions button:last-child')
-  for (let i = 1; i <= 66; i++) {
-    const current = `document.querySelector('.coachFoot')?.textContent.includes('Step ${i} of 66')`
+  await click('.learnHero .actions button:nth-child(2)')
+  await wait("!!document.querySelector('.coachFoot')")
+  const count=Number(await read("document.querySelector('.coachFoot').textContent.split(' of ').at(-1)"))
+  assert(count>=101)
+  for (let i = 1; i <= count; i++) {
+    const current = `document.querySelector('.coachFoot')?.textContent.includes('Step ${i} of ${count}')`
     await wait(current)
     await read('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))')
     const key = await read("document.querySelector('.tourTarget')?.dataset.guide")
@@ -100,7 +103,7 @@ try {
     await click('.coachActions .primary')
   }
   await wait("document.body.innerText.includes('Complete Guided Tour complete')")
-  console.log('PASS 66 steps at 1024 x 437')
+  console.log('PASS',count,'steps at 1024 x 437')
 } finally {
   await send('session.end').catch(() => {})
   ws.close()

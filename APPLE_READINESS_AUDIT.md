@@ -1,5 +1,9 @@
 # Phase A · Apple readiness audit
 
+## Stage 8 follow-up
+
+This earlier assessment is historical. EventKit now reads selected calendars in the iPhone target. Apple appointments remain outside the editable task database. The simulator job separates boot, Swift tests, launch and shopping restarts. See the [Stage 8 report](STAGE_8_POLISHED_COMPANION_REPORT.md) for current evidence and the [Stage 8 test guide](docs/stage8/TESTING.md) for outstanding physical-device checks.
+
 **Decision** — keep the existing React 19 application and bundle it in Capacitor. Implement the small OS-specific boundary in Swift. The site and the new app must remain independent. Audit baseline is recovered commit 15c5f9d.
 
 | Area | Finding and required action |

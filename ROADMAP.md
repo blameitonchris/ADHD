@@ -1,5 +1,9 @@
 # Roadmap
 
+## Stage 8 release gates
+
+Follow the [Stage 8 report](STAGE_8_POLISHED_COMPANION_REPORT.md) and [Stage 8 test guide](docs/stage8/TESTING.md). Complete signed phone testing, accessibility review, Calendar permission and recurrence checks, notification delivery, upgrade and app-group tests before release. Profile Planner navigation on older phones. Keep synchronization local until a provider, identity model, private storage and recovery tests are approved. See [Safety Net and backup instructions](docs/stage8/LOCAL_DATA.md). Website deployment and Apple distribution require separate approval.
+
 ## Apple milestones
 
 1. Use the [cloud simulator workflow](IPHONE_CLOUD_BUILD.md) for unsigned validation.

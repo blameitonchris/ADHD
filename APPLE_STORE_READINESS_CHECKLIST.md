@@ -1,5 +1,11 @@
 # Before TestFlight and the App Store
 
+## Stage 8 · outstanding review
+
+- [ ] Run the [Stage 8 test guide](docs/stage8/TESTING.md) on signed hardware including accessibility, app upgrades and system share destinations.
+- [ ] Review EventKit access strings, calendar privacy, widget time projection, local history, reports and deletion. Confirm actual SDK data flows and update disclosures before submission.
+- [ ] Replace draft listing images with approved device captures. Omit any claim of cloud sync. Confirm owner, support and privacy URLs, signing and separate release approval.
+
 ## Additional checks for the widget extension
 
 - [ ] Register the extension identifier and shared App Group. Verify both provisioning profiles, embedded extension signature, minimum OS and matching versions in the archive.

@@ -28,6 +28,8 @@ for (const [width, height] of [
         await hit('Quick actions')
       }
       await hit(name)
+      if (name !== 'At a Glance')
+        await expect(page.locator('nav [aria-current=page]')).toHaveText(name)
       await expect(page.locator('main > :visible').first()).toBeVisible()
       await expect(page.locator('.routeLoading')).toHaveCount(0)
       await expect(page.locator('footer .creator')).toHaveText('Created by: C. Miller')

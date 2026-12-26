@@ -1,5 +1,14 @@
 # Feature checklist
 
+## Stage 8 · development branch
+
+- Today → My Favorites lets you pin up to three tools, reorder them, restore defaults or hide the row.
+- Planner → Smart Errand Bundling → saved trip has labeled checkboxes, visible completed items and a collected total. Individual checks and stop completion remain independent.
+- Settings → Help & Support includes Gentle Comeback, Report a Problem, Apple Calendar information and Sync & Devices. The native calendar preview needs user permission. The web retains calendar export. Sync status is local only.
+- Show Me Around → Stage 8 has nine lessons. Make ADHD Your Own connects six steps. What’s New adds six searchable cards with availability information.
+
+[Stage 8 test guide](docs/stage8/TESTING.md) · [Safety Net and backup instructions](docs/stage8/LOCAL_DATA.md)
+
 ## Apple extension preview
 
 The iPhone target includes small, medium and large Home Screen widgets, circular, inline and rectangular Lock Screen widgets, a focus Live Activity with Dynamic Island presentations, seven App Shortcuts, optional device-owner authentication and optional on-device note suggestions. See [privacy and practice](IPHONE_PRIVACY_AND_TUTORIAL.md) for prerequisites and fallbacks. Device testing is pending.

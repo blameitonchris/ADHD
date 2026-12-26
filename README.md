@@ -1,5 +1,13 @@
 # ADHD — All Days Have Direction
 
+## Stage 8 · The Polished Companion · development preview
+
+This branch adds shopping checkboxes, My Favorites on Today, Gentle Comeback after time away, private problem reports and two new guided chapters. Open Settings → Help & Support to configure them. The iPhone target includes an optional read-only Apple Calendar bridge. Cloud sync is unavailable. Export a private backup when switching devices.
+
+[Stage 8 report](STAGE_8_POLISHED_COMPANION_REPORT.md) · [Stage 8 test guide](docs/stage8/TESTING.md) · [Safety Net and backup instructions](docs/stage8/LOCAL_DATA.md)
+
+To review locally, use Node 24, run `npm ci`, `npm run build` and `npm run preview`. Use `npm test` for core and Stage 8 tests, and `npm run test:e2e` for the browser suite with Chromium installed. The public site link below refers to production.
+
 *Your day. Your path. Your pace.*
 
 **[Open the app](https://blameitonchris.github.io/ADHD/)** · Free to use in your browser · No account required

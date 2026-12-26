@@ -1,5 +1,9 @@
 # Stage 7 — The Everyday Companion
 
+## Evidence note
+
+The linked screenshots are original historical captures recovered from the project archives. Full galleries and historical run logs are omitted from this repository. For current UI and checks see the [Stage 8 test guide](docs/stage8/TESTING.md).
+
 **ADHD — All Days Have Direction**  
 Your day. Your path. Your pace.
 

@@ -1,13 +1,13 @@
-import {useCalendarRefresh} from './ui/Calendar'
-import {iphone} from './core/device'
-import {AppleEvents} from './ui/IPhone'
+import { useCalendarRefresh } from './ui/Calendar'
+import { iphone } from './core/device'
+import { AppleEvents } from './ui/IPhone'
 import { Glance } from './ui/Glance'
 import { useEffect, useState } from 'react'
 import { useGuide } from './ui/useGuide'
-import { lazy, Suspense } from 'react'
-import {useReturn,WelcomeBack} from './ui/Comeback'
-const Learn=lazy(()=>import('./ui/Learn').then(m=>({default:m.Learn})))
-const Tour=lazy(()=>import('./ui/Learn').then(m=>({default:m.Tour})))
+import { lazy, Suspense, startTransition } from 'react'
+import { useReturn, WelcomeBack } from './ui/Comeback'
+const Learn = lazy(() => import('./ui/Learn').then((m) => ({ default: m.Learn })))
+const Tour = lazy(() => import('./ui/Learn').then((m) => ({ default: m.Tour })))
 import { Compass } from 'lucide-react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -25,7 +25,7 @@ import { Today } from './ui/Today'
 import { Planner } from './ui/Planner'
 import { Focus, TimerPrompt, ActiveBar } from './ui/Focus'
 import { Journal } from './ui/Journal'
-const Insights=lazy(()=>import('./ui/Insights').then(m=>({default:m.Insights})))
+const Insights = lazy(() => import('./ui/Insights').then((m) => ({ default: m.Insights })))
 import { Settings, Inbox, Welcome } from './ui/Settings'
 import { enableAudio } from './core/reminders'
 import './style.css'
@@ -44,7 +44,7 @@ function App() {
   useCalendarRefresh()
   const { page, go, d, show, tour } = useApp()
   const { step } = useGuide()
-  const comeback=useReturn()
+  const comeback = useReturn()
   const [invite, setInvite] = useState(() => {
     if (d.prefs.setup || d.tour6 || d.learn) return false
     try {
@@ -91,7 +91,11 @@ function App() {
                     className={
                       p === 'Show Me Around' ? 'learnNav' : p === 'Settings' ? 'mobileSettings' : ''
                     }
-                    onClick={() => go(p)}
+                    onClick={() =>
+                      p === 'Show Me Around' || p === 'Insights'
+                        ? startTransition(() => go(p))
+                        : go(p)
+                    }
                   >
                     <Icon />
                     {p}
@@ -121,26 +125,34 @@ function App() {
           </div>
         </div>
       </header>
-      {iphone&&<AppleEvents/>}
+      {iphone && <AppleEvents />}
       <ActiveBar />
       {/* Mount each spotlight together with its target after lazy imports resolve. */}
-      <Suspense fallback={<p className="routeLoading" role="status">Opening {page}…</p>}>
-      <main inert={tour >= 0} className="wrap" id="main" tabIndex={-1}>
-        {page==='Today'&&tour<0&&comeback.offer&&<WelcomeBack dismiss={comeback.dismiss}/>}
-        {page === 'Planner' && tour >= 0 && step.panel === 'projects' ? (
-          <Planner previewProjects />
-        ) : (
-          <Screen key={page} />
-        )}
-      </main>
-      <footer>
-        <span />
-        Your day. Your path. Your pace.
-        <span />
-        <small className="creator">Created by: C. Miller</small>
-      </footer>
-      {page !== 'At a Glance' && <TimerPrompt />}
-      {tour >= 0 && <Tour key={tour} />}
+      <Suspense
+        fallback={
+          <p className="routeLoading" role="status">
+            Opening {page}…
+          </p>
+        }
+      >
+        <main inert={tour >= 0} className="wrap" id="main" tabIndex={-1}>
+          {page === 'Today' && tour < 0 && comeback.offer && (
+            <WelcomeBack dismiss={comeback.dismiss} />
+          )}
+          {page === 'Planner' && tour >= 0 && step.panel === 'projects' ? (
+            <Planner previewProjects />
+          ) : (
+            <Screen key={page} />
+          )}
+        </main>
+        <footer>
+          <span />
+          Your day. Your path. Your pace.
+          <span />
+          <small className="creator">Created by: C. Miller</small>
+        </footer>
+        {page !== 'At a Glance' && <TimerPrompt />}
+        {tour >= 0 && <Tour key={tour} />}
       </Suspense>
     </>
   )

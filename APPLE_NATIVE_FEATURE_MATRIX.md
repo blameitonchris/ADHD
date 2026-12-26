@@ -1,5 +1,24 @@
 # Apple feature matrix
 
+## Stage 8 evidence
+
+See the [current report](STAGE_8_POLISHED_COMPANION_REPORT.md) and [physical test plan](docs/stage8/TESTING.md). The following rows describe individual successful steps despite two canceled workflow conclusions. The earlier matrix below remains historical.
+
+| Feature | Source | Native compiled | Automated evidence | iOS simulator | Physical | TestFlight | Blockers |
+|---|---|---|---|---|---|---|---|
+| App and extension | Yes | Yes | Swift checks and launch | Passed both builds | No | No | Signed installation and upgrade |
+| Multi-store checklists | Yes | Yes | Chromium, WKWebView | Three launches passed in 51976659708 | No | No | VoiceOver and actual hardware |
+| Flexible task and appointment | Yes | Yes | Restart checks in 51978420065 | Create and first reopen passed | No | No | Final job timeout |
+| Timer | Yes | Yes | Browser and Swift labels | Start and pause passed, resumed state unconfirmed in 51978420065 | No | No | Verify resume on relaunch |
+| Apple Calendar | Yes | Yes | Synthetic bridge and availability calculations | No live EventKit calendar checked | No | No | iOS 16 event access or 17+ full access, device testing |
+| WidgetKit and ActivityKit | Yes | Yes | Stale state, labels, redaction, time zone | Swift checks only | No | No | Signed group, system UI and Island |
+| Notifications and arrival | Yes | Yes | Request logic and permission mocks | Delivery unverified | No | No | User consent and actual destination |
+| Siri, lock and models | Yes | Yes | Simulated bridge and review flow | No system interaction | No | No | Compatible hardware, authorization and model |
+| Feedback and preferences | Yes | Yes | Browser tests | No native sharing check | No | No | Files, clipboard, share sheet |
+| Sync | Local metadata | Local code bundled | Revision and conflict decisions | No cloud | No | No | Authorized private backend and identity |
+
+## Earlier Phase C+D evidence
+
 Evidence from [GitHub Actions](https://github.com/blameitonchris/ADHD/actions/runs/51881661710) on Xcode 27.1, build 27A9275, Apple Swift 6.4. The launch check is for 50f97da. The [expanded implementation](https://github.com/blameitonchris/ADHD/actions/runs/51883161909) also passed compilation and Swift checks at bfccbd5. UI simulations use a separate Chromium process. No signed device or Apple account access was provided.
 
 | Feature | Minimum supported OS/hardware | Implemented | Compiled | Simulator tested | Physical device tested | Needs permission | Needs Apple account access | Remaining limitations |
