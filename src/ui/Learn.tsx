@@ -250,6 +250,10 @@ export function Learn() {
             <Route />
             Complete Guided Tour
           </button>
+          <button className="outline" onClick={() => show(<Finder />)}>
+            <Sparkles />
+            What's New
+          </button>
         </div>
         <label className="row">
           <input type="checkbox" checked={hands} onChange={(e) => toggle(e.target.checked)} />
