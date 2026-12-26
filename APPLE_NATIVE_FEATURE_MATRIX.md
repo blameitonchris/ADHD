@@ -1,6 +1,6 @@
 # Apple feature matrix
 
-Evidence from [GitHub Actions](https://github.com/blameitonchris/ADHD/actions/runs/51881661710) on Xcode 27.1, build 27A9275, Apple Swift 6.4. Compilation refers to the native implementation in 50f97da. UI simulations use a separate Chromium process. No signed device or Apple account access was provided.
+Evidence from [GitHub Actions](https://github.com/blameitonchris/ADHD/actions/runs/51881661710) on Xcode 27.1, build 27A9275, Apple Swift 6.4. The launch check is for 50f97da. The [expanded implementation](https://github.com/blameitonchris/ADHD/actions/runs/51883161909) also passed compilation and Swift checks at bfccbd5. UI simulations use a separate Chromium process. No signed device or Apple account access was provided.
 
 | Feature | Minimum supported OS/hardware | Implemented | Compiled | Simulator tested | Physical device tested | Needs permission | Needs Apple account access | Remaining limitations |
 |---|---|---|---|---|---|---|---|---|
@@ -17,4 +17,5 @@ Evidence from [GitHub Actions](https://github.com/blameitonchris/ADHD/actions/ru
 | Location and arrivals | iOS 16, location services | Yes | Yes | No real location | No | When In Use, precise and notifications for entries | Signing for phone | Entry timing and repeated entries |
 | Backups | iOS 16 | Yes | Yes | No Files round trip | No | User chooses destination | Signing for phone | Stress large media and interrupted exports |
 | Tutorial and search | iOS 16 | 36 iPhone steps | Web assets built | Browser automation only | No | None in practice | Signing for phone | VoiceOver, Dynamic Type, touch and keyboard |
+| Shopping across restarts | iOS 16 | Two stores, seven items | Yes | Full sequence unconfirmed | No | None for shopping lists | Signing for phone | Confirm saves, edits and checkmarks after relaunch on iOS |
 | TestFlight | Signed device build | Preparation only | No distribution archive | No | No | Owner approval | Membership, profiles and App Store Connect | No upload or invitation |
