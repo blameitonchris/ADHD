@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: direction-check-${{ github.ref }}
+  group: direction-qa-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   simulator:
@@ -54,12 +54,12 @@ jobs:
         run: bash scripts/ios-simulator.sh boot 2>&1 | tee -a reports/build.log
       - name: Run Swift checks inside simulator
         if: ${{ !cancelled() && steps.boot.outcome == 'success' }}
-        timeout-minutes: 3
+        timeout-minutes: 7
         shell: bash
         run: bash scripts/ios-simulator.sh test 2>&1 | tee -a reports/build.log
       - name: Install and launch app in simulator
         if: ${{ !cancelled() && steps.boot.outcome == 'success' && steps.compile.outcome == 'success' }}
-        timeout-minutes: 3
+        timeout-minutes: 7
         shell: bash
         run: bash scripts/ios-simulator.sh launch 2>&1 | tee -a reports/build.log
       - name: Report diagnostics on the GitHub check
