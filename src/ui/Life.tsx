@@ -175,9 +175,8 @@ export function Hub() {
   const count = l.letters.filter((m) => !m.archived && !m.opened && ready(d, m, today)).length
   return (
     <Sheet title="My Life">
-      <div className="lifeBanner">
-        <Leaf />
-        <p>Your day. Your path. Your pace.</p>
+      <div className="lifeBanner taglineBanner">
+        <p className="script">Your day. Your path. Your pace.</p>
       </div>
       {menu.map(
         ([k, title, subtitle, Icon, Panel]) =>

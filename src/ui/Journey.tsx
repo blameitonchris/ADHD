@@ -196,7 +196,7 @@ export function Journey() {
   const { enabled, show } = useJourney()
   return (
     <Sheet title="My Journey">
-      <div className="lifeBanner">
+      <div className="lifeBanner taglineBanner">
         <p className="script">Your path, at your pace</p>
       </div>
       {menu.map(

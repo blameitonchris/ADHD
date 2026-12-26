@@ -23,7 +23,7 @@
 :root {
   --bg: #f8f6ef;
   --paper: #fffefa;
-  --script-ink: #073c30;
+  --script-ink: var(--amber);
   --free: #a5ce98;
   --ink: #142f25;
   --sub: #5c695f;
@@ -48,7 +48,7 @@
   color-scheme: dark;
   --bg: #0c211b;
   --paper: #152f27;
-  --script-ink: #ffe6a8;
+  --script-ink: var(--gold);
   --free: #b6dfaa;
   --ink: #f9f6e9;
   --sub: #bbc9c0;
@@ -2296,7 +2296,6 @@ dialog[open] {
 .rose p {
   margin: 0;
 }
-.lifeBanner > svg,
 .rose strong {
   color: #f6d090;
 }
@@ -2431,6 +2430,14 @@ dialog[open] {
     transition: none;
     animation: none;
   }
+}
+.taglineBanner {
+  padding-inline: 10px;
+}
+.sheet .lifeBanner .script {
+  font-size: clamp(1.25rem, 6.25vw, 1.9rem);
+  color: var(--gold);
+  text-wrap: balance;
 }
 .sheet .lifeBanner p,
 .sheet .rose p {
