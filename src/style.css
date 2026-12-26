@@ -2630,6 +2630,20 @@ dialog[open] {
   border-radius: 20px;
   padding: 5px 11px;
 }
+:root[data-theme='Dark'] .stageGroup > h3 span,
+:root[data-theme='Dark'] .discovery > small.row,
+:root[data-theme='Dark'] .discovery > small.row svg {
+  color: #f4ae30;
+}
+:root[data-theme='Dark'] .discovery > h3 {
+  color: var(--gold);
+}
+:root[data-theme='Dark'] .discovery p,
+:root[data-theme='Dark'] .discovery details,
+:root[data-theme='Dark'] .discovery details small,
+:root[data-theme='Dark'] .discovery button {
+  color: var(--ink);
+}
 .discovery p {
   font-size: 0.93rem;
   line-height: 1.5;

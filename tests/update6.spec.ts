@@ -181,32 +181,32 @@ test('directory searches by purpose and opens all 20 tools offline', async ({ pa
   })
   await p.context().setOffline(true)
   const targets = [
-    'Help Me Decide',
-    'Memory Bridge',
-    'My Personal Playbook',
-    'Simplify My Day',
-    'I Have a Few Minutes',
-    'Life Compass',
-    'Future Me',
-    'Habit Laboratory',
-    'Routine Builder',
-    'Connection Keeper',
+    'Friction Detective',
+    'What-If Machine',
+    'Mission Ready',
+    'The Safety Net',
     'Adventure Map',
     'Smart Errand Bundling',
     'Little Wins Vault',
     'My Personal Operating Manual',
     'Your Life in Chapters',
     'Auto',
-    'Friction Detective',
-    'What-If Machine',
-    'Mission Ready',
-    'The Safety Net',
+    'Life Compass',
+    'Future Me',
+    'Habit Laboratory',
+    'Routine Builder',
+    'Connection Keeper',
+    'Help Me Decide',
+    'Memory Bridge',
+    'My Personal Playbook',
+    'Simplify My Day',
+    'I Have a Few Minutes',
   ]
   for (const [i, target] of targets.entries()) {
     await hit(p, "What's New")
     await expect(p.locator('.discovery')).toHaveCount(22)
     if (!i) {
-      const stages = ['Stage 3', 'Stage 4', 'Stage 5', 'Stage 6', 'Stage 7']
+      const stages = ['Stage 7', 'Stage 6', 'Stage 5', 'Stage 4', 'Stage 3']
       await expect(p.locator('.stageGroup > h3 span')).toHaveText(stages)
       await expect(p.locator('.discoveryFilters select').first().locator('option')).toHaveText(['All', ...stages])
       await hit(p, 'See Stage 7')
@@ -221,7 +221,7 @@ test('directory searches by purpose and opens all 20 tools offline', async ({ pa
       await expect(p.locator('.discovery')).toHaveCount(5)
       await p.getByRole('combobox', { name: 'Stage', exact: true }).selectOption('')
     }
-    await p.locator('.discovery').nth(i).getByRole('button').click()
+    await p.locator('.stageGroup:not([aria-labelledby="stage-7"]) .discovery').nth(i).getByRole('button').click()
     if (target === 'Auto') {
       await expect(p.getByRole('button', { name: 'Auto', exact: true })).toBeVisible()
       await p.reload()

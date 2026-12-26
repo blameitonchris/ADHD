@@ -144,13 +144,15 @@ const normalize = (v: string) =>
     .replace(/[’']/g, '')
     .replace(/[^a-z0-9]+/g, ' ')
     .trim()
-const stages = [
+const stages: [number, string][] = [
   [3, 'The Intelligent Companion'],
   [4, 'The Life Companion'],
   [5, 'The Personal Journey'],
   [6, 'The Proactive Companion'],
   [7, 'The Everyday Companion'],
-] as const
+]
+stages.sort(([a], [b]) => b - a)
+const latestStage = stages[0][0]
 
 export function Finder() {
   const { start } = useGuide()
@@ -340,9 +342,9 @@ export function Finder() {
               Clear filters
             </button>
           ) : (
-            <button className="link" onClick={() => set('7')}>
+            <button className="link" onClick={() => set(String(latestStage))}>
               <Sparkles aria-hidden />
-              See Stage 7
+              See Stage {latestStage}
             </button>
           )}
         </div>

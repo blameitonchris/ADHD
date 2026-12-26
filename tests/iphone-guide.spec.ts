@@ -29,3 +29,23 @@ for (const width of [320, 390, 1024]) {
     expect(styles[0]).toEqual(styles[1])
   })
 }
+
+for (const width of [390, 1024]) {
+  test('dark feature directory colors at ' + width, async ({page}) => {
+    await page.setViewportSize({width, height: 844})
+    await page.goto('/')
+    const hit = (name: string) => page.getByRole('button', {name, exact: true}).click()
+    await hit('Settings')
+    await hit('Dark')
+    await hit("What's New")
+    await expect(page.locator('.stageGroup > h3 span').first()).toHaveText('Stage 7')
+    await page.getByRole('combobox', {name:'Stage', exact:true}).selectOption('6')
+    const card = page.locator('.discovery').filter({hasText: 'Mission Ready'})
+    await expect(card.locator('small.row')).toHaveCSS('color', 'rgb(244, 174, 48)')
+    await expect(card.locator('h3')).toHaveCSS('color', 'rgb(238, 195, 116)')
+    for (const selector of [':scope > p', 'summary', 'button.outline']) {
+      await expect(card.locator(selector)).toHaveCSS('color', 'rgb(249, 246, 233)')
+    }
+    await card.scrollIntoViewIfNeeded()
+  })
+}
