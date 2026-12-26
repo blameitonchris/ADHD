@@ -44,6 +44,20 @@ The initial bundle shrank by 14,920 bytes. The complete offline cache includes a
 
 ## Validation and limits
 
+| Check on the updated development branch | Result |
+|---|---|
+| TypeScript and production web build | Passed |
+| Core and Stage 8 unit tests | 66 passed |
+| Chromium production suite | 116 passed including both additional accessibility scenarios |
+| iPhone notification and projection unit tests | 6 passed |
+| Capacitor asset sync and bridge tests | Passed in Chromium with synthetic responses |
+| Simulator harness logic in Chromium | Create, edit, verify passed with tasks and paused timer |
+| Real macOS runs | See the [native verification matrix](APPLE_NATIVE_FEATURE_MATRIX.md) for individual results and timeouts |
+| Physical iPhone and TestFlight | No device or signed build tested |
+| Local Markdown links | No missing relative file paths among 31 tracked Markdown files. External availability and anchors were outside this file check. |
+
+To reproduce the browser checks run `npm ci`, `npm run build`, `npm test` and `npm run test:e2e` with Chromium installed. For the iPhone asset checks use `npm run ios:sync`, `TZ=America/New_York npm run ios:test` and `CHECK_SIM_SCRIPT=1 node tests/iphone.mjs`. Native compilation requires [the macOS workflow](IPHONE_CLOUD_BUILD.md). The Stage 8 label is xcode-27. The exact Xcode patch, simulator model and OS version could not be recovered from the two canceled jobs. Do not infer them from an older successful build.
+
 - The web build, Capacitor sync and local iPhone asset build ran on Linux. The Swift evidence comes solely from GitHub's macOS runner. The last web navigation adjustment postdates the simulator dispatch. It changes React navigation scheduling only.
 - The browser regressions cover separate profiles, process exit, concurrent tabs, quota failures, retries, archive restoration with photos and recordings, legacy migrations, multi-store checklists, offline lazy chunks and isolated tutorial progress. The Stage 7 → 8 service-worker upgrade test preserved the snapshot and offline image and retired the former cache. Restart tests confirmed reminder catch-up and a private letter. Simulated safe areas passed at 320 × 568, 390 × 844 and 844 × 390. Connected spotlight positioning passed at six viewport sizes.
 - Desktop Firefox 153.5.1 at 1024 × 437 and WebKitGTK at 390 × 844 each completed the 101-step tour on the preceding web build. The WebKit script initially checked the lazy feedback form too early. It passed after waiting for the actual dialog. These are desktop engines. They do not certify iOS Safari or VoiceOver.
