@@ -2633,10 +2633,10 @@ dialog[open] {
 :root[data-theme='Dark'] .stageGroup > h3 span,
 :root[data-theme='Dark'] .discovery > small.row,
 :root[data-theme='Dark'] .discovery > small.row svg {
-  color: #f4ae30;
+  color: var(--gold);
 }
 :root[data-theme='Dark'] .discovery > h3 {
-  color: var(--gold);
+  color: #f4ae30;
 }
 :root[data-theme='Dark'] .discovery p,
 :root[data-theme='Dark'] .discovery details,
