@@ -2649,11 +2649,13 @@ dialog[open] {
   line-height: 1.5;
 }
 .discovery {
-  align-content: start;
-  min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
-.discovery .outline {
+.discovery > details {
   margin-top: auto;
+}
+.discovery > .outline {
   width: 100%;
 }
 .discovery svg {

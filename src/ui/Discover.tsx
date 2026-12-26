@@ -110,7 +110,7 @@ const details = [
   ],
   [
     'Memories',
-    'I want to revisit my journal',
+    'I want to group journal entries and little wins into chapters I can revisit.',
     'Group selected memories into a chapter about a move or a new job.',
   ],
 ] as const
