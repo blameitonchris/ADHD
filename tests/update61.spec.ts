@@ -18,9 +18,9 @@ const lists = [
 async function verify(p: Page, edited = false) {
   for (const [store, ...names] of lists) {
     const card = p.locator('.routeList article').filter({ hasText: store })
-    await expect(card.getByRole('switch')).toHaveCount(names.length + 1)
+    await expect(card.getByRole('checkbox')).toHaveCount(names.length + 1)
     for (const name of names) {
-      const item = card.getByRole('switch', {
+      const item = card.getByRole('checkbox', {
         name: edited ? name.replace('Milk', 'Whole milk').replace('Dog food', 'Dry food') : name,
       })
       if (edited && ['Eggs', 'Paper towels'].includes(name)) await expect(item).toBeChecked()
@@ -106,7 +106,7 @@ test('exact unscheduled shopping scenario with delayed commit, process restart, 
     await verify(p)
 
     console.log('7 of 7 under correct stops after navigation, reload, and browser restart')
-    for (const name of ['Paper towels', 'Eggs']) await p.getByRole('switch', { name }).click()
+    for (const name of ['Paper towels', 'Eggs']) await p.getByRole('checkbox', { name }).click()
     await hit(p, 'Edit shopping lists')
     await p.getByLabel('Shopping item').nth(0).fill('Dry food')
     await p.getByLabel('Shopping item').nth(3).fill('Whole milk')
@@ -175,7 +175,7 @@ test('same trip edits in two tabs keep committed version and offer export', asyn
   await hit(q, 'Edit shopping lists')
   await p.getByLabel('Shopping item').fill('Dry food')
   await hit(p, 'Save outing')
-  await expect(p.getByRole('switch', { name: 'Dry food' })).toBeVisible()
+  await expect(p.getByRole('checkbox', { name: 'Dry food' })).toBeVisible()
   await q.getByLabel('Shopping item').fill('Second edit')
   await q.waitForTimeout(700)
   await expect(q.getByRole('alert')).toContainText('Another tab')
@@ -184,7 +184,7 @@ test('same trip edits in two tabs keep committed version and offer export', asyn
   await expect(q.getByText('Saved successfully')).toHaveCount(0)
   await p.reload()
   await trip(p)
-  await expect(p.getByRole('switch', { name: 'Dry food' })).toBeVisible()
+  await expect(p.getByRole('checkbox', { name: 'Dry food' })).toBeVisible()
 })
 test('browser exit with unfinished trip recovers last committed draft', async ({ baseURL }) => {
   const dir = mkdtempSync(join(tmpdir(), 'draft61-'))

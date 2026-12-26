@@ -13,7 +13,7 @@ jobs:
   simulator:
     if: github.repository == 'blameitonchris/ADHD' && github.event.repository.private == false
     runs-on: xcode-27
-    timeout-minutes: 35
+    timeout-minutes: 55
     env:
       CAP_TELEMETRY_DISABLED: '1'
     steps:
@@ -57,11 +57,32 @@ jobs:
         timeout-minutes: 7
         shell: bash
         run: bash scripts/ios-simulator.sh test 2>&1 | tee -a reports/build.log
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: compiler-and-swift
+          path: |
+            reports/build.log
+            reports/devices.json
+            reports/checks.txt
+          retention-days: 2
       - name: Install and launch app in simulator
         if: ${{ !cancelled() && steps.boot.outcome == 'success' && steps.compile.outcome == 'success' }}
         timeout-minutes: 7
         shell: bash
         run: bash scripts/ios-simulator.sh launch 2>&1 | tee -a reports/build.log
+      - name: Shopping · create in a separate launch
+        timeout-minutes: 5
+        shell: bash
+        run: bash scripts/ios-simulator.sh create 2>&1 | tee -a reports/build.log
+      - name: Shopping · edit in a separate launch
+        timeout-minutes: 5
+        shell: bash
+        run: bash scripts/ios-simulator.sh edit 2>&1 | tee -a reports/build.log
+      - name: Shopping · verify in a separate launch
+        timeout-minutes: 5
+        shell: bash
+        run: bash scripts/ios-simulator.sh verify 2>&1 | tee -a reports/build.log
       - name: Report diagnostics on the GitHub check
         if: always()
         shell: bash

@@ -18,9 +18,9 @@ const lists = [
 async function verify(p: Page, edited = false) {
   for (const [store, ...names] of lists) {
     const card = p.locator('.routeList article').filter({ hasText: store })
-    await expect(card.getByRole('switch')).toHaveCount(names.length + 1)
+    await expect(card.getByRole('checkbox')).toHaveCount(names.length + 1)
     for (const name of names) {
-      const item = card.getByRole('switch', {
+      const item = card.getByRole('checkbox', {
         name: edited ? name.replace('Milk', 'Whole milk').replace('Dog food', 'Dry food') : name,
       })
       if (edited && ['Eggs', 'Paper towels'].includes(name)) await expect(item).toBeChecked()
@@ -84,7 +84,7 @@ test('two store checklist persists across process restart, offline edits and a n
     await p.getByLabel('Shopping item').nth(0).fill('Dry food')
     await p.getByLabel('Shopping item').nth(3).fill('Whole milk')
     await hit(p, 'Save outing')
-    for (const name of ['Eggs', 'Paper towels']) await p.getByRole('switch', { name }).click()
+    for (const name of ['Eggs', 'Paper towels']) await p.getByRole('checkbox', { name }).click()
     await expect(p.getByText('Saved successfully').last()).toBeVisible()
     await p.reload()
     await trip(p)
@@ -127,11 +127,11 @@ test('interrupted trip, duplicate names, cancellation, discard, empty list and r
   await hit(p, 'Review Draft')
   await hit(p, 'Resume Draft')
   await hit(p, 'Save outing')
-  await expect(p.getByRole('switch', { name: 'Pear' })).toHaveCount(2)
+  await expect(p.getByRole('checkbox', { name: 'Pear' })).toHaveCount(2)
   await hit(p, 'Edit shopping lists')
   await p.getByText('Remove item').first().click()
   await hit(p, 'Save outing')
-  await expect(p.getByRole('switch', { name: 'Pear' })).toHaveCount(1)
+  await expect(p.getByRole('checkbox', { name: 'Pear' })).toHaveCount(1)
   await hit(p, 'Close')
   await hit(p, 'New shopping trip')
   await p.getByLabel('Outing name').fill('Other')
@@ -357,7 +357,7 @@ test('closed connection reopens on retry, newer trip changes block stale drafts,
   await p.getByLabel('Shopping item').fill('Oranges')
   await hit(p, 'Close')
   await p.getByRole('button', { name: /Shopping Trip Saved/ }).click()
-  await p.getByRole('switch', { name: 'Apples' }).click()
+  await p.getByRole('checkbox', { name: 'Apples' }).click()
   await hit(p, 'Edit shopping lists')
   await expect(p.getByText(/cannot be safely resumed/)).toBeVisible()
   await expect(p.getByText('Resume Draft')).toHaveCount(0)

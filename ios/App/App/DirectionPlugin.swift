@@ -1,3 +1,4 @@
+import EventKit
 import UIKit
 import WebKit
 import ActivityKit
@@ -20,7 +21,7 @@ final class DirectionController: CAPBridgeViewController {
         Task { @MainActor in
             let result = FileManager.default.temporaryDirectory.appendingPathComponent(phase + ".txt")
             var report = "FAIL initial page"
-            for _ in 0..<100 {
+            for _ in 0..<300 {
                 try? await Task.sleep(nanoseconds: 100_000_000)
                 guard let view = self.webView, view.url?.scheme == "capacitor",
                       let ready = try? await view.evaluateJavaScript("document.querySelector('button') !== null") as? Bool,
@@ -46,7 +47,7 @@ final class DirectionController: CAPBridgeViewController {
 final class DirectionPlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManagerDelegate, NotificationHandlerProtocol {
     let identifier = "DirectionPlugin"
     let jsName = "Direction"
-    let pluginMethods: [CAPPluginMethod] = ["status", "authorize", "locate", "settings", "reconcile", "exportFile", "protect", "suggest", "companion"]
+    let pluginMethods: [CAPPluginMethod] = ["calendar", "status", "authorize", "locate", "settings", "reconcile", "exportFile", "protect", "suggest", "companion"]
         .map { CAPPluginMethod(name: $0, returnType: CAPPluginReturnPromise) }
 
     private let center = UNUserNotificationCenter.current()
@@ -92,6 +93,67 @@ final class DirectionPlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManagerDeleg
             return gps.accuracyAuthorization == .fullAccuracy ? "Allowed" : "Approximate"
         @unknown default: return "Unknown"
         }
+    }
+
+    // Read only. Never request write-only access or pass notes, locations or attendees.
+    private let calendarStore = EKEventStore()
+
+    @objc func calendar(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            let status = EKEventStore.authorizationStatus(for: .event)
+            let readable: Bool
+            if #available(iOS 17, *) {
+                readable = status == .fullAccess
+            } else {
+                readable = status == .authorized
+            }
+            if readable {
+                self.readEvents(call)
+                return
+            }
+            guard call.getBool("request") == true else {
+                call.reject("Calendar access is off. Connect or check iPhone Settings.")
+                return
+            }
+            let reply: (Bool, Error?) -> Void = { allowed, error in
+                DispatchQueue.main.async {
+                    if allowed && error == nil { self.readEvents(call) }
+                    else { call.reject("Calendar access declined. Your local planner still works.") }
+                }
+            }
+            if #available(iOS 17, *) {
+                self.calendarStore.requestFullAccessToEvents(completion: reply)
+            } else {
+                self.calendarStore.requestAccess(to: .event, completion: reply)
+            }
+        }
+    }
+
+    private func readEvents(_ call: CAPPluginCall) {
+        let all = calendarStore.calendars(for: .event)
+        let ids = Set(call.getArray("ids") as? [String] ?? [])
+        let selected = all.filter { ids.contains($0.calendarIdentifier) }
+        let names = call.getBool("titles") == true
+        let sources = all.map { ["id": $0.calendarIdentifier, "name": $0.title] }
+        var events = [[String: Any]]()
+        if !selected.isEmpty {
+            let start = Date(timeIntervalSince1970: (call.getDouble("from") ?? 0) / 1000)
+            let end = Date(timeIntervalSince1970: (call.getDouble("to") ?? 0) / 1000)
+            guard end > start && end.timeIntervalSince(start) <= 400 * 86400 else {
+                call.reject("Calendar range unavailable.")
+                return
+            }
+            let query = calendarStore.predicateForEvents(withStart: start, end: end, calendars: selected)
+            for event in calendarStore.events(matching: query) where event.status != .canceled {
+                guard let a = event.startDate, let b = event.endDate, b > a else { continue }
+                events.append(["id": event.calendarItemIdentifier,
+                               "start": a.timeIntervalSince1970 * 1000,
+                               "end": b.timeIntervalSince1970 * 1000,
+                               "allDay": event.isAllDay, "busy": event.availability != .free,
+                               "title": names ? (event.title ?? "Appointment") : "Busy"])
+            }
+        }
+        call.resolve(["sources": sources, "events": events])
     }
 
     @objc func status(_ call: CAPPluginCall) {

@@ -3372,3 +3372,27 @@ dialog.tourPanel[open] {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+.shoppingCheck {
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  font-size: 1rem;
+}
+.shoppingCheck input[type='checkbox'] {
+  width: 23px;
+  height: 23px;
+  margin: 0;
+  accent-color: var(--brand);
+}
+.shoppingCheck input:checked + span {
+  color: var(--sub);
+  text-decoration: line-through;
+}
+.shoppingProgress progress {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}

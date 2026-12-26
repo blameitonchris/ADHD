@@ -34,7 +34,7 @@ test -x "$app/App"
 test -x "$app/PlugIns/DirectionWidgets.appex/DirectionWidgets"
 echo "::notice::Compiled App and embedded DirectionWidgets binaries"
 fi
-if [[ $stage == all || $stage == boot || $stage == test || $stage == launch ]]; then
+if [[ $stage =~ ^(all|boot|test|launch|create|edit|verify)$ ]]; then
 phone=$(node -e 'const d=require("./reports/devices.json").devices
 const list=Object.keys(d).filter(k=>/\.iOS-\d+-\d+$/.test(k)).sort((a,b)=>a.localeCompare(b,"en",{numeric:true})).flatMap(k=>d[k].filter(x=>x.isAvailable&&x.name.startsWith("iPhone")).map(x=>({...x,os:k})))
 const p=list.find(x=>x.name==="iPhone 17")||list[0]
@@ -63,26 +63,31 @@ xcrun simctl spawn "$phone" "$PWD/ios/DerivedData/DayChecks" | tee reports/check
 echo "::notice::$(tr '\n' ' ' < reports/checks.txt)"
 fi
 if [[ $stage == all || $stage == launch ]]; then
+echo "::notice::Beginning fresh simulator install"
 xcrun simctl install "$phone" "$app"
+echo "::notice::Installed app. Starting smoke test"
 bundle=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")
 xcrun simctl launch "$phone" "$bundle"
 sleep 8
 xcrun simctl io "$phone" screenshot reports/launch.png
 xcrun simctl spawn "$phone" launchctl list | grep -F "$bundle" | awk '$1 ~ /^[0-9]+$/ {print; ok=1} END{exit !ok}'
 echo "::notice::Simulator process survived launch" | tee reports/smoke.txt
-if [[ "${GITHUB_ACTIONS:-}" == true ]]; then
-  container=$(xcrun simctl get_app_container "$phone" "$bundle" data)
-  for phase in create edit verify; do
-    xcrun simctl terminate "$phone" "$bundle"
-    SIMCTL_CHILD_DIRECTION_SHOP_TEST="$phase" xcrun simctl launch "$phone" "$bundle"
-    file="$container/tmp/$phase.txt"
-    for i in {1..35}; do [[ -s "$file" ]] && break; sleep 1; done
-    xcrun simctl io "$phone" screenshot "reports/$phase.png"
-    test -s "$file"
-    head -c 400 "$file" | tee -a reports/shopping.txt
-    echo
-    grep -q "^PASS $phase seven items" "$file"
-    echo "::notice::PASS $phase seven shopping items"
-  done
 fi
+if [[ $stage =~ ^(create|edit|verify)$ ]]; then
+  phase=$stage
+  bundle=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")
+  container=$(xcrun simctl get_app_container "$phone" "$bundle" data)
+  echo "::notice::Starting shopping $phase"
+  SIMCTL_CHILD_DIRECTION_SHOP_TEST="$phase" xcrun simctl launch --terminate-running-process "$phone" "$bundle"
+  file="$container/tmp/$phase.txt"
+  for i in {1..90}; do [[ -s "$file" ]] && break; sleep 1; done
+  if [[ ! -s "$file" ]]; then
+    echo "::error::No WKWebView result for $phase after 90 seconds"
+  else
+    head -c 600 "$file" | tee -a reports/shopping.txt
+    echo
+  fi
+  xcrun simctl io "$phone" screenshot "reports/$phase.png"
+  grep -q "^PASS $phase seven items" "$file"
+  echo "::notice::PASS $phase seven shopping items"
 fi

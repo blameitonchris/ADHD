@@ -74,7 +74,7 @@ test('two errands, reorder, schedule, pause and keep unfinished stop', async ({ 
   await tap(p, 'Start outing')
   await tap(p, 'Pause outing')
   await tap(p, 'Resume outing')
-  await dialog(p).getByRole('switch', { name: 'Complete Tea' }).click()
+  await dialog(p).getByRole('checkbox', { name: 'Complete Tea' }).click()
   await tap(p, 'Finish outing')
   await tap(p, 'Finish and save')
   await expect(dialog(p)).toContainText('Saved for later')

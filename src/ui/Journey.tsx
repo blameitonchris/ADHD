@@ -759,9 +759,9 @@ export function Errands() {
             ) : i && i.key === d.timer?.key ? (
               <small>Active focus</small>
             ) : (
-              <Toggle value={e.done} change={(v) => save(markStop(d, e, v))}>
+              <Check value={e.done} change={(v) => save(markStop(d, e, v))}>
                 Completed
-              </Toggle>
+              </Check>
             )}
             <button className="outline" onClick={() => show(<ErrandForm errand={e} />)}>
               Edit errand
@@ -962,10 +962,21 @@ export function TripForm({ seed = [], outing }: { seed?: string[]; outing?: Outi
     </Sheet>
   )
 }
+function Check({value,change,guide,children}: {
+  value:boolean; change:(done:boolean)=>void; guide?:string; children: React.ReactNode
+}) {
+  return <label className="shoppingCheck" data-guide={guide}>
+    <input type="checkbox" checked={value} onChange={e=>change(e.target.checked)}/>
+    <span>{children}</span>
+  </label>
+}
+
 export function Trip({ id, justSaved = false }: { id: string; justSaved?: boolean }) {
   const { d, j, show, back, save, today, update, confirm, start } = useJourney()
   const o = j.outings.find((o) => o.id === id)!,
     list = stops(d, o),
+    products = (o.items ?? []).filter(x => x.name.trim() && list.some(e => e.id === x.stop)),
+    collected = products.filter(x => x.done).length,
     total = totalMinutes(list)
   const [day, set] = useState(today),
     [time, when] = useState('10:00'),
@@ -1022,6 +1033,10 @@ export function Trip({ id, justSaved = false }: { id: string; justSaved?: boolea
         Edit shopping lists
       </button>
       <small>Check off items as you shop. Changes save automatically.</small>
+      {products.length > 0 && <div className="shoppingProgress" role="status">
+        <strong>{collected} of {products.length} items collected</strong>
+        <progress aria-label="Items collected" value={collected} max={products.length}/>
+      </div>}
       <div className="routeList">
         {list.map((e, i) => (
           <article key={e.id} className="compassCard">
@@ -1039,7 +1054,7 @@ export function Trip({ id, justSaved = false }: { id: string; justSaved?: boolea
             {o.items
               ?.filter((x) => x.stop === e.id)
               .map((x) => (
-                <Toggle
+                <Check
                   guide={'check-' + x.id}
                   key={x.id}
                   value={x.done}
@@ -1054,7 +1069,7 @@ export function Trip({ id, justSaved = false }: { id: string; justSaved?: boolea
                 >
                   {x.name}
                   {x.quantity ? ' · ' + x.quantity : ''}
-                </Toggle>
+                </Check>
               ))}
             {o.status === 'Paused' ? (
               <small>Paused</small>
@@ -1063,9 +1078,9 @@ export function Trip({ id, justSaved = false }: { id: string; justSaved?: boolea
             ) : e.key && (!linked(d, e.key) || d.timer?.key === e.key) ? (
               <small>Task unavailable or in focus</small>
             ) : (
-              <Toggle value={e.done} change={(v) => save(markStop(d, e, v))}>
+              <Check value={e.done} change={(v) => save(markStop(d, e, v))}>
                 Complete {e.name}
-              </Toggle>
+              </Check>
             )}
           </article>
         ))}
