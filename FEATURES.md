@@ -1,11 +1,15 @@
 # Feature checklist
 
+## Apple extension preview
+
+The iPhone target includes small, medium and large Home Screen widgets, circular, inline and rectangular Lock Screen widgets, a focus Live Activity with Dynamic Island presentations, seven App Shortcuts, optional device-owner authentication and optional on-device note suggestions. See [privacy and practice](IPHONE_PRIVACY_AND_TUTORIAL.md) for prerequisites and fallbacks. Device testing is pending.
+
 ## iPhone development build
 
 - Optional native local alerts for scheduled tasks, preparation, transitions, focus and follow-ups. Generic previews by default.
 - Confirm a shopping stop from one location fix or a saved point. Set a radius and review or remove arrival alerts.
 - Settings shows permission states and opens iOS Settings. The Safety Net distinguishes app storage from Safari. Export uses the share sheet.
-- [Using ADHD on Your iPhone](IPHONE_PRIVACY_AND_TUTORIAL.md) adds 15 guided steps and a What's New preview. Real delivery and recording still need device tests. The following browser features remain available on the website.
+- [Using ADHD on Your iPhone](IPHONE_PRIVACY_AND_TUTORIAL.md) retains 15 guided steps. Make the Most of Your iPhone adds 14 lessons and From Siri to Your Lock Screen adds seven. Find them in What’s New. Real delivery and recording still need device tests. The following browser features remain available on the website.
 
 ## Stage 7 · The Everyday Companion
 

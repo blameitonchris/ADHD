@@ -1,5 +1,7 @@
 # Run All Days Have Direction on an iPhone
 
+**Using Linux?** Start with [Build from Linux with GitHub Actions](IPHONE_CLOUD_BUILD.md). You can use a hosted Mac without owning one. The local steps below are optional. This version has an extension with a shared App Group. To sign the complete app on a phone you need matching entitlements on both targets. A free Personal Team may not support those capabilities.
+
 **First milestone** — open an empty planner in the iPhone simulator. No purchase, signing certificate or Apple Developer Program membership is needed for this step. An iPhone cannot install this source archive directly.
 
 ## 1. Prepare the Mac
@@ -28,9 +30,9 @@ In Xcode choose the **App** scheme in the top bar, an available **iPhone simulat
 ## 3. Try your own iPhone
 
 1. In Xcode Settings → Accounts add your Apple Account. Connect the unlocked phone by cable, trust the Mac and enable Developer Mode if requested under Privacy & Security on the phone.
-2. Select the blue App project → App target → Signing & Capabilities. Choose **Automatically manage signing** and your Personal Team. Signing identifies who built the binary. Xcode creates a certificate and a provisioning profile that permits this phone to run it.
+2. Select the blue App project → App target → Signing & Capabilities. Choose **Automatically manage signing** and a team that supports App Groups. Repeat for DirectionWidgets. Signing identifies who built the binary. Xcode creates a certificate and a provisioning profile that permits this phone to run it.
 3. The identifier `io.github.blameitonchris.direction` is provisional. If unavailable, choose a unique personal test identifier in Xcode for local testing. Changing identifiers creates a separate app library. Before distribution agree on the final identity, update capacitor.config.ts and both Xcode configurations, and keep them stable. Keep account details, certificates and profiles out of Git.
-4. Select the phone instead of Simulator and press Run. Trust the developer under Settings → General → VPN & Device Management if prompted. Personal Team installs expire and may need rebuilding. Keep a private backup before reinstalling.
+4. Select the phone instead of Simulator and press Run. Trust the developer under Settings → General → VPN & Device Management if prompted. Development profiles expire and may need rebuilding. Keep a private backup before reinstalling.
 5. Follow [device checks](APPLE_PHASES_A_B_NATIVE_FOUNDATION_REPORT.md#physical-iphone-checks). Use test data. Record iOS version, model, access choices and actual outcomes.
 
 ## 4. Automated alternative
@@ -39,4 +41,4 @@ On a Mac, run `./scripts/ios-simulator.sh` from the root for an unsigned build. 
 
 ## 5. Later, invite testers
 
-A free account can test on your own supported device with restrictions. TestFlight and App Store distribution require paid Apple Developer Program enrollment. When ready, follow the [release checklist](APPLE_STORE_READINESS_CHECKLIST.md). After enrolling, register the final identifier, create its App Store Connect record, select your team, set a unique build number and choose a generic physical iOS destination. Use Product → Archive, then Organizer → Validate App. Only with release approval choose Distribute App → App Store Connect. Add beta instructions, compliance answers and testers in TestFlight. External testing can require Beta App Review. Never send signing keys to testers.
+Check your team capabilities before planning a physical device build. TestFlight and App Store distribution require paid Apple Developer Program enrollment. When ready, follow the [release checklist](APPLE_STORE_READINESS_CHECKLIST.md). After enrolling, register the final identifier, create its App Store Connect record, select your team, set a unique build number and choose a generic physical iOS destination. Use Product → Archive, then Organizer → Validate App. Only with release approval choose Distribute App → App Store Connect. Add beta instructions, compliance answers and testers in TestFlight. External testing can require Beta App Review. Never send signing keys to testers.

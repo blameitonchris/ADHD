@@ -4,7 +4,7 @@ Today you can bookmark [At a Glance](https://blameitonchris.github.io/ADHD/#glan
 
 ## iPhone
 
-Apple requires a signed app with a [WidgetKit extension](https://developer.apple.com/documentation/widgetkit/). A developer would use Xcode and SwiftUI to design separate Home Screen and Lock Screen sizes. The app would publish a small, privacy-filtered snapshot to an App Group shared with its extension. Use a timeline of scheduled changes and system date displays. Apple controls refresh budgets. Test redaction while locked, time changes, low power, expired data and return links on real phones. Distribution would require signing, TestFlight testing and App Store review for a public release.
+Apple requires a signed app with a [WidgetKit extension](https://developer.apple.com/documentation/widgetkit/). The iPhone target now embeds [SwiftUI widgets](ios/App/Widgets/Widgets.swift) for three Home Screen and three Lock Screen families. With user consent the app writes a small, privacy-filtered snapshot to an App Group shared with its extension. Use a timeline of scheduled changes and system date displays. Apple controls refresh budgets. Test redaction while locked, time changes, low power, expired data and return links on real phones. Distribution would require signing, TestFlight testing and App Store review for a public release.
 
 ## Modern Android
 

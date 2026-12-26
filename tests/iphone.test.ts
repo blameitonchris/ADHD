@@ -146,3 +146,22 @@ it('shares only an opted-in agenda summary and keeps a live timer independent of
   expect(restored.prefs.widgetShare).toBe(false)
   expect(restored.prefs.liveFocus).toBe(false)
 })
+
+it('projects fixed appointments and honors independent time-only, live detail and termination choices', () => {
+  const d = data()
+  Object.assign(d.prefs, { widgetShare: true, widgetNames: true, widgetTimeOnly: true, liveFocus: true })
+  d.timer = begin('Sensitive', 600000, now)
+  const clock = summary(d, now)
+  expect(clock.remaining).toBe(0)
+  expect(clock.fixed).toBe(+new Date(date + 'T12:00:00'))
+  expect(clock.name).toBeUndefined()
+  expect(clock.activityTitle).toBeUndefined()
+  d.prefs.liveNames = true
+  expect(summary(d, now).activityTitle).toBe('Sensitive')
+  d.timer.plan += 300000
+  expect(summary(d, now).finish).toBe(now + 900000)
+  expect(summary(d, now + 900000).session).toBeUndefined()
+  d.timer = null
+  expect(summary(d, now).finish).toBeUndefined()
+  expect(summary(d, now).session).toBeUndefined()
+})

@@ -12,7 +12,9 @@ The editable Stage 7 project lives on **main**. See `src/core` for planning and 
 
 ## iPhone development preview
 
-The [Xcode project](ios/App/App.xcodeproj) bundles the shared interface locally. It starts empty in its own library, with optional native alerts and confirmed shopping destinations. The live browser app keeps its existing sample day and browser storage. Apple compilation and device tests remain pending.
+The [Xcode project](ios/App/App.xcodeproj) bundles the shared interface locally. It starts empty in its own library, with optional native alerts and confirmed shopping destinations. The live browser app keeps its existing sample day and browser storage. The [unsigned Xcode 27.1 build](https://github.com/blameitonchris/ADHD/actions/runs/51881661710) compiled and launched on an iPhone 17 simulator. Signing and physical device tests remain pending. Native features are separate from the website.
+
+[Cloud builds from Linux](IPHONE_CLOUD_BUILD.md) · [Phase C+D report](APPLE_PHASES_C_D_COMPLETION_REPORT.md) · [Feature matrix](APPLE_NATIVE_FEATURE_MATRIX.md) · [Beta checklist](TESTFLIGHT_BETA.md) · [Release guide](HOW_TO_TEST_AND_RELEASE_ADHD_ON_IPHONE.md) · [Listing and privacy drafts](APPLE_STORE_DRAFTS.md)
 
 With Node 24 and dependencies installed, run `npm run ios:sync` then `npm run ios:test` for the simulated bridge tests. Install Chromium with `npx playwright install chromium` if needed. On a Mac use Xcode 27+ and `npm run ios:open`. The app targets iOS 16+.
 

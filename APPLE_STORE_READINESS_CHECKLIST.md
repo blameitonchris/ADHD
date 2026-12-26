@@ -1,5 +1,12 @@
 # Before TestFlight and the App Store
 
+## Additional checks for the widget extension
+
+- [ ] Register the extension identifier and shared App Group. Verify both provisioning profiles, embedded extension signature, minimum OS and matching versions in the archive.
+- [ ] Review lock screen data exposure, cached widget snapshots and the Face ID purpose string. Verify passcode fallback, cancellation, reboot and returning from other apps.
+- [ ] Review model availability, unsupported language and refusal behavior, App Shortcuts phrases and private disclosure. Ensure public screenshots match supported hardware.
+- [ ] Run the [cloud checks](IPHONE_CLOUD_BUILD.md) and sign only in a separately authorized distribution environment.
+
 **Current status** — source only. No enrollment, reservation, signing, Apple submission or review.
 
 ## Owner and identity

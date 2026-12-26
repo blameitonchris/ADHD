@@ -1,6 +1,20 @@
 # Your iPhone library and permissions
 
+## From a thought to a focus session
+
+1. Open **Today → Quick actions → Talk It Out**. Type “Pack lunch and fill my water bottle.” Choose **Suggest steps on device** to request a draft on a supported Apple Intelligence device. This action sends only the current note to Apple’s on-device model. No external service or automated plan change is involved. Review the output, choose **Review as tasks**, then correct and approve the items. Use **Organize My Thoughts** for local rules without a model.
+2. In **Settings → iPhone Features & Permissions**, turn on Live Activities. Start focus on your task. Check the Lock Screen or Dynamic Island on a supported phone. Tap the activity to return to Focus. Pause, resume or finish inside the app. A timer reaching zero while suspended may stay visible until you return.
+3. Enable widget sharing separately. Hold the Home Screen, edit and add Direction. For a Lock Screen widget, hold the Lock Screen and customize the area around the clock. Tap to open At a Glance. Sharing includes the open count, next time and timer state. Activity names require another opt-in. Select Only show times to hide counts and names. Live Activity titles have their own setting. No journal, shopping list, audio or location is copied. The system can cache older views. Open the app to refresh an old summary. Turn sharing off to request removal.
+4. In Shortcuts search for All Days Have Direction. Try **Check my day**, **Open focus** or **Talk It Out**. Siri can open those screens. You control what gets saved.
+5. Enable **Planner lock** and confirm with Face ID, Touch ID or your device passcode. Return from another app and unlock. This is a viewing lock. It does not encrypt your library or hide widgets, activities, notifications or exports. Disable those surfaces individually on a shared phone.
+
+Practice mode never invokes authentication or the model. Backup restore turns off widget sharing, names and Live Activities. The lock setting stays on the device.
+
 The app starts with an empty library. The website, a Home Screen web app and the iPhone app may each have separate records. Nothing automatically moves between them. Deleting the app or losing local storage can erase the library.
+
+## More ways to use Apple Intelligence
+
+On a supported device, name a task and choose Help Me Break This Down. Select individual steps, edit them and save the task. In Friction Detective choose a reason or write an obstacle, then select Suggest a way forward. Only your reasons and note are used. In Planner select a date and choose Explain my schedule. The app builds totals from saved records. Optional highlights use only the displayed task information. Unknown identifiers are rejected. The model may make mistakes. These actions never approve a plan automatically.
 
 ## Practice first
 

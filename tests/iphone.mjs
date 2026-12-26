@@ -84,10 +84,15 @@ await p.addInitScript(() => {
         return { message: '' }
       }
       if (name === 'protect') {
+        if (f.cancelLock) throw Error('Authentication canceled')
         access.locked = args.enabled
         return
       }
-      if (name === 'suggest') return { text: 'Fill water bottle' }
+      if (name === 'suggest') {
+        if (f.modelError) throw Error('Unavailable')
+        f.modelInput = args
+        return { text: f.response ?? 'Fill water bottle' }
+      }
       if (name === 'exportFile') {
         f.exported = args.base64
         return { completed: true }
@@ -114,7 +119,13 @@ try {
   await p.locator('[data-guide="permissions"]').scrollIntoViewIfNeeded()
   await shot('permissions')
   await hit("What's New")
-  for(const phrase of ['How do I add a widget?', 'How do I turn on Face ID?', "Why isn't Apple Intelligence available?", 'Where are my notifications?', 'How do I use Siri with ADHD?']){
+  for (const phrase of [
+    'How do I add a widget?',
+    'How do I turn on Face ID?',
+    "Why isn't Apple Intelligence available?",
+    'Where are my notifications?',
+    'How do I use Siri with ADHD?',
+  ]) {
     await p.getByLabel('Find a feature').fill(phrase)
     await expect(p.getByText('iPhone preview · Device testing pending')).toBeVisible()
   }
@@ -254,11 +265,15 @@ try {
   await expect(button('Quick actions')).toBeVisible()
   await hit('Settings')
   await expect(button('Enable iPhone Reminders')).toBeVisible()
-  await p.evaluate(()=>window.fake.listeners.open({route:'add:Buy dog food'}))
+  await p.evaluate(() => window.fake.listeners.open({ route: 'add:Buy dog food' }))
   await expect(p.locator('[data-guide="task"] input')).toHaveValue('Buy dog food')
   await hit('Add to plan')
   await expect(p.getByRole('dialog')).toHaveCount(0)
   await hit('Settings')
+  await p.evaluate(() => (window.fake.cancelLock = true))
+  await hit('Enable planner lock')
+  await expect(p.getByText(/Lock unchanged/)).toBeVisible()
+  await p.evaluate(() => (window.fake.cancelLock = false))
   await hit('Enable planner lock')
   await hit('Turn off planner lock')
   await p.getByRole('switch', { name: 'Share a summary with widgets' }).check()
@@ -294,6 +309,28 @@ try {
   await expect(button('Review as tasks')).toBeVisible()
   await hit('Discard suggestion')
   await expect(p.getByLabel('Your thoughts')).toHaveValue('Fill my bottle')
+  expect(await p.evaluate(() => window.fake.modelInput)).toEqual({
+    mode: 'capture',
+    text: 'Fill my bottle',
+  })
+  await p.evaluate(() => (window.fake.modelError = true))
+  await hit('Suggest steps on device')
+  await expect(p.getByText(/On-device suggestions unavailable/)).toBeVisible()
+  await expect(p.getByLabel('Your thoughts')).toHaveValue('Fill my bottle')
+  await p.evaluate(() => {
+    window.fake.access.model = false
+    window.fake.listeners.wake({})
+  })
+  await expect(button('Suggest steps on device')).toHaveCount(0)
+  await expect(button('Organize My Thoughts')).toBeEnabled()
+  await p.evaluate(() => {
+    window.fake.access.model = true
+    window.fake.modelError = false
+    window.fake.listeners.wake({})
+  })
+  await hit('Suggest steps on device')
+  await hit('Review as tasks')
+  await expect(p.locator('[data-guide="approve"]')).toBeVisible()
   expect(errors).toEqual([])
   console.log(
     'PASS empty launch, no SW, permissions, denial, fix, confirmation, restart, tap, removal, backup and restore',
