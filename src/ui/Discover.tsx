@@ -144,6 +144,14 @@ const normalize = (v: string) =>
     .replace(/[’']/g, '')
     .replace(/[^a-z0-9]+/g, ' ')
     .trim()
+const stages = [
+  [3, 'The Intelligent Companion'],
+  [4, 'The Life Companion'],
+  [5, 'The Personal Journey'],
+  [6, 'The Proactive Companion'],
+  [7, 'The Everyday Companion'],
+] as const
+
 export function Finder() {
   const { start } = useGuide()
   const { d, show, go, returnToTour } = useApp()
@@ -180,7 +188,8 @@ export function Finder() {
       alias,
       stage: 3,
       hidden: d.companion.disabled.includes(key),
-      open: () => show([<Decide />, <ChooseProject />, <Book />, <Simplify />, <Decide waiting />][i]),
+      open: () =>
+        show([<Decide />, <ChooseProject />, <Book />, <Simplify />, <Decide waiting />][i]),
     })),
     ...[...life, ...journey].map(([key, name, , Icon, Panel], i) => {
       const [group, purpose, example] = details[i]
@@ -223,7 +232,8 @@ export function Finder() {
       group: 'Everyday Companion',
       purpose:
         "Speak or type what's on your mind and turn it into an organized plan you can review before saving.",
-      example: 'Try “Tomorrow call Sam and buy apples at the market.” Review each item, then confirm.',
+      example:
+        'Try “Tomorrow call Sam and buy apples at the market.” Review each item, then confirm.',
       alias: talkSearch,
       where: 'Today → Quick actions',
       stage: 7,
@@ -235,7 +245,8 @@ export function Finder() {
       name: 'Always in View',
       Icon: Eye,
       group: 'Everyday Companion',
-      purpose: "See what you're doing, what's next, and your most useful quick actions at a glance.",
+      purpose:
+        "See what you're doing, what's next, and your most useful quick actions at a glance.",
       example:
         'Pause your reading timer and check your next appointment. Customize under Settings → Always in View.',
       alias: glanceSearch,
@@ -254,7 +265,9 @@ export function Finder() {
             normalize(q)
               .split(' ')
               .every((w) =>
-                normalize([lesson.title, lesson.copy, appleSearch[lesson.target]].join(' ')).includes(w),
+                normalize(
+                  [lesson.title, lesson.copy, appleSearch[lesson.target]].join(' '),
+                ).includes(w),
               ),
           ) ?? [])
       : []
@@ -265,22 +278,81 @@ export function Finder() {
       normalize(q)
         .split(' ')
         .every((word) =>
-          normalize([x.name, x.alias, x.purpose, x.example, x.group, x.where].join(' ')).includes(word),
+          normalize([x.name, x.alias, x.purpose, x.example, x.group, x.where].join(' ')).includes(
+            word,
+          ),
         ),
   )
   return (
     <Sheet title="What's New" wide>
-      {!q && !category && !stage && (
-        <button className="outline" onClick={() => set('7')}>
-          <Sparkles />
-          See Stage 7 · The Everyday Companion
-        </button>
-      )}
+      <p className="script">Find your next step</p>
+      <div className="stack compact">
+        <label>
+          Find a feature
+          <input
+            type="search"
+            placeholder="Try shopping or rest"
+            value={q}
+            onChange={(e) => search(e.target.value)}
+          />
+        </label>
+        <div className="grid2 discoveryFilters">
+          <label>
+            Stage
+            <select value={stage} onChange={(e) => set(e.target.value)}>
+              <option value="">All</option>
+              {stages.map(([number]) => (
+                <option key={number} value={number}>
+                  Stage {number}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Category
+            <select value={category} onChange={(e) => filter(e.target.value)}>
+              <option value="">All</option>
+              {Array.from(new Set(catalog.map((x) => x.group)))
+                .sort()
+                .map((x) => (
+                  <option key={x}>{x}</option>
+                ))}
+            </select>
+          </label>
+        </div>
+        <div className="directoryStatus">
+          <small role="status">
+            {rows.length
+              ? rows.length + ' of ' + catalog.length + ' features'
+              : appleLessons.length
+                ? 'Matching iPhone lessons below.'
+                : 'No matches. Try fewer words or change the filters.'}
+          </small>
+          {q || category || stage ? (
+            <button
+              className="link"
+              onClick={() => {
+                search('')
+                filter('')
+                set('')
+              }}
+            >
+              Clear filters
+            </button>
+          ) : (
+            <button className="link" onClick={() => set('7')}>
+              <Sparkles aria-hidden />
+              See Stage 7
+            </button>
+          )}
+        </div>
+      </div>
       {appleLessons.length > 0 && (
         <section className="card stack">
           <h3>iPhone preview · Device testing pending</h3>
           <small>
-            Check your device in Settings. Some capabilities require newer hardware or a signed build.
+            Check your device in Settings. Some capabilities require newer hardware or a signed
+            build.
           </small>
           {!q && (
             <>
@@ -309,106 +381,91 @@ export function Finder() {
           ))}
         </section>
       )}
-      <p className="script">Find your next step</p>
-      <label>
-        Find a feature
-        <input
-          type="search"
-          placeholder="Try shopping or rest"
-          value={q}
-          onChange={(e) => search(e.target.value)}
-        />
-      </label>
-      <div className="grid2 discoveryFilters">
-        <label>
-          Stage
-          <select value={stage} onChange={(e) => set(e.target.value)}>
-            <option value="">All</option>
-            {[7, 6, 3, 4, 5].map((number) => (
-              <option key={number} value={number}>
-                Stage {number}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Category
-          <select value={category} onChange={(e) => filter(e.target.value)}>
-            <option value="">All</option>
-            {Array.from(new Set(catalog.map((x) => x.group))).map((x) => (
-              <option key={x}>{x}</option>
-            ))}
-          </select>
-        </label>
-      </div>
-      <small role="status">
-        {rows.length
-          ? rows.length + ' of ' + catalog.length + ' features'
-          : appleLessons.length
-            ? 'Matching iPhone lessons above.'
-            : 'No matches. Try fewer words or change the filters.'}
-      </small>
-      {rows.some((r) => r.stage === 6) && (
-        <>
-          <h3>Stage 6 — The Proactive Companion</h3>
-          {!returnToTour && (
-            <details>
-              <summary>See how your tools work together</summary>
-              <p>
-                Making spaghetti but out of pasta sauce? See how to add it to your grocery list, find
-                time to shop and get back to cooking.
-              </p>
-              <button className="outline" onClick={() => start('connected', 0, true)}>
-                Start Walkthrough
-              </button>
-            </details>
-          )}
-        </>
-      )}
-      <div className="grid2 directory">
-        {rows.map(({ key, Icon, name, alias, stage, group, purpose, where, example, hidden, open }) => (
-          <article key={key} className="compassCard stack discovery">
-            <small className="row">
-              <Icon aria-hidden /> Stage {stage} · {group}
-            </small>
-            <h3>{name}</h3>
-
-            <strong>{purpose}</strong>
-            <details>
-              <summary>How it works</summary>
-              {stage < 6 && alias && <small>{alias}</small>}
-              <p>{example}</p>
-              <small>
-                {hidden
-                  ? 'Hidden · Settings → ' +
-                    ['Companion tools', 'My Life', 'My Journey', 'Proactive Companion'][stage - 3]
-                  : where + ' → ' + (key === 'glance' ? 'At a Glance' : key === 'auto' ? 'Auto' : name)}
-              </small>
-              {!returnToTour && (
-                <button
-                  className="link"
-                  onClick={() =>
-                    stage === 7
-                      ? start(key, 0, true)
-                      : stage === 6
-                        ? start(
-                            'proactive',
-                            tools.findIndex((t) => t[0] === key),
-                            true,
-                          )
-                        : start(chapterFor[key])
-                  }
-                >
-                  {stage >= 6 ? 'Start Tutorial' : 'Explore this chapter'}
+      {stages.map(([number, title]) => {
+        const matches = rows.filter((row) => row.stage === number)
+        if (!matches.length) return null
+        return (
+          <section key={number} className="stack stageGroup" aria-labelledby={'stage-' + number}>
+            <h3 id={'stage-' + number}>
+              <span>Stage {number}</span> {title}
+            </h3>
+            {number === 6 && !returnToTour && (
+              <details>
+                <summary>See how your tools work together</summary>
+                <p>
+                  Making spaghetti but out of pasta sauce? See how to add it to your grocery list,
+                  find time to shop and get back to cooking.
+                </p>
+                <button className="outline" onClick={() => start('connected', 0, true)}>
+                  Start Walkthrough
                 </button>
+              </details>
+            )}
+            <div className="grid2 directory">
+              {matches.map(
+                ({
+                  key,
+                  Icon,
+                  name,
+                  alias,
+                  stage,
+                  group,
+                  purpose,
+                  where,
+                  example,
+                  hidden,
+                  open,
+                }) => (
+                  <article key={key} className="compassCard stack discovery">
+                    <small className="row">
+                      <Icon aria-hidden /> Stage {stage} · {group}
+                    </small>
+                    <h3>{name}</h3>
+
+                    <p>{purpose}</p>
+                    <details>
+                      <summary>How it works</summary>
+                      {stage < 6 && alias && <small>{alias}</small>}
+                      <p>{example}</p>
+                      <small>
+                        {hidden
+                          ? 'Hidden · Settings → ' +
+                            ['Companion tools', 'My Life', 'My Journey', 'Proactive Companion'][
+                              stage - 3
+                            ]
+                          : where +
+                            ' → ' +
+                            (key === 'glance' ? 'At a Glance' : key === 'auto' ? 'Auto' : name)}
+                      </small>
+                      {!returnToTour && (
+                        <button
+                          className="link"
+                          onClick={() =>
+                            stage === 7
+                              ? start(key, 0, true)
+                              : stage === 6
+                                ? start(
+                                    'proactive',
+                                    tools.findIndex((t) => t[0] === key),
+                                    true,
+                                  )
+                                : start(chapterFor[key])
+                          }
+                        >
+                          {stage >= 6 ? 'Start Tutorial' : 'Explore this chapter'}
+                        </button>
+                      )}
+                    </details>
+                    <button className="outline" onClick={hidden ? () => go('Settings') : open}>
+                      {hidden ? 'Open Settings' : 'Try it'}
+                    </button>
+                  </article>
+                ),
               )}
-            </details>
-            <button className="outline" onClick={hidden ? () => go('Settings') : open}>
-              {hidden ? 'Open Settings' : 'Try it'}
-            </button>
-          </article>
-        ))}
-      </div>
+            </div>
+          </section>
+        )
+      })}
     </Sheet>
   )
 }

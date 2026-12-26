@@ -2606,12 +2606,41 @@ dialog[open] {
 .invitation {
   margin-top: 24px;
 }
+.directoryStatus,
+.stageGroup > h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.directoryStatus {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.stageGroup > h3 {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+  font-family: Lora, Georgia, serif;
+  font-size: 1.14rem;
+}
+.stageGroup > h3 span {
+  flex: none;
+  font: 700 0.8rem/1.4 DM, sans-serif;
+  color: var(--amber);
+  background: var(--sage);
+  border-radius: 20px;
+  padding: 5px 11px;
+}
+.discovery p {
+  font-size: 0.93rem;
+  line-height: 1.5;
+}
 .discovery {
   align-content: start;
   min-width: 0;
 }
 .discovery .outline {
-  align-self: end;
+  margin-top: auto;
+  width: 100%;
 }
 .discovery svg {
   color: var(--brand);

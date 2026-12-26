@@ -181,10 +181,6 @@ test('directory searches by purpose and opens all 20 tools offline', async ({ pa
   })
   await p.context().setOffline(true)
   const targets = [
-    'Friction Detective',
-    'What-If Machine',
-    'Mission Ready',
-    'The Safety Net',
     'Help Me Decide',
     'Memory Bridge',
     'My Personal Playbook',
@@ -201,11 +197,22 @@ test('directory searches by purpose and opens all 20 tools offline', async ({ pa
     'My Personal Operating Manual',
     'Your Life in Chapters',
     'Auto',
+    'Friction Detective',
+    'What-If Machine',
+    'Mission Ready',
+    'The Safety Net',
   ]
   for (const [i, target] of targets.entries()) {
     await hit(p, "What's New")
     await expect(p.locator('.discovery')).toHaveCount(22)
     if (!i) {
+      const stages = ['Stage 3', 'Stage 4', 'Stage 5', 'Stage 6', 'Stage 7']
+      await expect(p.locator('.stageGroup > h3 span')).toHaveText(stages)
+      await expect(p.locator('.discoveryFilters select').first().locator('option')).toHaveText(['All', ...stages])
+      await hit(p, 'See Stage 7')
+      await expect(p.locator('.stageGroup > h3 span')).toHaveText(['Stage 7'])
+      await hit(p, 'Clear filters')
+      await expect(p.locator('.discovery')).toHaveCount(22)
       const search = p.getByRole('searchbox')
       await search.fill('I need to go shopping')
       await expect(p.locator('.discovery')).toContainText('Smart Errand Bundling')
@@ -215,8 +222,10 @@ test('directory searches by purpose and opens all 20 tools offline', async ({ pa
       await p.getByRole('combobox', { name: 'Stage', exact: true }).selectOption('')
     }
     await p.locator('.discovery').nth(i).getByRole('button').click()
-    if (i === 19) await expect(p.getByRole('button', { name: 'Auto', exact: true })).toBeVisible()
-    else {
+    if (target === 'Auto') {
+      await expect(p.getByRole('button', { name: 'Auto', exact: true })).toBeVisible()
+      await p.reload()
+    } else {
       await expect(p.getByRole('dialog', { name: target, exact: true })).toBeVisible()
       await p.reload()
     }
