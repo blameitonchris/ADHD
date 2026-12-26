@@ -29,7 +29,7 @@ for (const [width, height] of [
       }
       await hit(name)
       await expect(page.locator('main > :visible').first()).toBeVisible()
-      await expect(page.locator('main .routeLoading')).toHaveCount(0)
+      await expect(page.locator('.routeLoading')).toHaveCount(0)
       await expect(page.locator('footer .creator')).toHaveText('Created by: C. Miller')
       const layout = await page.evaluate(async () => {
         await document.fonts.ready

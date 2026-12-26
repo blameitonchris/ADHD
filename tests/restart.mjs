@@ -181,7 +181,7 @@ try {
     await p.getByRole('button', { name: 'Add item', exact: true }).first().click()
     await p.getByLabel('Shopping item').fill('Dog treats')
     await click('Save outing')
-    await p.getByRole('switch', { name: 'Dog treats' }).waitFor()
+    await p.getByRole('checkbox', { name: 'Dog treats' }).waitFor()
     await p.reload()
     await p.locator('h1').waitFor()
     const updated = await read()

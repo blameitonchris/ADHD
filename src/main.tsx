@@ -123,12 +123,14 @@ function App() {
       </header>
       {iphone&&<AppleEvents/>}
       <ActiveBar />
+      {/* Mount each spotlight together with its target after lazy imports resolve. */}
+      <Suspense fallback={<p className="routeLoading" role="status">Opening {page}…</p>}>
       <main inert={tour >= 0} className="wrap" id="main" tabIndex={-1}>
         {page==='Today'&&tour<0&&comeback.offer&&<WelcomeBack dismiss={comeback.dismiss}/>}
         {page === 'Planner' && tour >= 0 && step.panel === 'projects' ? (
           <Planner previewProjects />
         ) : (
-          <Suspense fallback={<p className="routeLoading" role="status">Opening {page}…</p>}><Screen key={page} /></Suspense>
+          <Screen key={page} />
         )}
       </main>
       <footer>
@@ -138,7 +140,8 @@ function App() {
         <small className="creator">Created by: C. Miller</small>
       </footer>
       {page !== 'At a Glance' && <TimerPrompt />}
-      {tour >= 0 && <Suspense fallback={<p role="status">Opening tour…</p>}><Tour key={tour} /></Suspense>}
+      {tour >= 0 && <Tour key={tour} />}
+      </Suspense>
     </>
   )
 }

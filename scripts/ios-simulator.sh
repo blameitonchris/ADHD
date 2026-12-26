@@ -89,5 +89,5 @@ if [[ $stage =~ ^(create|edit|verify)$ ]]; then
   fi
   xcrun simctl io "$phone" screenshot "reports/$phase.png"
   grep -q "^PASS $phase seven items" "$file"
-  echo "::notice::PASS $phase seven shopping items"
+  echo "::notice::$(head -c 200 "$file")"
 fi

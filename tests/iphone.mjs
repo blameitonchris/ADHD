@@ -122,7 +122,7 @@ try {
       await p.goto('https://bundle.invalid/')
       await expect(button('Quick actions')).toBeVisible()
       const result=await p.evaluate('(async (phase)=>{'+harness+'})('+JSON.stringify(phase)+')')
-      expect(result).toBe('PASS '+phase+' seven items')
+      expect(result).toBe('PASS '+phase+' seven items, plans and focus checks')
       console.log('Chromium harness only',result)
       await p.goto('about:blank')
     }

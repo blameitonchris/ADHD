@@ -63,5 +63,58 @@ if(phase==='edit'){
   await press('Save outing')
   await verify(true)
 }
-await delay(500)
-return 'PASS '+phase+' seven items'
+// Inspect only synthetic data on the disposable simulator. All edits go through actual controls.
+for(let i=0;i<4 && document.querySelector('dialog[open]');i++){
+  document.querySelector('dialog[open] [aria-label="Close"]').click()
+  await delay(250)
+}
+async function snapshot(){
+  const db=await new Promise((resolve,reject)=>{
+    const req=indexedDB.open('all-days-have-direction')
+    req.onsuccess=()=>resolve(req.result)
+    req.onerror=()=>reject(req.error)
+  })
+  try {
+    return await new Promise((resolve,reject)=>{
+      const req=db.transaction('local').objectStore('local').get('snapshot')
+      req.onsuccess=()=>resolve(req.result.data)
+      req.onerror=()=>reject(req.error)
+    })
+  } finally {db.close()}
+}
+async function saved(check,label){
+  for(let i=0;i<50;i++){
+    if(check(await snapshot()))return
+    await delay(150)
+  }
+  throw Error('Missing committed '+label)
+}
+const plans=d=>d.series.some(s=>s.task.title==='Pick up books'&&!s.task.fixed)
+  &&d.series.some(s=>s.task.title==='Library appointment'&&s.task.fixed&&s.task.time==='09:00')
+if(phase==='create'){
+  for(const title of ['Pick up books','Library appointment']){
+    await press('Planner')
+    await press('Add task')
+    await fill('task',title)
+    if(title==='Library appointment')await press('Fixed')
+    await press('Add to plan')
+    await until(()=>!document.querySelector('dialog[open]'),'task approval')
+  }
+}
+await saved(plans,'plans')
+if(phase==='edit'){
+  await press('Focus')
+  await press('Quick focus')
+  await press('Study')
+  await press('Start focus')
+  await saved(d=>d.timer?.title==='Study'&&d.timer.running!=null,'timer')
+  await press('Pause')
+  await saved(d=>d.timer?.running===null,'paused timer')
+}
+if(phase==='verify'){
+  await saved(d=>d.timer?.title==='Study'&&d.timer.running===null,'restored timer')
+  await press('Focus')
+  await press('Resume')
+  await saved(d=>d.timer?.running!=null,'resumed timer')
+}
+return 'PASS '+phase+' seven items, plans and focus checks'
