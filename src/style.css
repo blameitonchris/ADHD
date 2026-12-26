@@ -3320,7 +3320,7 @@ dialog.tourPanel[open] {
 }
 .plannerTools button {
   min-width: 0;
-  padding: 10px 6px;
+  padding: 2px 6px;
   gap: 6px;
   text-wrap: balance;
 }
@@ -3336,6 +3336,16 @@ dialog.tourPanel[open] {
     font-size: 0.875rem;
     padding-inline: 4px;
     gap: 4px;
+  }
+}
+@media (min-width: 940px) and (max-width: 1023px) {
+  .plannerTools button {
+    padding-inline: 2px;
+    gap: 2px;
+  }
+  .plannerTools button svg {
+    width: 1rem;
+    height: 1rem;
   }
 }
 @media (max-width: 939px) {

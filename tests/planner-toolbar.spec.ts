@@ -21,6 +21,7 @@ test('Planner tools fill the calendar width with Add task above Projects', async
     expect(Math.abs(projects.right - calendar.x - calendar.width)).toBeLessThan(1)
     for (const button of buttons) {
       expect(button.height).toBeCloseTo(projects.height, 0)
+      expect(button.height).toBeCloseTo(add.height, 0)
       if (width >= 940) {
         expect(button.top).toBe(projects.top)
         expect(button.width).toBeCloseTo(projects.width, 0)
