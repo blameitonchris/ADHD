@@ -1,4 +1,5 @@
-import {iphone} from '../core/device'
+import { AppleHelp } from './AppleHelp'
+import { iphone } from '../core/device'
 import { estimate } from '../core/everyday'
 import { useState, useEffect } from 'react'
 import { Compass, ShieldCheck, Route, ListChecks } from 'lucide-react'
@@ -67,9 +68,7 @@ export function StageSettings() {
           value={!s.hidden.includes(key)}
           change={() =>
             update({
-              hidden: s.hidden.includes(key)
-                ? s.hidden.filter((k) => k !== key)
-                : [...s.hidden, key],
+              hidden: s.hidden.includes(key) ? s.hidden.filter((k) => k !== key) : [...s.hidden, key],
             })
           }
         >
@@ -222,9 +221,7 @@ function Detect({ subject, supplyExample }: { subject: string; supplyExample: bo
         <Toggle
           key={r}
           value={choices.includes(r)}
-          change={() =>
-            choose(choices.includes(r) ? choices.filter((x) => x !== r) : [...choices, r])
-          }
+          change={() => choose(choices.includes(r) ? choices.filter((x) => x !== r) : [...choices, r])}
         >
           {r}
         </Toggle>
@@ -233,6 +230,7 @@ function Detect({ subject, supplyExample }: { subject: string; supplyExample: bo
         Optional note
         <textarea value={note} maxLength={500} onChange={(e) => type(e.target.value)} />
       </label>
+      {iphone && <AppleHelp key={choices.join() + note} text={[...choices, note].join(' ')} />}
       {choices.length > 0 && (
         <>
           <button className="primary" onClick={() => record()}>
@@ -310,8 +308,7 @@ function Detect({ subject, supplyExample }: { subject: string; supplyExample: bo
                           done: false,
                           stop: destination!,
                         }
-                        const l =
-                          s.lists.find((x) => x.ref === ref) ?? empty(ref, selected?.name ?? '')
+                        const l = s.lists.find((x) => x.ref === ref) ?? empty(ref, selected?.name ?? '')
                         const lists = ref
                           ? [
                               ...s.lists.filter((x) => x.ref !== ref),
@@ -516,14 +513,9 @@ function Compare({ subject }: { subject: string }) {
       action: () => {
         try {
           if (
-            !windowsFor(
-              d,
-              returnToTour ? now : Date.now(),
-              minutes,
-              after,
-              item,
-              extra,
-            ).slots.includes(t)
+            !windowsFor(d, returnToTour ? now : Date.now(), minutes, after, item, extra).slots.includes(
+              t,
+            )
           )
             throw Error('The available times changed. Review again.')
           const patch = trip
@@ -531,10 +523,7 @@ function Compare({ subject }: { subject: string }) {
             : item
               ? { changes: putItem(d, { ...item, task: { ...item.task, time: at } }) }
               : {
-                  series: [
-                    ...d.series,
-                    newSeries({ ...blank(day), title: name, minutes, time: at }),
-                  ],
+                  series: [...d.series, newSeries({ ...blank(day), title: name, minutes, time: at })],
                 }
           save(patch, () => show(<Undo before={d} subject={ref} />))
         } catch (e) {
@@ -546,8 +535,7 @@ function Compare({ subject }: { subject: string }) {
   return (
     <Sheet title="What-If Machine" wide>
       <p>
-        What if I fit one activity into today? Compare open times. Nothing changes until you
-        confirm.
+        What if I fit one activity into today? Compare open times. Nothing changes until you confirm.
       </p>
       <label>
         Activity or outing
@@ -585,28 +573,27 @@ function Compare({ subject }: { subject: string }) {
         <input type="time" value={after} onChange={(e) => when(e.target.value)} />
       </label>
       <small>
-        Today · {duration(minutes)} {trip ? 'including entered travel' : ''} · {extra} min
-        preparation and travel · {gap} min between activities. Untimed tasks reserve no time.
+        Today · {duration(minutes)} {trip ? 'including entered travel' : ''} · {extra} min preparation
+        and travel · {gap} min between activities. Untimed tasks reserve no time.
       </small>
       {history && (
         <small>
-          Past sessions · {history.median} min median across {history.count} sessions. Using your
-          planned duration.
+          Past sessions · {history.median} min median across {history.count} sessions. Using your planned
+          duration.
         </small>
       )}
       <details>
         <summary>Protected time · {busy.length} blocks</summary>
         {busy.map(({ i }) => (
           <p key={i.key}>
-            {i.task.time} · {i.task.title} · {duration(i.task.minutes)}{' '}
-            {i.task.fixed ? '· Fixed' : ''}
+            {i.task.time} · {i.task.title} · {duration(i.task.minutes)} {i.task.fixed ? '· Fixed' : ''}
           </p>
         ))}
       </details>
       {upcoming.length > 0 && (
         <small>
-          Next fixed block · {upcoming[0].i.task.title} at {upcoming[0].i.task.time}. Openings
-          exclude appointments, preparation and transitions.
+          Next fixed block · {upcoming[0].i.task.title} at {upcoming[0].i.task.time}. Openings exclude
+          appointments, preparation and transitions.
         </small>
       )}
       {remaining.length > 0 && (
@@ -734,7 +721,12 @@ function Ready({ subject }: { subject: string }) {
   const valid = l.steps.length > 0 && l.steps.every((x) => x.name.trim())
   return (
     <Sheet title="Mission Ready">
-      {iphone&&<small>For scheduled outings, enable preparation reminders here. Use Planner → Smart Errand Bundling → Saved outings to review each stop’s arrival region.</small>}
+      {iphone && (
+        <small>
+          For scheduled outings, enable preparation reminders here. Use Planner → Smart Errand Bundling →
+          Saved outings to review each stop’s arrival region.
+        </small>
+      )}
       <small>
         Choose a plan first. Add steps or use a template, then save your checklist before switching
         activities.
@@ -750,8 +742,7 @@ function Ready({ subject }: { subject: string }) {
             select('')
             type('')
             set(
-              s.lists.find((x) => x.ref === id) ??
-                empty(id, rows.find((r) => r.id === id)?.name ?? ''),
+              s.lists.find((x) => x.ref === id) ?? empty(id, rows.find((r) => r.id === id)?.name ?? ''),
             )
           }}
         >
@@ -828,10 +819,8 @@ function Ready({ subject }: { subject: string }) {
             {trip && (
               <small>
                 {trip.name} ·{' '}
-                {trip.items?.find((y) => y.id === x.product)?.done
-                  ? 'Purchased'
-                  : 'On shopping list'}{' '}
-                · Check above when in hand.
+                {trip.items?.find((y) => y.id === x.product)?.done ? 'Purchased' : 'On shopping list'} ·
+                Check above when in hand.
               </small>
             )}
             <details>
@@ -892,8 +881,7 @@ function Ready({ subject }: { subject: string }) {
             Remind me when preparation starts
           </Toggle>
           <small>
-            Requires reminders in Settings. Keep the app open. Locked-screen delivery is not
-            guaranteed.
+            Requires reminders in Settings. Keep the app open. Locked-screen delivery is not guaranteed.
           </small>
         </>
       )}
@@ -901,9 +889,7 @@ function Ready({ subject }: { subject: string }) {
         className="primary"
         disabled={!ref || !valid}
         onClick={() =>
-          update({ lists: [...s.lists.filter((x) => x.ref !== ref), l] }, () =>
-            toast('Checklist saved'),
-          )
+          update({ lists: [...s.lists.filter((x) => x.ref !== ref), l] }, () => toast('Checklist saved'))
         }
       >
         Save checklist
@@ -985,7 +971,12 @@ function Safety() {
     <Sheet title="The Safety Net">
       <article className="compassCard stack">
         <ShieldCheck />
-        {iphone&&<small>Independent iPhone library · Saved locations are private backup data. Review or remove them in Settings → iPhone Features &amp; Permissions.</small>}
+        {iphone && (
+          <small>
+            Independent iPhone library · Saved locations are private backup data. Review or remove them
+            in Settings → iPhone Features &amp; Permissions.
+          </small>
+        )}
         <h3>
           {returnToTour
             ? 'Example · Saved locally'
@@ -998,29 +989,26 @@ function Safety() {
                   : 'Local library open'}
         </h3>
         <p>
-          {storageError ||
-            status ||
-            'No pending app save reported. Finish and save any open forms.'}
+          {storageError || status || 'No pending app save reported. Finish and save any open forms.'}
         </p>
         <small>
           Local database available · Last confirmed write this session ·{' '}
           {confirmed ? new Date(confirmed).toLocaleString() : 'None observed'}
         </small>
         <small>
-          {iphone?'Device':'Browser'} reports {online ? 'online' : 'offline'} · Persistent storage · {persist} · No
-          automatic sync
+          {iphone ? 'Device' : 'Browser'} reports {online ? 'online' : 'offline'} · Persistent storage ·{' '}
+          {persist} · No automatic sync
         </small>
       </article>
-      <h3>
-        {!last || Date.now() - last > 30 * 86400000 ? 'Backup recommended' : 'Backup history'}
-      </h3>
+      <h3>{!last || Date.now() - last > 30 * 86400000 ? 'Backup recommended' : 'Backup history'}</h3>
       <p>
-        {iphone?'Last completed share action':'Last download requested here'} · {last ? new Date(last).toLocaleString() : 'None recorded'}.
-        Check Files or Downloads to verify the file exists.
+        {iphone ? 'Last completed share action' : 'Last download requested here'} ·{' '}
+        {last ? new Date(last).toLocaleString() : 'None recorded'}. Check Files or Downloads to verify
+        the file exists.
       </p>
       <p>
-        Export JSON or a compressed copy if available. Both include private notes, media, drafts,
-        and plans. Keep the file private.
+        Export JSON or a compressed copy if available. Both include private notes, media, drafts, and
+        plans. Keep the file private.
       </p>
       <label>
         In-app backup prompt
@@ -1044,16 +1032,16 @@ function Safety() {
         Open export and restore
       </button>
       <small>
-        To restore, export your current copy first. Choose Import backup, inspect the totals and
-        confirm only if you want to replace this library.
+        To restore, export your current copy first. Choose Import backup, inspect the totals and confirm
+        only if you want to replace this library.
       </small>
       <details>
         <summary>Can’t find your information?</summary>
         <p>
-          Return to the browser or Home Screen app you used. Safari can have a separate library.
-          Check Saved outings, drafts and save warnings. Export accessible records before
-          troubleshooting. Avoid reinstalling or clearing site data. Either can erase local files,
-          and browsers can reclaim space.
+          Return to the browser or Home Screen app you used. Safari can have a separate library. Check
+          Saved outings, drafts and save warnings. Export accessible records before troubleshooting.
+          Avoid reinstalling or clearing site data. Either can erase local files, and browsers can
+          reclaim space.
         </p>
         <small>
           {d.drafts?.length ?? 0} drafts · {d.journey.outings.length} saved outings

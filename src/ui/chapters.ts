@@ -631,12 +631,39 @@ if(iphone)chapters.push({id:'iphone',name:'Using ADHD on Your iPhone',steps:[
  settings('openSettings','Review permission','Check notification and location access in iPhone Settings. Microphone access is optional for recordings.'),
  today('talk','Talk It Out','Type or use keyboard dictation. Review suggestions before saving. Audio notes are separate.','actions'),
  today('glance','Always in View','At a Glance uses your saved timer and catches up when you reopen.','actions'),
- settings('homeWidget','See your day at a glance','In iPhone Features & Permissions, share a summary. Hold the Home Screen to add Direction. Customize the Lock Screen separately. Names stay hidden by default.'),
- settings('liveFocus','Take your timer with you','Enable Live Activities. Start Focus, lock your phone and check the countdown. Tap it to return. Dynamic Island appears on compatible models.'),
- settings('shortcuts','Open your day with Siri','Find All Days Have Direction in Shortcuts. Ask Siri to check your day or open Talk It Out. The app opens for review.'),
- settings('onDevice','Turn a note into steps','Open Talk It Out. Type “Pack lunch and fill water bottle”. Suggest steps on device, review as tasks, then choose what to save. Use Organize My Thoughts if unavailable.'),
- settings('appLock','Protect the planner','Enable planner lock and confirm with device authentication. Return from another app to unlock. Check widget and notification visibility separately.'),
  settings('export','Protect your plans','Export a private backup to Files and check it is there. Restore replaces this app’s library. There is no automatic sync.')
+]})
+export const appleSearch: Record<string,string> = {
+ homeWidget:'how do i add a widget? how can i see my next appointment without opening the app? home screen lock screen',
+ liveFocus:'can i see my timer on my lock screen? dynamic island live activities',
+ shortcuts:'how do i use siri with adhd? shortcuts',
+ onDevice:"why isn't apple intelligence available? ai offline help me break this down explain my schedule",
+ appLock:'how do i turn on face id? private access passcode',
+ nativeAlerts:'where are my notifications? reminders',
+}
+if(iphone)chapters.push({id:'premium',name:'Make the Most of Your iPhone',steps:[
+ settings('homeWidget','Add Direction','In iPhone Features & Permissions, check shared storage first. If available, turn on sharing. Hold the Home Screen, choose Edit → Add Widget and search for Direction.'),
+ settings('homeWidget','Choose a size','Small shows what comes next. Medium adds your appointment. Large includes links. Tap a widget to open At a Glance. Reopen the app if a summary gets old.'),
+ settings('homeWidget','Keep your Lock Screen private','Hold the Lock Screen, choose Customize and add a Direction widget if offered. Choose times only to hide the task count. Updates follow iOS refresh limits.'),
+ settings('liveFocus','Follow a focus session','If Live Activities are available, enable them here. Start focus in the app. Look for the countdown when you lock your iPhone.'),
+ settings('liveFocus','Dynamic Island','Compatible phones also show the timer at the top. Touch and hold to expand it. Other phones can use the Lock Screen or At a Glance.'),
+ settings('shortcuts','Try Siri','Find All Days Have Direction in Shortcuts. Choose Add a task or Start focus. Check the details in the app and confirm.'),
+ settings('onDevice','Get help organizing','If Apple Intelligence is available, type a note in Talk It Out and choose Suggest steps on device. Review as tasks, edit and approve only what you want.'),
+ settings('onDevice','Keep control of suggestions','Support depends on hardware, language, model download and Apple Intelligence settings. Only the selected input goes to the on-device model. Organize My Thoughts also works without it.'),
+ settings('appLock','Private Access','Choose Enable planner lock. Confirm with Face ID, Touch ID or passcode if available. Return from another app to unlock. Hide widget and notification details separately.'),
+ settings('openSettings','Review permissions','Open iPhone Settings to change access. You can continue using your planner if you decline.'),
+ settings('nativeAlerts','Remember your plans','Enable iPhone reminders if you want alerts while the app is closed. Check iOS notification settings if alerts are missing.'),
+ settings('arrivalSwitch','Remember a shopping list','Save an outing first. At the right store, verify one reading with Use My Location. Confirm your radius and choose Remind Me When I Arrive. Precise access is required.'),
+ settings('export','Keep a private copy','Export a backup and select Save to Files. Confirm it is there. Keep your file safe, especially if it contains private media or locations.'),
+ settings('permissions','Use your library offline','Your iPhone has its own local records. Safari is separate. Review save status in The Safety Net before switching devices.')
+]}, {id:'siri',name:'From Siri to Your Lock Screen',steps:[
+ settings('shortcuts','Practice with a shortcut','This is a guided example. In Shortcuts, choose Start focus in All Days Have Direction and enter 25 minutes. No real session starts in practice.'),
+ focus('focusTime','Review the length','The shortcut opens Quick focus. Confirm 25 minutes and tap Start focus. If a session is already running, review it first.','timer'),
+ settings('liveFocus','Follow your timer','With Live Activities enabled before starting, lock the phone. Check the timer on the Lock Screen. If unsupported, use At a Glance.'),
+ settings('liveFocus','Check the countdown','On phones with Dynamic Island, hold the timer to expand it. Elsewhere use the Lock Screen. Time comes from your saved session.'),
+ today('glance','Come back','Tap the Live Activity to return to Focus, or open Today → Quick actions → At a Glance to check progress.','actions'),
+ focus('focus','Finish your session','In your own session choose Finish in Focus and save your check-in. Quick focus here opens a safe example.'),
+ settings('liveFocus','Check that it ended','After saving, verify the Live Activity is gone. Reopen the app to refresh if needed. Leave this switch on for your next session.')
 ]})
 const connections: Record<string, string> = {
   welcome: 'Quick actions also opens Talk It Out and At a Glance.',

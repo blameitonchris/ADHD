@@ -114,6 +114,11 @@ try {
   await p.locator('[data-guide="permissions"]').scrollIntoViewIfNeeded()
   await shot('permissions')
   await hit("What's New")
+  for(const phrase of ['How do I add a widget?', 'How do I turn on Face ID?', "Why isn't Apple Intelligence available?", 'Where are my notifications?', 'How do I use Siri with ADHD?']){
+    await p.getByLabel('Find a feature').fill(phrase)
+    await expect(p.getByText('iPhone preview · Device testing pending')).toBeVisible()
+  }
+  await p.getByLabel('Find a feature').fill('')
   await hit('Using ADHD on Your iPhone')
   for (const target of [
     'permissions',
@@ -130,11 +135,6 @@ try {
     'openSettings',
     'talk',
     'glance',
-    'homeWidget',
-    'liveFocus',
-    'shortcuts',
-    'onDevice',
-    'appLock',
     'export',
   ]) {
     await expect(p.locator('.tourTarget')).toHaveAttribute('data-guide', target)
@@ -149,6 +149,28 @@ try {
     }
     await p.locator('.coachActions .primary').click()
   }
+  for (const [name, targets] of [
+    [
+      'Make the Most of Your iPhone',
+      'homeWidget homeWidget homeWidget liveFocus liveFocus shortcuts onDevice onDevice appLock openSettings nativeAlerts arrivalSwitch export permissions',
+    ],
+    ['From Siri to Your Lock Screen', 'shortcuts focusTime liveFocus liveFocus glance focus liveFocus'],
+  ]) {
+    await hit('Settings')
+    await hit("What's New")
+    await hit(name)
+    for (const target of targets.split(' ')) {
+      await expect(p.locator('.tourTarget')).toHaveAttribute('data-guide', target)
+      await expect(p.locator('.tourRing')).toBeVisible()
+      if (target !== 'export') {
+        await p.locator('.tourRing').click()
+        await expect(p.locator('dialog[data-practice]')).toBeVisible()
+        if (target === 'appLock') await p.locator('dialog[data-practice] [data-guide="appLock"]').click()
+        await hit('Return to tour')
+      }
+      await p.locator('.coachActions .primary').click()
+    }
+  }
   expect(
     await p.evaluate(() =>
       window.fake.log.filter((x) =>
@@ -156,7 +178,7 @@ try {
       ),
     ),
   ).toEqual([])
-  console.log('20 steps and practice safe')
+  console.log('36 steps and practice safe')
   await hit('Settings')
   await hit('Enable iPhone Reminders')
   await expect(button('Disable iPhone reminders')).toBeVisible()
@@ -165,13 +187,15 @@ try {
   await hit('New shopping trip')
   await p.getByLabel('Outing name').fill('Grocery trip')
   for (const [store, product] of [
-    ['Walmart', 'Apples'],
-    ['Big Y', 'Eggs'],
+    ['Walmart', ['Dog food', 'Paper towels', 'Laundry detergent']],
+    ['Big Y', ['Milk', 'Eggs', 'Bread', 'Vegetables']],
   ]) {
     await hit('Add destination')
     await p.getByLabel('Destination', { exact: true }).last().fill(store)
-    await button('Add item').last().click()
-    await p.getByLabel('Shopping item', { exact: true }).last().fill(product)
+    for (const name of product) {
+      await button('Add item').last().click()
+      await p.getByLabel('Shopping item', { exact: true }).last().fill(name)
+    }
   }
   await hit('Save outing')
   await button('Use My Location').first().click()
@@ -221,7 +245,7 @@ try {
   await hit('Export backup')
   await p.waitForFunction(() => window.fake.exported)
   const data = Buffer.from(await p.evaluate(() => window.fake.exported), 'base64')
-  expect(JSON.parse(data).journey.outings[0].items).toHaveLength(2)
+  expect(JSON.parse(data).journey.outings[0].items).toHaveLength(7)
   await p
     .locator('input[type=file]')
     .last()
@@ -230,6 +254,11 @@ try {
   await expect(button('Quick actions')).toBeVisible()
   await hit('Settings')
   await expect(button('Enable iPhone Reminders')).toBeVisible()
+  await p.evaluate(()=>window.fake.listeners.open({route:'add:Buy dog food'}))
+  await expect(p.locator('[data-guide="task"] input')).toHaveValue('Buy dog food')
+  await hit('Add to plan')
+  await expect(p.getByRole('dialog')).toHaveCount(0)
+  await hit('Settings')
   await hit('Enable planner lock')
   await hit('Turn off planner lock')
   await p.getByRole('switch', { name: 'Share a summary with widgets' }).check()
@@ -238,7 +267,8 @@ try {
   await expect(button('Disable iPhone reminders')).toBeVisible()
   await p.clock.setFixedTime(new Date('2026-12-24T10:00:00'))
   await hit('Today')
-  await hit('Custom focus timer')
+  await p.evaluate(() => window.fake.listeners.open({ route: 'start:25' }))
+  await expect(p.getByLabel('Minutes', { exact: true })).toHaveValue('25')
   await p.getByPlaceholder('Quick focus').fill('Study')
   await p.getByRole('dialog').getByRole('button', { name: 'Start focus' }).click()
   const finishing = () =>

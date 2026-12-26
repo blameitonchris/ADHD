@@ -26,6 +26,9 @@ xcodebuild "${args[@]}" -resolvePackageDependencies
 xcodebuild "${args[@]}" -showdestinations
 fi
 if [[ $stage == all || $stage == compile ]]; then
+if [[ "${GITHUB_ACTIONS:-}" == true ]]; then
+  cp ios/Tests/shopping.js ios/App/App/public/shopping.js
+fi
 xcodebuild "${args[@]}" -destination 'generic/platform=iOS Simulator' -resultBundlePath "reports/build-$RANDOM.xcresult" build
 test -x "$app/App"
 test -x "$app/PlugIns/DirectionWidgets.appex/DirectionWidgets"
@@ -67,4 +70,19 @@ sleep 8
 xcrun simctl io "$phone" screenshot reports/launch.png
 xcrun simctl spawn "$phone" launchctl list | grep -F "$bundle" | awk '$1 ~ /^[0-9]+$/ {print; ok=1} END{exit !ok}'
 echo "::notice::Simulator process survived launch" | tee reports/smoke.txt
+if [[ "${GITHUB_ACTIONS:-}" == true ]]; then
+  container=$(xcrun simctl get_app_container "$phone" "$bundle" data)
+  for phase in create edit verify; do
+    xcrun simctl terminate "$phone" "$bundle"
+    SIMCTL_CHILD_DIRECTION_SHOP_TEST="$phase" xcrun simctl launch "$phone" "$bundle"
+    file="$container/tmp/$phase.txt"
+    for i in {1..35}; do [[ -s "$file" ]] && break; sleep 1; done
+    xcrun simctl io "$phone" screenshot "reports/$phase.png"
+    test -s "$file"
+    head -c 400 "$file" | tee -a reports/shopping.txt
+    echo
+    grep -q "^PASS $phase seven items" "$file"
+    echo "::notice::PASS $phase seven shopping items"
+  done
+fi
 fi

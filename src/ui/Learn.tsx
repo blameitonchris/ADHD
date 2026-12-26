@@ -1,6 +1,6 @@
-import {DestinationEditor} from './IPhone'
+import { DestinationEditor } from './IPhone'
 import { Talk } from './Talk'
-import { talkSearch, glanceSearch } from './chapters'
+import { appleSearch, talkSearch, glanceSearch } from './chapters'
 import { sampleDay, SevenPractice } from './SevenPractice'
 import { dinnerData } from './practiceData'
 import { Sheet } from './context'
@@ -78,10 +78,7 @@ const questions = [
     'Open an activity in Planner to edit it. For a larger change, try Reset my day on Today and review before accepting.',
   ],
   ['How do I start a timer?', 'Open Focus → Quick focus, choose minutes and tap Start focus.'],
-  [
-    'How do I create a project?',
-    'Choose Planner → Projects → New project. Give it a title and save.',
-  ],
+  ['How do I create a project?', 'Choose Planner → Projects → New project. Give it a title and save.'],
   [
     'How do I back up my information?',
     'Open Settings → Export backup. Keep the downloaded file private. Export before replacing or moving your library.',
@@ -116,6 +113,8 @@ export function Learn() {
   const query = q.trim().toLowerCase()
   const matches = allSteps.filter(
     (s) =>
+      (chapters.some((c) => ['premium', 'siri'].includes(c.id) && c.steps.includes(s)) &&
+        appleSearch[s.target]?.includes(query.replaceAll('’', "'"))) ||
       (s.target === 'talk' && talkSearch.includes(query)) ||
       (s.target === 'glance' && glanceSearch.includes(query)) ||
       (s.panel === 'dinner' &&
@@ -162,11 +161,8 @@ export function Learn() {
     }
 
     if (
-      [...d.companion.disabled, ...d.journey.disabled, ...d.life.disabled].some(
-        (k) => k === s.target,
-      ) ||
-      (['shops', 'tripForm', 'list'].includes(s.panel ?? '') &&
-        d.journey.disabled.includes('errands'))
+      [...d.companion.disabled, ...d.journey.disabled, ...d.life.disabled].some((k) => k === s.target) ||
+      (['shops', 'tripForm', 'list'].includes(s.panel ?? '') && d.journey.disabled.includes('errands'))
     ) {
       go('Settings')
       return
@@ -184,7 +180,7 @@ export function Learn() {
     if (s.panel === 'life') show(<Hub />)
     else if (s.panel === 'journey') show(<Journey />)
     else if (s.panel === 'actions') show(<Actions />)
-    else if(s.panel==='appleStop')show(<Errands/>)
+    else if (s.panel === 'appleStop') show(<Errands />)
     else if (s.panel === 'shops' || s.panel === 'list' || s.panel === 'tripForm') show(<Errands />)
     else if (s.panel === 'timer') show(<Quick />)
     else if (s.panel === 'editor') show(<Editor />)
@@ -270,8 +266,8 @@ export function Learn() {
             : 'From Obstacle to Progress'}
         </h2>
         <p>
-          You’re making spaghetti for dinner. You have the pasta, but you’re out of sauce. Here’s
-          how to get what you need and pick up where you left off.
+          You’re making spaghetti for dinner. You have the pasta, but you’re out of sauce. Here’s how to
+          get what you need and pick up where you left off.
         </p>
         {progress.finished && ['connected', 'complete'].includes(progress.path) && (
           <p>You’ve got the sauce. Now you know exactly where to start cooking.</p>
@@ -292,8 +288,7 @@ export function Learn() {
           Try the connected walkthrough
         </button>
         <small>
-          Tap the gold outline to practice. Each step starts fresh. Nothing is added to your own
-          lists.
+          Tap the gold outline to practice. Each step starts fresh. Nothing is added to your own lists.
         </small>
         <details>
           <summary>More ways to connect tools</summary>
@@ -302,16 +297,16 @@ export function Learn() {
             Momentum Mode.
           </p>
           <p>
-            Running late? Check Time budget, compare openings in What-If Machine and use Reset my
-            day to rearrange more activities.
+            Running late? Check Time budget, compare openings in What-If Machine and use Reset my day to
+            rearrange more activities.
           </p>
           <p>
-            Appointment coming up? Choose a timed task in Mission Ready. Add the appointment steps
-            and turn on a preparation reminder.
+            Appointment coming up? Choose a timed task in Mission Ready. Add the appointment steps and
+            turn on a preparation reminder.
           </p>
           <p>
-            Returning to a goal? Read Memory Bridge, check Adventure Map and record progress in
-            Little Wins Vault.
+            Returning to a goal? Read Memory Bridge, check Adventure Map and record progress in Little
+            Wins Vault.
           </p>
         </details>
       </section>
@@ -374,10 +369,7 @@ export function Learn() {
                   <button className="link" onClick={() => open(s)}>
                     Open {s.page}
                   </button>
-                  <button
-                    className="outline"
-                    onClick={() => start(c.id, c.steps.indexOf(s), hands)}
-                  >
+                  <button className="outline" onClick={() => start(c.id, c.steps.indexOf(s), hands)}>
                     Guide me
                   </button>
                 </div>
@@ -389,8 +381,7 @@ export function Learn() {
       <section className="card stack">
         <h2>From Thought to Action</h2>
         <p>
-          Plan a call and pick up apples. See where your next task appears without changing your
-          day.
+          Plan a call and pick up apples. See where your next task appears without changing your day.
         </p>
         <button className="primary" onClick={() => start('thought', 0, true)}>
           Try From Thought to Action
@@ -419,11 +410,7 @@ export function Learn() {
                 </small>
                 <strong>{c.name}</strong>
               </span>
-              {progress.done.includes(c.id) ? (
-                <CheckCircle2 aria-label="Completed" />
-              ) : (
-                <ChevronRight />
-              )}
+              {progress.done.includes(c.id) ? <CheckCircle2 aria-label="Completed" /> : <ChevronRight />}
             </button>
           )
         })}
@@ -473,7 +460,9 @@ function Practice({ step }: { step: Step }) {
         draftError: '',
       }}
     >
-      {panel==='appleStop'?<DestinationEditor practice stop={stores[0]} outing={example.id}/>:panel?.endsWith('7') ? (
+      {panel === 'appleStop' ? (
+        <DestinationEditor practice stop={stores[0]} outing={example.id} />
+      ) : panel?.endsWith('7') ? (
         <SevenPractice key={step.target} step={step} />
       ) : panel === 'dinner' ? (
         step.target === 'supply' ? (
@@ -487,10 +476,7 @@ function Practice({ step }: { step: Step }) {
             {step.target === 'resumeDinner' ? (
               <BridgeLink project={simulated.projects[0]} />
             ) : (
-              <StageLink
-                tool={step.target}
-                subject={step.target === 'whatif' ? 'example' : 'dinner'}
-              />
+              <StageLink tool={step.target} subject={step.target === 'whatif' ? 'example' : 'dinner'} />
             )}
           </Sheet>
         )
@@ -522,8 +508,7 @@ export function Tour() {
   const { d } = useApp()
   const hidden =
     (step.page === 'Insights' && !d.prefs.insights) ||
-    (['shops', 'tripForm', 'list'].includes(step.panel ?? '') &&
-      d.journey.disabled.includes('errands'))
+    (['shops', 'tripForm', 'list'].includes(step.panel ?? '') && d.journey.disabled.includes('errands'))
   return (
     <>
       {trying ? (

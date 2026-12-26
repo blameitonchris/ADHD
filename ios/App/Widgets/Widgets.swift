@@ -62,11 +62,11 @@ struct DayView: View {
                     if family != .accessoryRectangular {
                         Label("Today", systemImage: "location.north.circle.fill").font(.caption.bold()).foregroundStyle(.yellow)
                     }
-                    Text(day.label).font(.headline)
+                    Text((day.finish ?? .distantFuture) <= entry.date ? "Check focus" : day.label).font(.headline)
                     if (family == .systemLarge || family == .systemMedium), let end = day.currentEnd, end > entry.date {
                         Text(day.current ?? "In progress").lineLimit(1)
                     }
-                    if day.finish != nil || day.pausedSeconds != nil {
+                    if (day.finish ?? .distantPast) > entry.date || day.pausedSeconds != nil {
                         Countdown(finish: day.finish, paused: day.pausedSeconds).font(.title2)
                     } else if let next = day.next, next > entry.date {
                         HStack { Text("Next"); Text(next, style: .time) }

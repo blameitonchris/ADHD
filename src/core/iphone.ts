@@ -1,5 +1,5 @@
 import type { Data } from './model'
-import { agenda, onDay, openItem, starts } from './schedule'
+import { ends, agenda, onDay, openItem, starts } from './schedule'
 import { dayOf, shift, clock } from './time'
 import { lead } from './proactive'
 import { anniversary } from './life'
@@ -131,14 +131,25 @@ export function summary(d: Data, now: number) {
   const upcoming = day?.open
     .filter((i) => i.task.time && starts(i) > now)
     .sort((a, b) => starts(a) - starts(b))[0]
+  const fixed = day?.open
+    .filter((i) => i.task.fixed && i.task.time && starts(i) > now)
+    .sort((a, b) => starts(a) - starts(b))[0]
+  const current = day?.live[0]
+  const timeOnly = share && !!p.widgetTimeOnly
   const timeLeft = t ? t.plan - t.bank : 0
   const finish = t && t.running !== null ? t.running + timeLeft : undefined
   const active = t && timeLeft > 0 && (!finish || finish > now) && (share || p.liveFocus)
   return {
     share,
-    remaining: day?.open.length ?? 0,
+    remaining: timeOnly ? 0 : (day?.open.length ?? 0),
+    timeOnly: timeOnly || undefined,
+    current: current && p.widgetNames && !timeOnly ? current.task.title.slice(0, 70) : undefined,
+    currentEnd: current ? ends(current) : undefined,
+    fixed: fixed ? starts(fixed) : undefined,
+    start: active && p.liveFocus && t.running !== null ? t.running - t.bank : undefined,
+    activityTitle: active && p.liveFocus && p.liveNames ? t.title.slice(0, 70) : undefined,
     next: upcoming ? starts(upcoming) : undefined,
-    name: upcoming && p.widgetNames ? upcoming.task.title.slice(0, 70) : undefined,
+    name: upcoming && p.widgetNames && !timeOnly ? upcoming.task.title.slice(0, 70) : undefined,
     session: active && p.liveFocus ? t.id : undefined,
     finish: active ? finish : undefined,
     paused: active && t.running === null ? Math.ceil(timeLeft / 1000) : undefined,

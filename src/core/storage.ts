@@ -205,7 +205,7 @@ export function inspectBackup(raw: string) {
       throw new Error('Invalid active timer')
   }
   // Never silently enable sound or system notifications on another device.
-  for(const key of ['widgetShare','widgetNames','liveFocus'] as const) if(data.prefs[key])data.prefs[key]=false
+  for(const key of ['widgetShare','widgetNames','liveFocus','liveNames','widgetTimeOnly'] as const) if(data.prefs[key])data.prefs[key]=false
   if(data.prefs.iphoneAlerts)data.prefs.iphoneAlerts=false
   if(data.prefs.arrivals)data.prefs.arrivals=false
   for(const e of data.journey.errands)if(e.destination)e.destination.enabled=false

@@ -30,7 +30,7 @@ struct DaySnapshot: Codable, Equatable {
     var label: String {
         if timeOnly { return "Today" }
         if pausedSeconds != nil { return "Focus paused" }
-        if finish != nil { return "Focus" }
+        if let finish { return finish <= Date() ? "Check focus" : "Focus" }
         return remaining == 1 ? "1 task left" : "\(remaining) tasks left"
     }
 }

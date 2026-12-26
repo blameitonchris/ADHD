@@ -3,7 +3,7 @@ import { summary, requests, type Access, type Point, type NativeRequest } from '
 import type { Data } from './model'
 export const iphone = import.meta.env?.MODE === 'iphone'
 type Bridge = {
-  suggest(input: { text: string }): Promise<{ text: string }>
+  suggest(input: { text: string; mode: string }): Promise<{ text: string }>
   protect(input: { enabled: boolean }): Promise<void>
   companion(input: ReturnType<typeof summary>): Promise<{ message: string }>
   status(): Promise<Access>

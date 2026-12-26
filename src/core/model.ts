@@ -146,6 +146,8 @@ const project = z
   .refine((p) => !p.target || p.target >= p.start)
 export type Project = z.infer<typeof project>
 const prefs = z.object({
+  widgetTimeOnly:z.boolean().optional(),
+  liveNames:z.boolean().optional(),
   widgetShare:z.boolean().optional(),
   widgetNames:z.boolean().optional(),
   liveFocus:z.boolean().optional(),

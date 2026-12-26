@@ -1,4 +1,4 @@
-import {PermissionCenter,DestinationEditor} from './IPhone'
+import { PermissionCenter, DestinationEditor } from './IPhone'
 import { sampleDay, SevenPractice } from './SevenPractice'
 import { dinnerData } from './practiceData'
 import { StagePanel } from './Proactive'
@@ -41,8 +41,26 @@ function Destination({ step }: { step: Step }) {
   const { d, now, show } = useApp()
   const { rows, today } = agenda(d, now)
   const tool = [...life, ...journey].find(([key]) => key === step.target)
-  if(['permissions','nativeAlerts','arrivalSwitch','openSettings','homeWidget', 'liveFocus', 'shortcuts', 'onDevice', 'appLock'].includes(step.target))return <Sheet title="iPhone permissions"><PermissionCenter practice/></Sheet>
-  if(step.panel==='appleStop'||step.target==='location-demo0')return <DestinationEditor practice stop={stores[0]} outing={example.id}/>
+  if (
+    [
+      'permissions',
+      'nativeAlerts',
+      'arrivalSwitch',
+      'openSettings',
+      'homeWidget',
+      'liveFocus',
+      'shortcuts',
+      'onDevice',
+      'appLock',
+    ].includes(step.target)
+  )
+    return (
+      <Sheet title="iPhone permissions">
+        <PermissionCenter practice />
+      </Sheet>
+    )
+  if (step.panel === 'appleStop' || step.target === 'location-demo0')
+    return <DestinationEditor practice stop={stores[0]} outing={example.id} />
   if (tool) {
     const Panel = tool[4]
     return <Panel />

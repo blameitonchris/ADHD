@@ -1,3 +1,5 @@
+import { iphone } from '../core/device'
+import { ExplainDay } from './AppleHelp'
 import { TalkButton } from './Talk'
 import { StageLink } from './Proactive'
 import { JourneyLink } from './Journey'
@@ -39,6 +41,11 @@ export function Planner({ previewProjects = false }: { previewProjects?: boolean
         <JourneyLink tool="errands" />
         <StageLink tool="whatif" />
         <StageLink tool="ready" />
+        {iphone && (
+          <button className="outline" onClick={() => show(<ExplainDay day={day} />)}>
+            Explain my schedule
+          </button>
+        )}
         <button data-guide="budget" className="outline" onClick={() => show(<Budget day={day} />)}>
           Time budget
         </button>
@@ -50,11 +57,7 @@ export function Planner({ previewProjects = false }: { previewProjects?: boolean
       <section className="card stack planner">
         <div className="between tools">
           <div className="row">
-            <button
-              className="icon"
-              aria-label="Previous"
-              onClick={() => select(shift(day, -step))}
-            >
+            <button className="icon" aria-label="Previous" onClick={() => select(shift(day, -step))}>
               <ChevronLeft />
             </button>
             <h2>{dateLabel(day, { month: 'long', year: 'numeric' })}</h2>

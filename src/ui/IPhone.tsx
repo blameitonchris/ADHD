@@ -6,7 +6,11 @@ import { type Access, allowed, arrivalLimit, validPoint, type Point } from '../c
 import type { Errand } from '../core/model'
 import { Sheet, useApp } from './context'
 import { Toggle } from './common'
-import { Trip } from './Journey'
+import { Quick } from './Focus'
+import { Editor } from './Tasks'
+import { blank } from '../core/model'
+import { dayOf } from '../core/time'
+import { Errands, Trip } from './Journey'
 
 export function AppleEvents() {
   const { d, go, show, modal, tour } = useApp()
@@ -34,7 +38,18 @@ export function AppleEvents() {
     if (!route || modal || tour >= 0) return
     set('')
     if (route === 'glance') go('At a Glance')
-    else if (route === 'talk') show(<Talk />)
+    else if (route === 'shopping') {
+      go('Planner')
+      show(<Errands />)
+    } else if (route.startsWith('add:')) {
+      const title = route.slice(4).trim()
+      if (title && title.length <= 160) show(<Editor draft={{ ...blank(dayOf()), title }} />)
+    } else if (route.startsWith('start:')) {
+      const minutes = Number(route.slice(6))
+      go('Focus')
+      if (!d.timer && Number.isInteger(minutes) && minutes > 0 && minutes <= 1440)
+        show(<Quick minutes={minutes} />)
+    } else if (route === 'talk') show(<Talk />)
     else if (route.startsWith('trip:')) {
       const id = route.slice(5)
       go('Planner')
@@ -177,12 +192,22 @@ export function PermissionCenter({ practice = false }: { practice?: boolean }) {
       </small>
       {p.widgetShare && (
         <Toggle
+          value={!!p.widgetTimeOnly}
+          change={(widgetTimeOnly) => {
+            if (!demo) prefs({ widgetTimeOnly, widgetNames: false })
+          }}
+        >
+          Only show times in widgets
+        </Toggle>
+      )}
+      {p.widgetShare && !p.widgetTimeOnly && (
+        <Toggle
           value={!!p.widgetNames}
           change={(widgetNames) => {
             if (!demo) prefs({ widgetNames })
           }}
         >
-          Show next task name on Home Screen
+          Show activity names on Home Screen
         </Toggle>
       )}
       <Toggle
@@ -199,10 +224,21 @@ export function PermissionCenter({ practice = false }: { practice?: boolean }) {
         Lock Screen and supported Dynamic Islands. Open Focus to pause or finish. Anyone with your phone
         may see these details.
       </small>
+      {p.liveFocus && (
+        <Toggle
+          value={!!p.liveNames}
+          change={(liveNames) => {
+            if (!demo) prefs({ liveNames })
+          }}
+        >
+          Include task name in Live Activity
+        </Toggle>
+      )}
       <h3 data-guide="shortcuts">Siri &amp; Shortcuts</h3>
       <p>
         In Shortcuts, search for All Days Have Direction. Try “Check my day in All Days Have Direction”
-        or open Focus or Talk It Out. Review changes in the app.
+        or choose Add a task, Start focus, Open today, Shopping trips or Talk It Out. Review changes in
+        the app.
       </p>
       <h3 data-guide="onDevice">Apple Intelligence</h3>
       <small>
@@ -210,7 +246,7 @@ export function PermissionCenter({ practice = false }: { practice?: boolean }) {
         type a note and choose Suggest steps on supported devices. Always review the draft. Organize My
         Thoughts works without a model.
       </small>
-      <h3>Planner privacy</h3>
+      <h3>Private Access</h3>
       <button
         className="outline"
         data-guide="appLock"

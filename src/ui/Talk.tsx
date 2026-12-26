@@ -1,4 +1,5 @@
-import {iphone,device} from '../core/device'
+import { propose, useLocalModel } from './AppleHelp'
+import { iphone } from '../core/device'
 import { useEffect, useRef, useState } from 'react'
 import { Mic, AudioLines, Sparkles } from 'lucide-react'
 import {
@@ -24,11 +25,7 @@ import { Note } from './Journal'
 export function TalkButton() {
   const { show, returnToTour } = useApp()
   return (
-    <button
-      className="outline"
-      data-guide="talk"
-      onClick={() => show(<Talk demo={!!returnToTour} />)}
-    >
+    <button className="outline" data-guide="talk" onClick={() => show(<Talk demo={!!returnToTour} />)}>
       <Mic />
       Talk It Out
     </button>
@@ -62,7 +59,7 @@ function Voice({
   setActive: (v: boolean) => void
 }) {
   const w = window as Window & { SpeechRecognition?: Engine; webkitSpeechRecognition?: Engine }
-  const Engine = iphone?undefined:w.SpeechRecognition || w.webkitSpeechRecognition
+  const Engine = iphone ? undefined : w.SpeechRecognition || w.webkitSpeechRecognition
   const mic = useRef<Recognition | null>(null)
   const [message, tell] = useState(''),
     [local, setLocal] = useState(false),
@@ -106,10 +103,7 @@ function Voice({
       m.onresult = (e) => {
         if (mic.current === m)
           write(
-            [text, ...Array.from(e.results, (x) => x[0].transcript)]
-              .join(' ')
-              .trim()
-              .slice(0, 20000),
+            [text, ...Array.from(e.results, (x) => x[0].transcript)].join(' ').trim().slice(0, 20000),
           )
       }
       m.onerror = (e) => {
@@ -181,8 +175,8 @@ function Voice({
             <div className="card stack">
               <strong>Allow browser speech recognition?</strong>
               <p>
-                Your browser may send audio to an external speech service for processing. Only
-                continue if you agree. Typing works privately offline.
+                Your browser may send audio to an external speech service for processing. Only continue
+                if you agree. Typing works privately offline.
               </p>
               <button className="primary" onClick={listen}>
                 I agree · Start listening
@@ -193,8 +187,8 @@ function Voice({
             </div>
           )}
           <small>
-            {!Engine ? 'Browser speech recognition unavailable. ' : ''}Typing works offline. Speech
-            may need a connection. Keyboard dictation follows your device’s privacy settings.
+            {!Engine ? 'Browser speech recognition unavailable. ' : ''}Typing works offline. Speech may
+            need a connection. Keyboard dictation follows your device’s privacy settings.
           </small>
         </>
       )}
@@ -225,8 +219,9 @@ export function Talk({ demo = false, review = false }: { demo?: boolean; review?
   const [error, tell] = useState(''),
     [active, setActive] = useState(false),
     [pending, busy] = useState(false)
-  const [idea,offer]=useState<{source:string;text:string}>()
-  const [thinking,think]=useState(false)
+  const available = useLocalModel()
+  const [idea, offer] = useState<{ source: string; text: string }>()
+  const [thinking, think] = useState(false)
   const lock = useRef(false)
   const rest = (d.drafts ?? []).filter((x) => x.id !== 'talk')
   const drafts = (x: Capture) =>
@@ -250,9 +245,7 @@ export function Talk({ demo = false, review = false }: { demo?: boolean; review?
       const newTrip = patch.journey?.outings[d.journey.outings.length]
       if (newTrip)
         next.rows = remaining.map((r) =>
-          r.kind === 'Shopping' && !r.trip && r.day === selected[0].day
-            ? { ...r, trip: newTrip.id }
-            : r,
+          r.kind === 'Shopping' && !r.trip && r.day === selected[0].day ? { ...r, trip: newTrip.id } : r,
         )
       lock.current = true
       busy(true)
@@ -318,25 +311,55 @@ export function Talk({ demo = false, review = false }: { demo?: boolean; review?
               <Sparkles />
               Organize My Thoughts
             </button>
-            {iphone&&!demo&&!returnToTour&&<>
-              <button className="outline" disabled={thinking||active||!c.text.trim()||c.text.length>1500} onClick={async()=>{
-                const source=c.text
-                think(true);tell('');offer(undefined)
-                try{
-                  const api=await device()
-                  if(!(await api.status()).model)throw Error()
-                  const result=await api.suggest({text:source})
-                  offer({source,text:result.text})
-                }catch{tell('On-device suggestions unavailable. Try Organize My Thoughts.')}
-                finally{think(false)}
-              }}>{thinking?'Thinking…':'Suggest steps on device'}</button>
-              <small>Optional Apple Intelligence · Up to 1,500 characters from this note only. Review dates and details before using.</small>
-              {idea&&idea.source===c.text&&<section className="card stack">
-                <strong>Suggested steps</strong><p style={{whiteSpace:'pre-wrap'}}>{idea.text}</p>
-                <button className="primary" onClick={()=>{update({rows:organize(idea.text).slice(0,100)});offer(undefined)}}>Review as tasks</button>
-                <button className="outline" onClick={()=>offer(undefined)}>Discard suggestion</button>
-              </section>}
-            </>}
+            {iphone && !demo && !returnToTour && !available && (
+              <small>On-device suggestions unavailable. Organize My Thoughts still works offline.</small>
+            )}
+            {iphone && !demo && !returnToTour && available && (
+              <>
+                <button
+                  className="outline"
+                  disabled={thinking || active || !c.text.trim() || c.text.length > 1500}
+                  onClick={async () => {
+                    const source = c.text
+                    think(true)
+                    tell('')
+                    offer(undefined)
+                    try {
+                      const lines = await propose(source, 'capture')
+                      offer({ source, text: lines.join('\n') })
+                    } catch {
+                      tell('On-device suggestions unavailable. Try Organize My Thoughts.')
+                    } finally {
+                      think(false)
+                    }
+                  }}
+                >
+                  {thinking ? 'Thinking…' : 'Suggest steps on device'}
+                </button>
+                <small>
+                  Optional Apple Intelligence · Up to 1,500 characters from this note only. Review dates
+                  and details before using.
+                </small>
+                {idea && idea.source === c.text && (
+                  <section className="card stack">
+                    <strong>Suggested steps</strong>
+                    <p style={{ whiteSpace: 'pre-wrap' }}>{idea.text}</p>
+                    <button
+                      className="primary"
+                      onClick={() => {
+                        update({ rows: organize(idea.text).slice(0, 100) })
+                        offer(undefined)
+                      }}
+                    >
+                      Review as tasks
+                    </button>
+                    <button className="outline" onClick={() => offer(undefined)}>
+                      Discard suggestion
+                    </button>
+                  </section>
+                )}
+              </>
+            )}
             <details>
               <summary>How to get a good first draft</summary>Use one thought per line or separate
               actions with “and”. Try “Tomorrow buy milk at the market” or “Routine: Morning, wash,
@@ -365,11 +388,7 @@ export function Talk({ demo = false, review = false }: { demo?: boolean; review?
               {!demo &&
                 typeof navigator.mediaDevices?.getUserMedia === 'function' &&
                 typeof MediaRecorder !== 'undefined' && (
-                  <button
-                    className="outline"
-                    disabled={active}
-                    onClick={() => show(<Note capture />)}
-                  >
+                  <button className="outline" disabled={active} onClick={() => show(<Note capture />)}>
                     <AudioLines />
                     Voice note · Audio only
                   </button>
@@ -380,8 +399,8 @@ export function Talk({ demo = false, review = false }: { demo?: boolean; review?
           <>
             <h3>Here’s what I found</h3>
             <small>
-              Review before saving. Tasks go to Planner, shopping to Saved outings and notes to
-              Brain Dump.
+              Review before saving. Tasks go to Planner, shopping to Saved outings and notes to Brain
+              Dump.
             </small>
             <details>
               <summary>Original text</summary>
@@ -551,11 +570,7 @@ function Review({
           <div className="sevenFields">
             <label>
               Time
-              <input
-                type="time"
-                value={r.time}
-                onChange={(e) => change({ time: e.target.value })}
-              />
+              <input type="time" value={r.time} onChange={(e) => change({ time: e.target.value })} />
             </label>
             <label>
               Minutes

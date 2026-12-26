@@ -14,3 +14,10 @@ precondition(item.label == "Focus paused")
 let timer = FocusAttributes.ContentState(finish: now.addingTimeInterval(60), pausedSeconds: nil)
 precondition(timer.label == "Focus")
 print("PASS focus and pause labels")
+
+var privateDay = item
+privateDay.timeOnly = true
+precondition(privateDay.label == "Today")
+privateDay.zone = "Invalid"
+precondition(!privateDay.valid(at: now))
+print("PASS time-only mode and changed zone")

@@ -1,4 +1,5 @@
 import UIKit
+import WebKit
 import ActivityKit
 import FoundationModels
 import AVFoundation
@@ -7,6 +8,34 @@ import UserNotifications
 import Capacitor
 
 final class DirectionController: CAPBridgeViewController {
+    #if DEBUG && targetEnvironment(simulator)
+    private var testing = false
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        guard !testing, let phase = ProcessInfo.processInfo.environment["DIRECTION_SHOP_TEST"],
+              ["create", "edit", "verify"].contains(phase),
+              let url = Bundle.main.url(forResource: "shopping", withExtension: "js", subdirectory: "public"),
+              let script = try? String(contentsOf: url, encoding: .utf8) else { return }
+        testing = true
+        Task { @MainActor in
+            let result = FileManager.default.temporaryDirectory.appendingPathComponent(phase + ".txt")
+            var report = "FAIL initial page"
+            for _ in 0..<100 {
+                try? await Task.sleep(nanoseconds: 100_000_000)
+                guard let view = self.webView, view.url?.scheme == "capacitor",
+                      let ready = try? await view.evaluateJavaScript("document.querySelector('button') !== null") as? Bool,
+                      ready else { continue }
+                do {
+                    let response = try await view.callAsyncJavaScript(script, arguments: ["phase": phase], in: nil, contentWorld: .page)
+                    report = response as? String ?? "FAIL missing result"
+                } catch { report = "FAIL " + String(describing: error) }
+                break
+            }
+            try? report.write(to: result, atomically: true, encoding: .utf8)
+        }
+    }
+    #endif
+
     override func capacitorDidLoad() {
         super.capacitorDidLoad()
         bridge?.registerPluginInstance(DirectionPlugin())

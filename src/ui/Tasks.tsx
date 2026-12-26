@@ -1,4 +1,5 @@
-import {iphone} from '../core/device'
+import { AppleHelp } from './AppleHelp'
+import { iphone } from '../core/device'
 import { TalkButton } from './Talk'
 import { StageLink } from './Proactive'
 import { useDraft } from './Draft'
@@ -30,8 +31,9 @@ import { CheckIn, Quick } from './Focus'
 import { estimate } from '../core/everyday'
 import { Progress } from './Projects'
 import { Note } from './Journal'
-export const limitation = iphone?'Enable iPhone reminders in Settings. Delivery depends on iOS and the scheduling window.':
-  'Browser alerts can be delayed or missed while asleep or closed. Use a separate alarm or calendar for important events.'
+export const limitation = iphone
+  ? 'Enable iPhone reminders in Settings. Delivery depends on iOS and the scheduling window.'
+  : 'Browser alerts can be delayed or missed while asleep or closed. Use a separate alarm or calendar for important events.'
 
 export function Details({ item }: { item: Item }) {
   const { d, show, save, close, start, go, history, confirm, toast } = useApp()
@@ -331,9 +333,7 @@ export function Editor({
   }
   return (
     <Sheet
-      title={
-        series ? 'Edit series' : item ? (recurring ? 'Edit occurrence' : 'Edit task') : 'Add task'
-      }
+      title={series ? 'Edit series' : item ? (recurring ? 'Edit occurrence' : 'Edit task') : 'Add task'}
       wide
     >
       {recovery.panel}
@@ -344,9 +344,8 @@ export function Editor({
         <div className="card stack compact">
           <h3>Time estimation coach</h3>
           <p>
-            Typical time is {advice.median} min. Median of {advice.count} completed focus sessions
-            for this activity, excluding unusually short or long sessions. Rounded up to five
-            minutes.
+            Typical time is {advice.median} min. Median of {advice.count} completed focus sessions for
+            this activity, excluding unusually short or long sessions. Rounded up to five minutes.
           </p>
           <button
             className="primary"
@@ -378,8 +377,8 @@ export function Editor({
       >
         {series && (
           <small>
-            Updates the repeating plan. Individually changed days, recorded progress and notes stay
-            as they are.
+            Updates the repeating plan. Individually changed days, recorded progress and notes stay as
+            they are.
           </small>
         )}
         <label data-guide="task">
@@ -443,11 +442,7 @@ export function Editor({
           </label>
         </div>
         {!t.fixed && t.time && (
-          <button
-            type="button"
-            className="link"
-            onClick={() => patch({ time: null, reminder: null })}
-          >
+          <button type="button" className="link" onClick={() => patch({ time: null, reminder: null })}>
             Clear start time
           </button>
         )}
@@ -620,9 +615,7 @@ export function Editor({
               onChange={(e) =>
                 patch({
                   steps: t.steps.map((x) =>
-                    x.id === s.id
-                      ? { ...x, minutes: e.target.value ? +e.target.value : undefined }
-                      : x,
+                    x.id === s.id ? { ...x, minutes: e.target.value ? +e.target.value : undefined } : x,
                   ),
                 })
               }
@@ -648,6 +641,16 @@ export function Editor({
           <Plus />
           Break it down · Add a step
         </button>
+        {iphone && t.steps.length < 200 && (
+          <AppleHelp
+            key={t.title}
+            text={t.title}
+            add={(title) => {
+              if (!t.steps.some((x) => x.title === title))
+                patch({ steps: [...t.steps, { title, id: uid(), done: false }] })
+            }}
+          />
+        )}
         {err && <p role="alert">{err}</p>}
         <button data-guide="submitTask" disabled={recovery.submitting} className="primary">
           {item ? 'Save changes' : 'Add to plan'}

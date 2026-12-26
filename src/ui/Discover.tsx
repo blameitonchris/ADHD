@@ -1,7 +1,7 @@
-import {iphone} from '../core/device'
+import { iphone } from '../core/device'
 import { Talk } from './Talk'
 import { Mic, Eye, Sparkles } from 'lucide-react'
-import { talkSearch, glanceSearch } from './chapters'
+import { appleSearch, chapters, talkSearch, glanceSearch } from './chapters'
 import { tools, StagePanel } from './Proactive'
 import { useState } from 'react'
 import {
@@ -180,8 +180,7 @@ export function Finder() {
       alias,
       stage: 3,
       hidden: d.companion.disabled.includes(key),
-      open: () =>
-        show([<Decide />, <ChooseProject />, <Book />, <Simplify />, <Decide waiting />][i]),
+      open: () => show([<Decide />, <ChooseProject />, <Book />, <Simplify />, <Decide waiting />][i]),
     })),
     ...[...life, ...journey].map(([key, name, , Icon, Panel], i) => {
       const [group, purpose, example] = details[i]
@@ -224,8 +223,7 @@ export function Finder() {
       group: 'Everyday Companion',
       purpose:
         "Speak or type what's on your mind and turn it into an organized plan you can review before saving.",
-      example:
-        'Try “Tomorrow call Sam and buy apples at the market.” Review each item, then confirm.',
+      example: 'Try “Tomorrow call Sam and buy apples at the market.” Review each item, then confirm.',
       alias: talkSearch,
       where: 'Today → Quick actions',
       stage: 7,
@@ -237,8 +235,7 @@ export function Finder() {
       name: 'Always in View',
       Icon: Eye,
       group: 'Everyday Companion',
-      purpose:
-        "See what you're doing, what's next, and your most useful quick actions at a glance.",
+      purpose: "See what you're doing, what's next, and your most useful quick actions at a glance.",
       example:
         'Pause your reading timer and check your next appointment. Customize under Settings → Always in View.',
       alias: glanceSearch,
@@ -248,6 +245,19 @@ export function Finder() {
       open: () => go('At a Glance'),
     },
   ]
+  const appleLessons =
+    iphone && !stage && !category && !returnToTour
+      ? (chapters
+          .find((c) => c.id === 'premium')
+          ?.steps.map((lesson, i) => ({ lesson, i }))
+          .filter(({ lesson }) =>
+            normalize(q)
+              .split(' ')
+              .every((w) =>
+                normalize([lesson.title, lesson.copy, appleSearch[lesson.target]].join(' ')).includes(w),
+              ),
+          ) ?? [])
+      : []
   const rows = catalog.filter(
     (x) =>
       (!stage || stage === String(x.stage)) &&
@@ -255,9 +265,7 @@ export function Finder() {
       normalize(q)
         .split(' ')
         .every((word) =>
-          normalize([x.name, x.alias, x.purpose, x.example, x.group, x.where].join(' ')).includes(
-            word,
-          ),
+          normalize([x.name, x.alias, x.purpose, x.example, x.group, x.where].join(' ')).includes(word),
         ),
   )
   return (
@@ -268,7 +276,39 @@ export function Finder() {
           See Stage 7 · The Everyday Companion
         </button>
       )}
-      {iphone&&!returnToTour&&<section className="card stack"><h3>iPhone preview · Device testing pending</h3><p>Native iPhone reminders, location-aware errands and iPhone permissions. Try saving a shopping stop, then confirm its location. Explore Home and Lock Screen widgets, Live Activities, Dynamic Island, Siri shortcuts, optional on-device suggestions and planner lock. Availability depends on hardware, permissions and signing.</p><button className="outline" onClick={()=>go('Settings')}>Review iPhone permissions</button><button className="primary" onClick={()=>start('iphone',0,true)}>Using ADHD on Your iPhone</button></section>}
+      {appleLessons.length > 0 && (
+        <section className="card stack">
+          <h3>iPhone preview · Device testing pending</h3>
+          <small>
+            Check your device in Settings. Some capabilities require newer hardware or a signed build.
+          </small>
+          {!q && (
+            <>
+              <button className="outline" onClick={() => go('Settings')}>
+                Review iPhone permissions
+              </button>
+              <button className="primary" onClick={() => start('iphone', 0, true)}>
+                Using ADHD on Your iPhone
+              </button>
+              <button className="outline" onClick={() => start('premium', 0, true)}>
+                Make the Most of Your iPhone
+              </button>
+              <button className="outline" onClick={() => start('siri', 0, true)}>
+                From Siri to Your Lock Screen
+              </button>
+            </>
+          )}
+          {appleLessons.map(({ lesson, i }) => (
+            <details key={i}>
+              <summary>{lesson.title}</summary>
+              <p>{lesson.copy}</p>
+              <button className="link" onClick={() => start('premium', i, true)}>
+                Try this lesson
+              </button>
+            </details>
+          ))}
+        </section>
+      )}
       <p className="script">Find your next step</p>
       <label>
         Find a feature
@@ -304,7 +344,9 @@ export function Finder() {
       <small role="status">
         {rows.length
           ? rows.length + ' of ' + catalog.length + ' features'
-          : 'No matches. Try fewer words or change the filters.'}
+          : appleLessons.length
+            ? 'Matching iPhone lessons above.'
+            : 'No matches. Try fewer words or change the filters.'}
       </small>
       {rows.some((r) => r.stage === 6) && (
         <>
@@ -313,8 +355,8 @@ export function Finder() {
             <details>
               <summary>See how your tools work together</summary>
               <p>
-                Making spaghetti but out of pasta sauce? See how to add it to your grocery list,
-                find time to shop and get back to cooking.
+                Making spaghetti but out of pasta sauce? See how to add it to your grocery list, find
+                time to shop and get back to cooking.
               </p>
               <button className="outline" onClick={() => start('connected', 0, true)}>
                 Start Walkthrough
@@ -324,55 +366,51 @@ export function Finder() {
         </>
       )}
       <div className="grid2 directory">
-        {rows.map(
-          ({ key, Icon, name, alias, stage, group, purpose, where, example, hidden, open }) => (
-            <article key={key} className="compassCard stack discovery">
-              {stage === 7 && key === rows.find((x) => x.stage === 7)?.key && (
-                <h3>Stage 7 — The Everyday Companion</h3>
-              )}
-              <small className="row">
-                <Icon aria-hidden /> Stage {stage} · {group}
-              </small>
-              <h3>{name}</h3>
+        {rows.map(({ key, Icon, name, alias, stage, group, purpose, where, example, hidden, open }) => (
+          <article key={key} className="compassCard stack discovery">
+            {stage === 7 && key === rows.find((x) => x.stage === 7)?.key && (
+              <h3>Stage 7 — The Everyday Companion</h3>
+            )}
+            <small className="row">
+              <Icon aria-hidden /> Stage {stage} · {group}
+            </small>
+            <h3>{name}</h3>
 
-              <strong>{purpose}</strong>
-              <details>
-                <summary>How it works</summary>
-                {stage < 6 && alias && <small>{alias}</small>}
-                <p>{example}</p>
-                <small>
-                  {hidden
-                    ? 'Hidden · Settings → ' +
-                      ['Companion tools', 'My Life', 'My Journey', 'Proactive Companion'][stage - 3]
-                    : where +
-                      ' → ' +
-                      (key === 'glance' ? 'At a Glance' : key === 'auto' ? 'Auto' : name)}
-                </small>
-                {!returnToTour && (
-                  <button
-                    className="link"
-                    onClick={() =>
-                      stage === 7
-                        ? start(key, 0, true)
-                        : stage === 6
-                          ? start(
-                              'proactive',
-                              tools.findIndex((t) => t[0] === key),
-                              true,
-                            )
-                          : start(chapterFor[key])
-                    }
-                  >
-                    {stage >= 6 ? 'Start Tutorial' : 'Explore this chapter'}
-                  </button>
-                )}
-              </details>
-              <button className="outline" onClick={hidden ? () => go('Settings') : open}>
-                {hidden ? 'Open Settings' : 'Try it'}
-              </button>
-            </article>
-          ),
-        )}
+            <strong>{purpose}</strong>
+            <details>
+              <summary>How it works</summary>
+              {stage < 6 && alias && <small>{alias}</small>}
+              <p>{example}</p>
+              <small>
+                {hidden
+                  ? 'Hidden · Settings → ' +
+                    ['Companion tools', 'My Life', 'My Journey', 'Proactive Companion'][stage - 3]
+                  : where + ' → ' + (key === 'glance' ? 'At a Glance' : key === 'auto' ? 'Auto' : name)}
+              </small>
+              {!returnToTour && (
+                <button
+                  className="link"
+                  onClick={() =>
+                    stage === 7
+                      ? start(key, 0, true)
+                      : stage === 6
+                        ? start(
+                            'proactive',
+                            tools.findIndex((t) => t[0] === key),
+                            true,
+                          )
+                        : start(chapterFor[key])
+                  }
+                >
+                  {stage >= 6 ? 'Start Tutorial' : 'Explore this chapter'}
+                </button>
+              )}
+            </details>
+            <button className="outline" onClick={hidden ? () => go('Settings') : open}>
+              {hidden ? 'Open Settings' : 'Try it'}
+            </button>
+          </article>
+        ))}
       </div>
     </Sheet>
   )

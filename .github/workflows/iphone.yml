@@ -8,7 +8,7 @@ permissions:
   contents: read
 concurrency:
   group: direction-check-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   simulator:
     if: github.repository == 'blameitonchris/ADHD' && github.event.repository.private == false
@@ -34,7 +34,6 @@ jobs:
       - name: Type-check widget sources against the iOS SDK
         timeout-minutes: 3
         shell: bash
-        continue-on-error: true
         run: |
           xcrun --sdk iphonesimulator swiftc -typecheck -parse-as-library -sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" -target arm64-apple-ios16.0-simulator ios/App/Shared.swift ios/App/Widgets/Widgets.swift 2>&1 | tee -a reports/build.log
       - name: Resolve packages and list destinations
@@ -42,6 +41,7 @@ jobs:
         shell: bash
         run: bash scripts/ios-simulator.sh validate 2>&1 | tee -a reports/build.log
       - name: Compile iPhone app and embedded widgets
+        id: compile
         if: ${{ !cancelled() }}
         timeout-minutes: 10
         shell: bash
@@ -58,6 +58,7 @@ jobs:
         shell: bash
         run: bash scripts/ios-simulator.sh test 2>&1 | tee -a reports/build.log
       - name: Install and launch app in simulator
+        if: ${{ !cancelled() && steps.boot.outcome == 'success' && steps.compile.outcome == 'success' }}
         timeout-minutes: 3
         shell: bash
         run: bash scripts/ios-simulator.sh launch 2>&1 | tee -a reports/build.log
