@@ -368,9 +368,6 @@ export function Finder() {
       <div className="grid2 directory">
         {rows.map(({ key, Icon, name, alias, stage, group, purpose, where, example, hidden, open }) => (
           <article key={key} className="compassCard stack discovery">
-            {stage === 7 && key === rows.find((x) => x.stage === 7)?.key && (
-              <h3>Stage 7 — The Everyday Companion</h3>
-            )}
             <small className="row">
               <Icon aria-hidden /> Stage {stage} · {group}
             </small>

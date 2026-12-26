@@ -1,3 +1,4 @@
+import { iphone } from '../core/device'
 import { DestinationEditor } from './IPhone'
 import { Talk } from './Talk'
 import { appleSearch, talkSearch, glanceSearch } from './chapters'
@@ -8,6 +9,7 @@ import { StagePanel, StageLink, tools } from './Proactive'
 import { BridgeLink } from './Intelligence'
 import { useState } from 'react'
 import {
+  Smartphone,
   Compass,
   BookOpen,
   Route,
@@ -259,6 +261,87 @@ export function Learn() {
             : 'Follow the spotlight with Next. Practice is optional.'}
         </small>
       </div>
+      <section className="compassCard stack" aria-labelledby="iphone-guide">
+        <small className="row"><Smartphone aria-hidden /> iPhone setup</small>
+        <h2 id="iphone-guide">Get started on iPhone</h2>
+        {!iphone && (
+          <>
+            <p>
+              Open this site in Safari, tap Share, then Add to Home Screen. If you see Open as Web
+              App, turn it on. Tap Add and use the new icon to open your planner.
+            </p>
+            <small>
+              This adds a shortcut to the web app. The features below need the separate iPhone app,
+              still in testing. It has its own library. Back up your plans in Settings → Export backup
+              before switching.
+            </small>
+          </>
+        )}
+        <details open={iphone}>
+          <summary>Set up the iPhone app</summary>
+          <p>
+            In the iPhone app, open Settings → iPhone Features &amp; Permissions. Choose only the
+            features you want. Availability depends on your iPhone and iOS version.
+          </p>
+          <details>
+            <summary>Home Screen and Lock Screen widgets</summary>
+            <p>
+              Turn on Share a summary with widgets. Choose Only show times in widgets for more privacy.
+              Hold an empty spot on the Home Screen, choose Edit → Add Widget and search for Direction.
+              For the Lock Screen, hold it, tap Customize → Lock Screen, then tap the widget area below the clock.
+            </p>
+          </details>
+          <details>
+            <summary>Focus timer and Dynamic Island</summary>
+            <p>
+              Turn on Show focus as a Live Activity. Start a timer in Focus and lock your phone to
+              see the countdown. On supported phones it also appears in Dynamic Island. Return to
+              Focus to pause or finish.
+            </p>
+          </details>
+          <details>
+            <summary>Siri and Shortcuts</summary>
+            <p>
+              Open Apple’s Shortcuts app and search for All Days Have Direction. Choose Start focus,
+              set the minutes and confirm in the planner. To see your plans, try asking Siri to
+              “Check my day in All Days Have Direction.”
+            </p>
+          </details>
+          <details>
+            <summary>Apple Intelligence</summary>
+            <p>
+              On a compatible iPhone with iOS 26 or later, enable Apple Intelligence in iPhone
+              Settings → Apple Intelligence &amp; Siri. When the model is ready, open Today → Quick
+              actions → Talk It Out, type a note and choose Suggest steps on device. Review before saving.
+              If unavailable, use Organize My Thoughts.
+            </p>
+          </details>
+          <details>
+            <summary>Face ID and privacy</summary>
+            <p>
+              Under Private Access, tap Enable planner lock and authenticate with Face ID, Touch ID
+              or your passcode. This locks the whole planner. Keep names off widgets and alerts
+              separately if others can see your screen.
+            </p>
+          </details>
+          <details>
+            <summary>Reminders and shopping alerts</summary>
+            <p>
+              Tap Enable iPhone Reminders and allow notifications. For a shopping trip, turn on Allow
+              arrival reminders for confirmed stops. At the store, open the stop in Smart Errand
+              Bundling, tap Use My Location, allow precise location and check the coordinates
+              before saving Remind Me When I Arrive.
+            </p>
+          </details>
+        </details>
+        {iphone && (
+          <>
+            <button className="primary" onClick={() => start('iphone', 0, hands)}>Practice iPhone setup</button>
+            <button className="outline" onClick={() => start('premium', 0, hands)}>Explore iPhone features</button>
+            <button className="outline" onClick={() => start('siri', 0, hands)}>Practice starting focus with Siri</button>
+          </>
+        )}
+      </section>
       <section className="compassCard stack">
         <h2>
           {progress.finished && ['connected', 'complete'].includes(progress.path)
