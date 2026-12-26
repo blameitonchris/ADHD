@@ -13,7 +13,7 @@ jobs:
   simulator:
     if: github.repository == 'blameitonchris/ADHD' && github.event.repository.private == false
     runs-on: xcode-27
-    timeout-minutes: 55
+    timeout-minutes: 35
     env:
       CAP_TELEMETRY_DISABLED: '1'
     steps:
@@ -83,6 +83,10 @@ jobs:
         timeout-minutes: 5
         shell: bash
         run: bash scripts/ios-simulator.sh verify 2>&1 | tee -a reports/build.log
+      - name: Stop the disposable simulator
+        if: always()
+        timeout-minutes: 2
+        run: python3 scripts/simctl.py shutdown all || echo "::warning::Simulator shutdown unavailable"
       - name: Report diagnostics on the GitHub check
         if: always()
         shell: bash

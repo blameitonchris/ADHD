@@ -8,8 +8,8 @@ stage=${1:-all}
 app="$PWD/ios/DerivedData/Build/Products/Debug-iphonesimulator/App.app"
 if [[ $stage == all || $stage == inventory ]]; then
 echo "::notice::$(uname -m) $(xcodebuild -version | tr '\n' ' ') $(swift --version | tr '\n' ' ')"
-xcrun simctl list runtimes
-xcrun simctl list devices available -j > reports/devices.json
+python3 scripts/simctl.py list runtimes
+python3 scripts/simctl.py list devices available -j > reports/devices.json
 node -e 'for(const [os, devices] of Object.entries(require("./reports/devices.json").devices)){const names=devices.filter(x=>x.name.startsWith("iPhone")).map(x=>x.name);if(names.length)console.log("::notice::"+os+" "+names.join(", "))}'
 fi
 if [[ $stage == all ]]; then
@@ -43,10 +43,10 @@ if [[ -z "$phone" ]]; then echo "::error::No available iPhone simulator"; exit 2
 echo "::notice::Selected $phone"
 fi
 if [[ $stage == all || $stage == boot ]]; then
-xcrun simctl boot "$phone" || xcrun simctl list devices booted | grep -F "$phone"
+python3 scripts/simctl.py boot "$phone" || python3 scripts/simctl.py list devices booted | grep -F "$phone"
 # Check simulator services directly even if a system data migrator reports an error.
 for attempt in {1..45}; do
-  if xcrun simctl listapps "$phone" 2>/dev/null | grep -F com.apple.Preferences >/dev/null; then
+  if python3 scripts/simctl.py listapps "$phone" 2>/dev/null | grep -F com.apple.Preferences >/dev/null; then
     echo "::notice::Simulator app service ready"
     exit_status=0
     break
@@ -59,26 +59,27 @@ if [[ $stage == all || $stage == test ]]; then
 mkdir -p ios/DerivedData
 sdk=$(xcrun --sdk iphonesimulator --show-sdk-path)
 xcrun --sdk iphonesimulator swiftc -sdk "$sdk" -target arm64-apple-ios16.0-simulator ios/App/Shared.swift ios/Tests/main.swift -o "$PWD/ios/DerivedData/DayChecks"
-xcrun simctl spawn "$phone" "$PWD/ios/DerivedData/DayChecks" | tee reports/checks.txt
+python3 scripts/simctl.py spawn "$phone" "$PWD/ios/DerivedData/DayChecks" | tee reports/checks.txt
 echo "::notice::$(tr '\n' ' ' < reports/checks.txt)"
 fi
 if [[ $stage == all || $stage == launch ]]; then
 echo "::notice::Beginning fresh simulator install"
-xcrun simctl install "$phone" "$app"
+python3 scripts/simctl.py install "$phone" "$app"
 echo "::notice::Installed app. Starting smoke test"
 bundle=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")
-xcrun simctl launch "$phone" "$bundle"
+python3 scripts/simctl.py launch "$phone" "$bundle"
 sleep 8
-xcrun simctl io "$phone" screenshot reports/launch.png
-xcrun simctl spawn "$phone" launchctl list | grep -F "$bundle" | awk '$1 ~ /^[0-9]+$/ {print; ok=1} END{exit !ok}'
+python3 scripts/simctl.py io "$phone" screenshot reports/launch.png || echo "::warning::Launch screenshot unavailable"
+python3 scripts/simctl.py spawn "$phone" launchctl list | grep -F "$bundle" | awk '$1 ~ /^[0-9]+$/ {print; ok=1} END{exit !ok}'
 echo "::notice::Simulator process survived launch" | tee reports/smoke.txt
 fi
 if [[ $stage =~ ^(create|edit|verify)$ ]]; then
   phase=$stage
   bundle=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")
-  container=$(xcrun simctl get_app_container "$phone" "$bundle" data)
+  container=$(python3 scripts/simctl.py get_app_container "$phone" "$bundle" data)
+  if [[ -e "$container/tmp/$phase.txt" ]]; then echo "::error::Unexpected prior test state"; exit 1; fi
   echo "::notice::Starting shopping $phase"
-  SIMCTL_CHILD_DIRECTION_SHOP_TEST="$phase" xcrun simctl launch --terminate-running-process "$phone" "$bundle"
+  SIMCTL_CHILD_DIRECTION_SHOP_TEST="$phase" python3 scripts/simctl.py launch --terminate-running-process "$phone" "$bundle"
   file="$container/tmp/$phase.txt"
   for i in {1..90}; do [[ -s "$file" ]] && break; sleep 1; done
   if [[ ! -s "$file" ]]; then
@@ -87,7 +88,7 @@ if [[ $stage =~ ^(create|edit|verify)$ ]]; then
     head -c 600 "$file" | tee -a reports/shopping.txt
     echo
   fi
-  xcrun simctl io "$phone" screenshot "reports/$phase.png"
   grep -q "^PASS $phase seven items" "$file"
   echo "::notice::$(head -c 200 "$file")"
+  python3 scripts/simctl.py io "$phone" screenshot "reports/$phase.png" || echo "::warning::Screenshot unavailable for $phase"
 fi
