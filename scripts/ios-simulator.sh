@@ -33,14 +33,24 @@ echo "::notice::Compiled App and embedded DirectionWidgets binaries"
 fi
 if [[ $stage == all || $stage == boot || $stage == test || $stage == launch ]]; then
 phone=$(node -e 'const d=require("./reports/devices.json").devices
-for(const k of Object.keys(d).filter(k=>k.includes(".iOS-")).sort((a,b)=>b.localeCompare(a,"en",{numeric:true}))){
-const p=d[k].find(x=>x.isAvailable&&x.name.startsWith("iPhone"))
-if(p){console.log(p.udid);break}}')
+const list=Object.keys(d).filter(k=>/\.iOS-\d+-\d+$/.test(k)).sort((a,b)=>a.localeCompare(b,"en",{numeric:true})).flatMap(k=>d[k].filter(x=>x.isAvailable&&x.name.startsWith("iPhone")).map(x=>({...x,os:k})))
+const p=list.find(x=>x.name==="iPhone 17")||list[0]
+if(p){console.error("::notice::Selected "+p.name+" "+p.os);console.log(p.udid)}')
 if [[ -z "$phone" ]]; then echo "::error::No available iPhone simulator"; exit 2; fi
 echo "::notice::Selected $phone"
 fi
 if [[ $stage == all || $stage == boot ]]; then
-xcrun simctl bootstatus "$phone" -b
+xcrun simctl boot "$phone" || xcrun simctl list devices booted | grep -F "$phone"
+# Check simulator services directly even if a system data migrator reports an error.
+for attempt in {1..45}; do
+  if xcrun simctl listapps "$phone" 2>/dev/null | grep -F com.apple.Preferences >/dev/null; then
+    echo "::notice::Simulator app service ready"
+    exit_status=0
+    break
+  fi
+  sleep 3
+done
+test "${exit_status:-1}" = 0
 fi
 if [[ $stage == all || $stage == test ]]; then
 mkdir -p ios/DerivedData
