@@ -678,6 +678,36 @@ const connections: Record<string, string> = {
 for (const c of chapters)
   if (connections[c.id])
     c.steps[0].more = [c.steps[0].more, connections[c.id]].filter(Boolean).join(' ')
+export const search8:Record<string,string>={
+ 'check-product01':'How do I check off groceries? shopping checklist',
+ pins8:'Where are my favorite tools? My Favorites',
+ return8:"I haven't used the app in a while. Help me restart my day.",
+ feedback8:'How do I report a bug? Report a Problem',
+ calendar8:'Connect Apple Calendar.',
+ sync8:'Why are my tasks not syncing? How do I use ADHD on multiple devices?',
+ safety:'Did my changes save? Safety Net'
+}
+const polished=[
+ plan('reopen','Open your store lists','In Planner → Smart Errand Bundling, choose a saved trip. Find Walmart and its checklist. Each practice step uses a fresh example.','shops'),
+ plan('check-product01','Check off groceries','Tap Paper towels. The checkmark and line through the name show it’s collected. Tap again to undo. Watch the total above the stores. In a real trip, wait for Saved successfully, then reopen it in Saved outings.','list'),
+ settings('pins8','Choose My Favorites','In Settings → Help & Support, open My Favorites. Remove a tool with ×, pin a replacement and use the arrows to reorder. Save, then tap a shortcut on Today. Show Me Around still lists all tools.'),
+ settings('return8','Come back gently','After three days away, review what still matters. Open an earlier task to reschedule it, or choose a lighter plan and pick two priorities. Dismiss or continue normally to leave the plan alone.'),
+ settings('feedback8','Report a Problem','Choose a category, describe what happened and check the preview. Technical details are optional. Copy, save or share only when ready. Practice stays private.'),
+ settings('calendar8','Read-only Apple Calendar',iphone?'Choose Connect Apple Calendar and allow full access to read events. Select calendars. Busy times appear in Planner. Disconnect here or deny access to keep planning locally.':'The native iPhone build can request full calendar access to read selected calendars. Busy times appear in Planner. Deny access or disconnect to plan locally. On the web use calendar export.'),
+ settings('sync8','Understand Sync & Devices','Saves stay on this device. Cloud transfers and conflict checks are unavailable. Back up both libraries before importing. Import replaces the destination, so keep both copies if changes differ.'),
+ settings('safety','Check the last save','In Settings → Privacy & backups, open The Safety Net. Wait for pending writes. If a warning appears, keep the page open and export a copy before reloading.'),
+ settings('phone','Check your iPhone setup',iphone?'Use iPhone Features & Permissions to review access. Verify delivery on your own device. Simulator checks cannot confirm arrivals or Lock Screen behavior.':'Safari and the native iPhone app have separate libraries. Reopen the same browser or Home Screen icon. Export a backup before switching. Physical iPhone checks are pending.')
+]
+chapters.push({id:'polished',name:'Stage 8 — The Polished Companion',steps:polished},
+{id:'own',name:'Make ADHD Your Own',steps:[
+ settings('pins8','Pin your shopping shortcut','In My Favorites, keep Smart Errand Bundling and move it up. Save favorites. In your own library, open it from Today and choose a saved trip.'),
+ plan('check-product01','Pick up the groceries','Check Paper towels at Walmart. In your real trip, wait for the save confirmation before leaving for the next stop.','list'),
+ plan('Week','Check the time you have','Choose Week in Planner. Review the next fixed commitment before planning another stop. On connected iPhones, selected Apple appointments can also block time.'),
+ settings('return8','Return to a lighter day','After time away, open Gentle Comeback. Review the earlier example task. Choose Make a lighter plan to see options for today.'),
+ plan('whatif','Find time for one stop','Use What-If Machine to compare openings for a 20-minute stop. Review the result before changing your own day.'),
+ settings('safety','Leave with a saved plan','In The Safety Net, check for local save warnings. For a move to another device, verify the backup in Files. Practice leaves your plans unchanged.')
+]})
+
 export const quick = [
   chapters[0].steps[0],
   chapters[1].steps[1],

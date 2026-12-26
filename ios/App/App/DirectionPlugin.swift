@@ -60,7 +60,9 @@ final class DirectionPlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManagerDeleg
     private var pending: CAPPluginCall?
     private var locating = false
 
+    @objc private func calendarChanged() { notifyListeners("calendarChanged", data: [:]) }
     override func load() {
+        NotificationCenter.default.addObserver(self, selector: #selector(calendarChanged), name: .EKEventStoreChanged, object: nil)
         bridge?.notificationRouter.localNotificationHandler = self
         for name in [UIApplication.didBecomeActiveNotification, UIApplication.significantTimeChangeNotification,
                      NSNotification.Name.NSSystemTimeZoneDidChange] {

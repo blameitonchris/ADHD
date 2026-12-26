@@ -1,3 +1,4 @@
+import {busyFor} from './calendar'
 import type { Data, Item } from './model'
 import { dayOf, shift, monday, localDate } from './time'
 import { onDay, occurrence, openItem, starts, ends } from './schedule'
@@ -44,7 +45,7 @@ export function budget(d: Data, day: string) {
   const start = +localDate(day, wake),
     end = +localDate(sleep <= wake ? shift(day, 1) : day, sleep)
   const items = [-1, 0, 1]
-    .flatMap((n) => onDay(d, shift(day, n)))
+    .flatMap((n) => [...onDay(d, shift(day, n)), ...busyFor(d, shift(day, n))])
     .filter((i) => i.status !== 'Skipped' && i.status !== 'Postponed')
   const timed = items.filter((i) => i.task.time && starts(i) < end && ends(i) > start)
   const anytime = items.filter((i) => !i.task.time && i.task.day === day)

@@ -1,7 +1,7 @@
 import { iphone } from '../core/device'
 import { DestinationEditor } from './IPhone'
 import { Talk } from './Talk'
-import { appleSearch, talkSearch, glanceSearch } from './chapters'
+import { search8, appleSearch, talkSearch, glanceSearch } from './chapters'
 import { sampleDay, SevenPractice } from './SevenPractice'
 import { dinnerData } from './practiceData'
 import { Sheet } from './context'
@@ -131,6 +131,7 @@ export function Learn() {
         ].some((x) => x.includes(query))) ||
       [
         ...(tools.find((t) => t[0] === s.target)?.slice(3) ?? []),
+        search8[s.target],
         s.title,
         s.copy,
         s.page,
@@ -142,6 +143,7 @@ export function Learn() {
         .includes(query),
   )
   function open(s: Step) {
+    if (s.target==='check-product01'&&!d.journey.disabled.includes('errands'))return show(<Errands/>)
     if (s.target === 'talk' || s.panel === 'talk7' || s.panel === 'review7') return show(<Talk />)
     if (s.panel === 'privacy7') return go('Settings')
     if (s.target === 'glance' || s.panel === 'view7') return go('At a Glance')

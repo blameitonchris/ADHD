@@ -445,7 +445,7 @@ export function Budget({ day }: { day: string }) {
                     : 'Your waking hours are fully scheduled.'}
                 </p>
               ) : items.length ? (
-                items.map((x) => (
+                items.map((x) => x.source==='calendar'?<p key={x.key}>Apple Calendar · {x.task.time} · {duration(x.task.minutes)}</p>:(
                   <button className="row" key={x.key} onClick={() => show(<Details item={x} />)}>
                     <Summary item={x} />
                   </button>

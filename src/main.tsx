@@ -1,9 +1,13 @@
+import {useCalendarRefresh} from './ui/Calendar'
 import {iphone} from './core/device'
 import {AppleEvents} from './ui/IPhone'
 import { Glance } from './ui/Glance'
 import { useEffect, useState } from 'react'
 import { useGuide } from './ui/useGuide'
-import { Tour, Learn } from './ui/Learn'
+import { lazy, Suspense } from 'react'
+import {useReturn,WelcomeBack} from './ui/Comeback'
+const Learn=lazy(()=>import('./ui/Learn').then(m=>({default:m.Learn})))
+const Tour=lazy(()=>import('./ui/Learn').then(m=>({default:m.Tour})))
 import { Compass } from 'lucide-react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -21,7 +25,7 @@ import { Today } from './ui/Today'
 import { Planner } from './ui/Planner'
 import { Focus, TimerPrompt, ActiveBar } from './ui/Focus'
 import { Journal } from './ui/Journal'
-import { Insights } from './ui/Insights'
+const Insights=lazy(()=>import('./ui/Insights').then(m=>({default:m.Insights})))
 import { Settings, Inbox, Welcome } from './ui/Settings'
 import { enableAudio } from './core/reminders'
 import './style.css'
@@ -37,8 +41,10 @@ const icons = {
   Settings: Cog,
 }
 function App() {
+  useCalendarRefresh()
   const { page, go, d, show, tour } = useApp()
   const { step } = useGuide()
+  const comeback=useReturn()
   const [invite, setInvite] = useState(() => {
     if (d.prefs.setup || d.tour6 || d.learn) return false
     try {
@@ -118,6 +124,7 @@ function App() {
       {iphone&&<AppleEvents/>}
       <ActiveBar />
       <main inert={tour >= 0} className="wrap" id="main" tabIndex={-1}>
+        {page==='Today'&&tour<0&&comeback.offer&&<WelcomeBack dismiss={comeback.dismiss}/>}
         {page === 'Planner' && tour >= 0 && step.panel === 'projects' ? (
           <Planner previewProjects />
         ) : (
@@ -137,7 +144,7 @@ function App() {
 }
 createRoot(document.getElementById('root')!).render(
   <Provider>
-    <App />
+    <Suspense fallback={<p role="status">Opening your planner…</p>}><App /></Suspense>
   </Provider>,
 )
 if (!iphone && 'serviceWorker' in navigator && import.meta.env.PROD) {

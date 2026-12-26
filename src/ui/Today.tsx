@@ -1,3 +1,4 @@
+import {Pins} from './Favorites'
 import { BackupNudge } from './Proactive'
 import { Discovery } from './Discover'
 import { Tools } from './Intelligence'
@@ -312,6 +313,7 @@ export function Today() {
         </div>
       </div>
       <BackupNudge />
+      <Pins/>
       <div className="dashboard">
         <div className="feature">
           <Hero

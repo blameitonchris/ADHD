@@ -145,7 +145,12 @@ const project = z
   })
   .refine((p) => !p.target || p.target >= p.start)
 export type Project = z.infer<typeof project>
+export const favorites = ['Talk It Out','Smart Errand Bundling','Focus Rescue','At a Glance','Brain Dump','Friction Detective','What-If Machine','Mission Ready','Help Me Decide','Body Double','Simplify My Day','Time budget','My Life','My Journey'] as const
+export type Favorite=typeof favorites[number]
 const prefs = z.object({
+  favorites: z.array(z.enum(favorites)).max(3).refine(v=>new Set(v).size===v.length).optional(),
+  hideFavorites:z.boolean().optional(),
+  comebackDays:z.union([z.literal(0),z.literal(3),z.literal(7),z.literal(14)]).optional(),
   widgetTimeOnly:z.boolean().optional(),
   liveNames:z.boolean().optional(),
   widgetShare:z.boolean().optional(),

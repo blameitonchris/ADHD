@@ -1,3 +1,4 @@
+import {CalendarRows} from './Calendar'
 import { iphone } from '../core/device'
 import { ExplainDay } from './AppleHelp'
 import { TalkButton } from './Talk'
@@ -39,7 +40,7 @@ export function Planner({ previewProjects = false }: { previewProjects?: boolean
         <Heading title="Planner" subtitle="Make time for what matters.">
           <Add action={() => show(<Editor day={day} />)} />
         </Heading>
-        <div className="plannerTools">
+        <div className="plannerTools" role="group" aria-label="Planning tools">
           <TalkButton />
           <LifeLink />
           <JourneyLink tool="errands" />
@@ -104,6 +105,7 @@ export function Planner({ previewProjects = false }: { previewProjects?: boolean
                 <button className="columnTitle" onClick={() => select(s)}>
                   {dateLabel(s)} <ChevronRight />
                 </button>
+                {iphone && <CalendarRows day={s}/>}
                 {onDay(d, s).map((i) => (
                   <button
                     key={i.key}
@@ -139,6 +141,7 @@ export function Planner({ previewProjects = false }: { previewProjects?: boolean
         )}
       </section>
       <div className="dayDetail">
+        {iphone && <CalendarRows day={day}/> }
         <Timeline rows={onDay(d, day)} day={day} />
       </div>
     </>

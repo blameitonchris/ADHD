@@ -268,7 +268,7 @@ export function ProjectForm({ project, seed = '' }: { project?: Project; seed?: 
     </Sheet>
   )
 }
-function ProjectDetail({ id }: { id: string }) {
+export function ProjectDetail({ id }: { id: string }) {
   const { d, show, save, start } = useApp()
   const p = d.projects.find((x) => x.id === id)!
   const [minutes, set] = useState(25)

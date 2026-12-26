@@ -15,7 +15,7 @@ for (const width of [320, 390, 1024]) {
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     await page.locator('.learnLinks').getByRole('button', {name:"What's New"}).click()
-    await page.getByRole('button',{name:/See Stage 7/}).click()
+    await page.getByRole('combobox',{name:'Stage',exact:true}).selectOption('7')
     const cards = page.locator('.directory .discovery')
     await expect(cards).toHaveCount(2)
     for(const card of await cards.all()) {

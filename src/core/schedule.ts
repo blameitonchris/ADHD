@@ -1,3 +1,4 @@
+import {busyFor} from './calendar'
 import {
   newLife,
   newJourney,
@@ -170,7 +171,7 @@ export function overlaps(d: Data, t: Task, key?: string) {
   if (!t.time) return []
   const start = +localDate(t.day, t.time)
   return [-1, 0, 1]
-    .flatMap((delta) => onDay(d, shift(t.day, delta)))
+    .flatMap((delta) => [...onDay(d, shift(t.day, delta)), ...busyFor(d, shift(t.day, delta))])
     .filter(
       (i) =>
         i.key !== key &&
@@ -257,7 +258,7 @@ export function replan(
   const today = dayOf(now)
   const locked = (i: Item) => i.task.fixed || i.key === d.timer?.key
   const busy = [-1, 0, 1]
-    .flatMap((n) => onDay(d, shift(today, n)))
+    .flatMap((n) => [...onDay(d, shift(today, n)), ...busyFor(d, shift(today, n))])
     .filter((i) => openItem(i) && i.task.time && locked(i))
     .sort((a, b) => starts(a) - starts(b))
   let cursor = +localDate(today, wall(nowMinute(now))) + (now.getSeconds() ? 60000 : 0)

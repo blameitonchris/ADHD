@@ -1,3 +1,4 @@
+import {Panel8} from './Polished'
 import { PermissionCenter, DestinationEditor } from './IPhone'
 import { sampleDay, SevenPractice } from './SevenPractice'
 import { dinnerData } from './practiceData'
@@ -8,7 +9,7 @@ import { C, Sheet, useApp } from './context'
 import type { Step } from './chapters'
 import { example, stores } from './practiceData'
 import { agenda, initial } from '../core/schedule'
-import { blank, type Data } from '../core/model'
+import { newSeries, blank, type Data } from '../core/model'
 import { dayOf } from '../core/time'
 import { Actions, Budget, Rescue, Momentum, Thoughts, Reflection } from './Everyday'
 import { Decide, Simplify, Book } from './Intelligence'
@@ -67,6 +68,7 @@ function Destination({ step }: { step: Step }) {
   }
   if (step.panel?.endsWith('7') || ['talk', 'glance'].includes(step.target))
     return <SevenPractice step={step} />
+  if(['pins8','return8','feedback8','calendar8','sync8'].includes(step.target))return <Panel8 tool={step.target}/>
   switch (step.target) {
     case 'supply':
       return <StagePanel tool="stuck" subject="dinner" supplyExample />
@@ -232,7 +234,12 @@ export function PracticeSession({ step, exit }: { step: Step; exit: () => void }
       ? sampleDay()
       : step.panel === 'dinner'
         ? dinnerData(step.target === 'checkReady', step.target === 'whatif')
-        : practiceData(),
+        : (()=>{const data=practiceData()
+        if(step.target==='return8'){
+          const yesterday=new Date(); yesterday.setDate(yesterday.getDate()-1)
+          data.series.push(newSeries({...blank(dayOf(yesterday)),title:'Return library books'}), newSeries({...blank(dayOf()),title:'Plan dinner'}),newSeries({...blank(dayOf()),title:'Call a friend'}))
+        }
+        return data})(),
   )
   const [panel, show] = useState<ReactNode>(null)
   const [status, tell] = useState('Try it here. Nothing goes into your library.')

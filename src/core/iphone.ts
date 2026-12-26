@@ -123,6 +123,7 @@ export function requests(d: Data, now: number, access: Access) {
   return [...active, ...times.slice(0, 60 - active.length)]
 }
 
+import {eventsFor} from './calendar'
 export function summary(d: Data, now: number) {
   const p = d.prefs,
     t = d.timer,
@@ -145,7 +146,7 @@ export function summary(d: Data, now: number) {
     timeOnly: timeOnly || undefined,
     current: current && p.widgetNames && !timeOnly ? current.task.title.slice(0, 70) : undefined,
     currentEnd: current ? ends(current) : undefined,
-    fixed: fixed ? starts(fixed) : undefined,
+    fixed: [fixed ? starts(fixed) : undefined, share ? eventsFor(d,dayOf(new Date(now))).find(x=>x.busy && x.start>now)?.start : undefined].filter((x):x is number=>x!==undefined).sort((a,b)=>a-b)[0],
     start: active && p.liveFocus && t.running !== null ? t.running - t.bank : undefined,
     activityTitle: active && p.liveFocus && p.liveNames ? t.title.slice(0, 70) : undefined,
     next: upcoming ? starts(upcoming) : undefined,

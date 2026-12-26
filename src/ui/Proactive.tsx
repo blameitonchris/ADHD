@@ -1,3 +1,5 @@
+import {Panel8} from './Polished'
+import {CalendarRows} from './Calendar'
 import { AppleHelp } from './AppleHelp'
 import { iphone } from '../core/device'
 import { estimate } from '../core/everyday'
@@ -721,6 +723,7 @@ function Ready({ subject }: { subject: string }) {
   const valid = l.steps.length > 0 && l.steps.every((x) => x.name.trim())
   return (
     <Sheet title="Mission Ready">
+      {iphone && <CalendarRows day={item?.task.day??dayOf()} privateView/>}
       {iphone && (
         <small>
           For scheduled outings, enable preparation reminders here. Use Planner → Smart Errand Bundling →
@@ -950,7 +953,7 @@ export function BackupNudge() {
   ) : null
 }
 function Safety() {
-  const { s, update, confirmed, storageError, status, d, go, returnToTour } = useStage()
+  const { show, s, update, confirmed, storageError, status, d, go, returnToTour } = useStage()
   const [persist, set] = useState('Unavailable'),
     [online, signal] = useState(navigator.onLine)
   useEffect(() => {
@@ -1000,6 +1003,8 @@ function Safety() {
           {persist} · No automatic sync
         </small>
       </article>
+      <button className="outline" onClick={()=>show(<Panel8 tool="feedback8"/>)}>Report a Problem</button>
+      <button className="outline" onClick={()=>show(<Panel8 tool="sync8"/>)}>Sync &amp; Devices</button>
       <h3>{!last || Date.now() - last > 30 * 86400000 ? 'Backup recommended' : 'Backup history'}</h3>
       <p>
         {iphone ? 'Last completed share action' : 'Last download requested here'} ·{' '}

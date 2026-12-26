@@ -1,3 +1,4 @@
+import {busyFor} from './calendar'
 import { z } from 'zod'
 import type { Data, Item } from './model'
 import { starts, ends, onDay, openItem } from './schedule'
@@ -69,7 +70,7 @@ export function windowsFor(
   const sleep = d.prefs.sleep ?? '23:00'
   const stop = +localDate(sleep === '00:00' ? next : day, sleep)
   const busy = [-1, 0, 1]
-    .flatMap((n) => onDay(d, shift(day, n)))
+    .flatMap((n) => [...onDay(d, shift(day, n)), ...busyFor(d, shift(day, n))])
     .filter((i) => openItem(i) && i.task.time && i.key !== omit?.key)
     .map((i) => ({ i, a: starts(i) - (prep(i) + gap) * 60000, b: ends(i) + gap * 60000 }))
     .filter((x) => x.b > start && x.a < stop)

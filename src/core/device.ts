@@ -1,8 +1,10 @@
+import type {CalendarOptions,CalendarResult} from './calendar'
 import type { PluginListenerHandle } from '@capacitor/core'
 import { summary, requests, type Access, type Point, type NativeRequest } from './iphone'
 import type { Data } from './model'
 export const iphone = import.meta.env?.MODE === 'iphone'
 type Bridge = {
+  calendar(input:CalendarOptions):Promise<CalendarResult>
   suggest(input: { text: string; mode: string }): Promise<{ text: string }>
   protect(input: { enabled: boolean }): Promise<void>
   companion(input: ReturnType<typeof summary>): Promise<{ message: string }>
@@ -20,6 +22,7 @@ export function device() {
   return (native ??= import('@capacitor/core').then(({ Capacitor, registerPlugin }) => {
     if (Capacitor.getPlatform() !== 'ios') throw Error('iPhone bridge unavailable.')
     const {
+      calendar,
       suggest,
       protect,
       companion,
@@ -32,6 +35,7 @@ export function device() {
       addListener,
     } = registerPlugin<Bridge>('Direction')
     return {
+      calendar,
       suggest,
       protect,
       companion,

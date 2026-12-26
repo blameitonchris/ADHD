@@ -1,8 +1,9 @@
+import {CalendarRows} from './Calendar'
 import {iphone} from "../core/device"
 import { Eye, Settings2, Pause, Play } from 'lucide-react'
 import { agenda, ends, starts, onDay, openItem } from '../core/schedule'
 import { nextFixed } from '../core/everyday'
-import { clock, dateLabel, digital, shift } from '../core/time'
+import { dayOf, clock, dateLabel, digital, shift } from '../core/time'
 import { remaining, pause, resume } from '../core/timer'
 import { type Item } from '../core/model'
 import { Toggle } from './common'
@@ -120,6 +121,7 @@ export function Glance() {
           <Settings2 />
         </button>
       </div>
+      {iphone && p.next && <CalendarRows day={dayOf()} privateView/>}
       <section className="now7 stack" data-guide="current7">
         <strong>
           {t

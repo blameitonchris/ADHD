@@ -1,3 +1,4 @@
+import {localLibraries} from '../core/calendar'
 import {reconcile,iphone} from '../core/device'
 import { themeAt, nextSwitch } from '../core/appearance'
 import {
@@ -165,6 +166,7 @@ export function Provider({ children }: { children: ReactNode }) {
   useEffect(() => {
     load()
       .then((s) => {
+        localLibraries.add(s.data)
         latest.current = s.data
         revision.current = s.revision
         reconcile(s.data,true)
@@ -245,6 +247,7 @@ export function Provider({ children }: { children: ReactNode }) {
   function save(patch: Partial<Data>, afterCommit?: () => void, deliverAfterSave?: () => void) {
     if (blocked.current) return
     const next = { ...latest.current!, ...patch }
+    localLibraries.add(next)
     latest.current = next
     if (patch.timer !== undefined) setNow(Date.now())
     writing.current = true

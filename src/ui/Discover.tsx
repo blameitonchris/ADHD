@@ -1,5 +1,9 @@
 import { iphone } from '../core/device'
 import { Talk } from './Talk'
+import {Panel8} from './Polished'
+import {Errands} from './Journey'
+import {search8} from './chapters'
+import {Star,Leaf,MessageSquare,CalendarDays,CloudOff,ShoppingBag} from 'lucide-react'
 import { Mic, Eye, Sparkles } from 'lucide-react'
 import { appleSearch, chapters, talkSearch, glanceSearch } from './chapters'
 import { tools, StagePanel } from './Proactive'
@@ -150,6 +154,7 @@ const stages: [number, string][] = [
   [5, 'The Personal Journey'],
   [6, 'The Proactive Companion'],
   [7, 'The Everyday Companion'],
+  [8, 'The Polished Companion'],
 ]
 stages.sort(([a], [b]) => b - a)
 const latestStage = stages[0][0]
@@ -161,6 +166,20 @@ export function Finder() {
     [stage, set] = useState(''),
     [category, filter] = useState('')
   const catalog = [
+    ...([
+      ['pins8','My Favorites',Star,'Personalization','Keep up to three tools within reach on Today.','Remove a pin, choose a tool, then reorder it with the arrows.'],
+      ['return8','Gentle Comeback',Leaf,'Planning','Review what matters after time away.','Choose a return interval or switch it off. Try a lighter plan without moving appointments.'],
+      ['feedback8','Report a Problem',MessageSquare,'Support','Preview and share feedback on your terms.','Include technical details only if you want. Nothing sends automatically.'],
+      ['calendar8','Apple Calendar',CalendarDays,'Planning',iphone?'Read selected calendars with permission. Device testing pending.':'Native iPhone preview only. Calendar reading is unavailable on the web.','Choose calendars after granting access. Appointments stay read-only.'],
+      ['sync8','Sync & Devices',CloudOff,'Support','Review local storage and transfer options. Cloud sync is unavailable.','Back up both devices. Importing a file replaces the destination library.'],
+      ['check-product01','Smarter Shopping Checklists',ShoppingBag,'Shopping','Check off groceries and see how many are left.','Open a saved outing and tap an item to check or undo it.'],
+    ] as const).map(([key,name,Icon,group,purpose,example])=>({
+       key,name,Icon,group,purpose,example,alias:search8[key],stage:8,
+       where:key==='check-product01'?'Planner → Smart Errand Bundling → Saved outings':'Settings → Help & Support',
+       hidden:key==='check-product01'&&d.journey.disabled.includes('errands'),
+       open:()=>show(key==='check-product01'?<Errands/>:<Panel8 tool={key}/>)
+    })),
+
     ...tools.map(([key, name, Icon, purpose, alias, example]) => ({
       key,
       name,
@@ -280,7 +299,7 @@ export function Finder() {
       normalize(q)
         .split(' ')
         .every((word) =>
-          normalize([x.name, x.alias, x.purpose, x.example, x.group, x.where].join(' ')).includes(
+          normalize([x.name, x.alias, x.key==='safety'?search8.safety:'', x.purpose, x.example, x.group, x.where].join(' ')).includes(
             word,
           ),
         ),
@@ -429,8 +448,9 @@ export function Finder() {
                       <summary>How it works</summary>
                       {stage < 6 && alias && <small>{alias}</small>}
                       <p>{example}</p>
+                      {stage===8 && key!=='calendar8'&&<small>Web and iPhone · Local tools</small>}
                       <small>
-                        {hidden
+                        {stage===8?(hidden?'Hidden · Settings → My Journey':where):hidden
                           ? 'Hidden · Settings → ' +
                             ['Companion tools', 'My Life', 'My Journey', 'Proactive Companion'][
                               stage - 3
@@ -443,7 +463,7 @@ export function Finder() {
                         <button
                           className="link"
                           onClick={() =>
-                            stage === 7
+                            stage === 8 ? start('polished',chapters.find(c=>c.id==='polished')!.steps.findIndex(s=>s.target===key),true) : stage === 7
                               ? start(key, 0, true)
                               : stage === 6
                                 ? start(
@@ -459,7 +479,7 @@ export function Finder() {
                       )}
                     </details>
                     <button className="outline" onClick={hidden ? () => go('Settings') : open}>
-                      {hidden ? 'Open Settings' : 'Try it'}
+                      {hidden ? 'Open Settings' : key==='calendar8'&&!iphone?'View requirements':'Try it'}
                     </button>
                   </article>
                 ),

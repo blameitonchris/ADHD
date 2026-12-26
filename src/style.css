@@ -3396,3 +3396,32 @@ dialog.tourPanel[open] {
   width: 100%;
   margin-top: 6px;
 }
+.pins8 {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+.pins8 .link { color: var(--amber); }
+.pins8 .outline {
+  padding: 6px 10px;
+  font-size: .91rem;
+  flex: 1;
+  text-wrap: balance;
+}
+.pinRow { gap: 4px; }
+.pinRow strong { min-width: 0; }
+.pinRow button { flex: none; min-width: 44px; }
+.calendarEvent {
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--sage);
+  border-inline-start: 3px solid var(--amber);
+  overflow-wrap: anywhere;
+  font-size: .88rem;
+}
+@media (max-width: 650px) {
+  .pins8 .link { width: 100%; justify-content: start; }
+  .pins8 .outline { min-width: 7rem; }
+}

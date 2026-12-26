@@ -1,3 +1,4 @@
+import {Help8} from './Polished'
 import {iphone} from '../core/device'
 import {PermissionCenter} from './IPhone'
 import { GlanceSettings } from './Glance'
@@ -607,6 +608,7 @@ export function Settings() {
               </p>
             </details>
           </section>}
+          <Help8/>
           <EverydaySettings />
           <ToolSettings />
           <button className="outline" onClick={() => show(<GlanceSettings />)}>

@@ -1,10 +1,16 @@
+import {track,type Ledger} from './changes'
 import {iphone,exportFile} from './device'
 import { openDB } from 'idb'
 import { schema, type Data, uid } from './model'
 import { initial, onDay, openItem } from './schedule'
 import { dayOf } from './time'
 
-type Snapshot = { data: Data; revision: string }
+type Snapshot = { data: Data; revision: string; ledger?: Ledger }
+let committed: Snapshot | undefined
+export function localStats(){
+ const rows=committed?.ledger?.records??[]
+ return {tracked:rows.length,deleted:rows.filter(x=>x.deleted).length}
+}
 let connection: ReturnType<typeof openDB> | undefined
 const open = () =>
   (connection ??= openDB('all-days-have-direction', 1, {
@@ -46,10 +52,12 @@ export async function load(): Promise<Snapshot> {
     await tx.done
     if (!saved || typeof saved.revision !== 'string' || !saved.revision)
       throw new Error('Invalid snapshot')
-    return { ...saved, data: upgrade(saved.data) }
+    committed = { ...saved, data: upgrade(saved.data) }
+    return committed
   }
   const snapshot = { data: initial(!iphone), revision: uid() }
   await Promise.all([tx.store.add(snapshot, 'snapshot'), tx.done])
+  committed = snapshot
   return snapshot
 }
 export class Conflict extends Error {}
@@ -60,7 +68,7 @@ export async function matchingRevision(data: Data) {
   const db = await open()
   const current: Snapshot | undefined = await db.get('local', 'snapshot')
   if (!current || typeof current.revision !== 'string' || !current.revision) return
-  if (JSON.stringify(current.data) === JSON.stringify(schema.parse(data))) return current.revision
+  if (JSON.stringify(current.data) === JSON.stringify(schema.parse(data))) {committed=current;return current.revision}
 }
 
 function beginWrite(db: Awaited<ReturnType<typeof open>>) {
@@ -74,6 +82,10 @@ function beginWrite(db: Awaited<ReturnType<typeof open>>) {
 }
 export async function persist(data: Data, revision: string) {
   const checked = schema.parse(data)
+  const next = uid()
+  const prior = committed?.revision===revision?committed:undefined
+  if(!prior)throw new Conflict()
+  const snapshot={data:checked,revision:next,ledger:track(prior.data,checked,prior.ledger,next)}
   const db = await open()
   const tx = beginWrite(db)
   // Consume each revision once. A second tab using the same revision hits
@@ -81,12 +93,11 @@ export async function persist(data: Data, revision: string) {
   // only a random revision ID, never a previous copy of personal records.
   // Queue both requests before yielding so navigation cannot interrupt a read
   // between checking the revision and submitting the snapshot.
-  const next = uid()
   // A synchronous exception while queuing put must not consume the revision.
   const pending: Promise<unknown>[] = [tx.done]
   try {
     pending.push(tx.store.add(true, 'used:' + revision))
-    pending.push(tx.store.put({ data: checked, revision: next }, 'snapshot'))
+    pending.push(tx.store.put(snapshot, 'snapshot'))
     tx.commit?.()
     await Promise.all(pending)
   } catch (err) {
@@ -102,6 +113,7 @@ export async function persist(data: Data, revision: string) {
     if (err instanceof DOMException && err.name === 'ConstraintError') throw new Conflict()
     throw err
   }
+  committed=snapshot
   return next
 }
 export function download(data: string | Blob, mime: string, filename: string) {
