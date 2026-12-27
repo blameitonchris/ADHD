@@ -1,0 +1,37 @@
+name: Verify public web release
+on:
+  push:
+    branches: [stage9/voice-everywhere]
+    paths: ['docs/stage9/pages.sha256']
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'blameitonchris/ADHD' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Check the public home page and all offline assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          site=https://blameitonchris.github.io/ADHD/
+          mkdir -p "$RUNNER_TEMP/public/assets"
+          cd "$RUNNER_TEMP/public"
+          manifest="$GITHUB_WORKSPACE/docs/stage9/pages.sha256"
+          for attempt in {1..10}; do
+            if curl --fail --silent --show-error --max-time 12 "$site" -o index.html && grep '  ./index.html$' "$manifest" | sha256sum --check; then
+              break
+            fi
+            sleep 8
+          done
+          while read -r digest file; do
+            [[ "$file" =~ ^\./(assets/)?[a-zA-Z0-9_-]+\.[a-zA-Z0-9]+$ ]] || exit 1
+            if [[ "$file" != ./index.html ]]; then
+              curl --fail --silent --show-error --retry 2 --max-time 12 "$site${file#./}" -o "$file"
+            fi
+          done < "$manifest"
+          sha256sum --check "$manifest"
