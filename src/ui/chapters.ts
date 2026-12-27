@@ -140,7 +140,7 @@ export const chapters = [
       plan(
         'errands',
         'Plan a shopping trip',
-        'Open Smart Errand Bundling in Planner to group stores in one outing. Use Friction Detective to add a missing ingredient to a saved grocery list. Our example uses Walmart and Big Y.',
+        'Open Smart Errand Bundling in Planner to group stores in one outing. Use Friction Detective to add a missing ingredient to a saved grocery list. Talk It Out can group items at Walmart and Big Y.',
       ),
       plan(
         'newTrip',
@@ -300,7 +300,7 @@ export const chapters = [
       journal(
         'dump',
         'Capture a thought',
-        'Open Brain Dump to catch a thought like “Ask about the keys”. Return here to sort the thought later.',
+        'Open Brain Dump to catch a thought like “Ask about the keys”. For groceries, use Review text in Talk It Out when no other capture is pending.',
       ),
       journal(
         'add',
@@ -475,7 +475,7 @@ export const chapters = [
         'Friction Detective',
         'In Quick actions, choose Help Me Get Unstuck. Pick a task and a reason. Try a suggestion or save it for your obstacle history.',
         'actions',
-        'Choose supplies to put pasta sauce on your grocery list. Return to history to edit, resolve or delete a saved obstacle.',
+        'Choose supplies to add pasta sauce to a list started in Talk It Out. Return to history to edit, resolve or delete a saved obstacle.',
       ),
       plan(
         'whatif',
@@ -489,14 +489,14 @@ export const chapters = [
         'Mission Ready',
         'Pick a timed activity. Add an appointment template. Edit steps to set minutes, enter travel and a buffer, then save. Check each item and save again.',
         undefined,
-        'Ready to go shows when to begin. Turn on a preparation reminder if you use app reminders. Confirm supplies yourself.',
+        'Ready to go shows when to begin. Turn on a preparation reminder if you use app reminders. Check your outing for supplies.',
       ),
       settings(
         'safety',
         'The Safety Net',
         'Open Privacy & backups. Check for pending saves or errors. Export a complete backup and verify it in Files. Import only after reviewing the replacement warning.',
         undefined,
-        'Offline data stays in this browser. Check the original app and drafts before clearing anything. Practice cannot download private files.',
+        'Connected Shopping reports separately from local saves. Check the original app and drafts before clearing anything. Practice cannot download private files.',
       ),
     ],
   },
@@ -629,7 +629,7 @@ if(iphone)chapters.push({id:'iphone',name:'Using ADHD on Your iPhone',steps:[
  plan('savePoint','Confirm the destination','Save only after checking the point. Tap a delivered arrival notification to open its shopping list. Re-entry can alert again.','appleStop'),
  settings('arrivalSwitch','Pause arrivals','Disable this switch to pause all regions. Quiet hours also pause them. Review saved locations here to remove one.'),
  settings('openSettings','Review permission','Check notification and location access in iPhone Settings. Microphone access is optional for recordings.'),
- today('talk','Talk It Out','Type or use keyboard dictation. Review suggestions before saving. Audio notes are separate.','actions'),
+ today('talk','Talk It Out','Type or use keyboard dictation. Review suggestions before saving. Name each store after the items you need.','actions'),
  today('glance','Always in View','At a Glance uses your saved timer and catches up when you reopen.','actions'),
  settings('export','Protect your plans','Export a private backup to Files and check it is there. Restore replaces this app’s library. There is no automatic sync.')
 ]})
@@ -647,7 +647,7 @@ if(iphone)chapters.push({id:'premium',name:'Make the Most of Your iPhone',steps:
  settings('homeWidget','Keep your Lock Screen private','Hold the Lock Screen, choose Customize and add a Direction widget if offered. Choose times only to hide the task count. Updates follow iOS refresh limits.'),
  settings('liveFocus','Follow a focus session','If Live Activities are available, enable them here. Start focus in the app. Look for the countdown when you lock your iPhone.'),
  settings('liveFocus','Dynamic Island','Compatible phones also show the timer at the top. Touch and hold to expand it. Other phones can use the Lock Screen or At a Glance.'),
- settings('shortcuts','Try Siri','Find All Days Have Direction in Shortcuts. Choose Add a task or Start focus. Check the details in the app and confirm.'),
+ settings('shortcuts','Try Siri','Find All Days Have Direction in Shortcuts. Choose Add a task, Start focus or Add Shopping Item in the native preview. Check the details in the app and confirm.'),
  settings('onDevice','Get help organizing','If Apple Intelligence is available, type a note in Talk It Out and choose Suggest steps on device. Review as tasks, edit and approve only what you want.'),
  settings('onDevice','Keep control of suggestions','Support depends on hardware, language, model download and Apple Intelligence settings. Only the selected input goes to the on-device model. Organize My Thoughts also works without it.'),
  settings('appLock','Private Access','Choose Enable planner lock. Confirm with Face ID, Touch ID or passcode if available. Return from another app to unlock. Hide widget and notification details separately.'),
@@ -689,12 +689,12 @@ export const search8:Record<string,string>={
 }
 const polished=[
  plan('reopen','Open your store lists','In Planner → Smart Errand Bundling, choose a saved trip. Find Walmart and its checklist. Each practice step uses a fresh example.','shops'),
- plan('check-product01','Check off groceries','Tap Paper towels. The checkmark and line through the name show it’s collected. Tap again to undo. Watch the total above the stores. In a real trip, wait for Saved successfully, then reopen it in Saved outings.','list'),
+ plan('check-product01','Check off groceries','Tap Paper towels. The checkmark and line through the name show it’s collected. Tap again to undo. Voice edits use this same list. In a real trip, wait for Saved successfully, then reopen it in Saved outings.','list'),
  settings('pins8','Choose My Favorites','In Settings → Help & Support, open My Favorites. Remove a tool with ×, pin a replacement and use the arrows to reorder. Save, then tap a shortcut on Today. Show Me Around still lists all tools.'),
  settings('return8','Come back gently','After three days away, review what still matters. Open an earlier task to reschedule it, or choose a lighter plan and pick two priorities. Dismiss or continue normally to leave the plan alone.'),
  settings('feedback8','Report a Problem','Choose a category, describe what happened and check the preview. Technical details are optional. Copy, save or share only when ready. Practice stays private.'),
  settings('calendar8','Read-only Apple Calendar',iphone?'Choose Connect Apple Calendar and allow full access to read events. Select calendars. Busy times appear in Planner. Disconnect here or deny access to keep planning locally.':'The native iPhone build can request full calendar access to read selected calendars. Busy times appear in Planner. Deny access or disconnect to plan locally. On the web use calendar export.'),
- settings('sync8','Understand Sync & Devices','Saves stay on this device. Cloud transfers and conflict checks are unavailable. Back up both libraries before importing. Import replaces the destination, so keep both copies if changes differ.'),
+ settings('sync8','Understand Sync & Devices','Saves stay on this device. Voice Assistants & Connections explains optional shopping sync. Service setup is pending. Back up both libraries before importing. Import replaces the destination, so keep both copies if changes differ.'),
  settings('safety','Check the last save','In Settings → Privacy & backups, open The Safety Net. Wait for pending writes. If a warning appears, keep the page open and export a copy before reloading.'),
  settings('phone','Check your iPhone setup',iphone?'Use iPhone Features & Permissions to review access. Verify delivery on your own device. Simulator checks cannot confirm arrivals or Lock Screen behavior.':'Safari and the native iPhone app have separate libraries. Reopen the same browser or Home Screen icon. Export a backup before switching. Physical iPhone checks are pending.')
 ]
@@ -706,6 +706,43 @@ chapters.push({id:'polished',name:'Stage 8 — The Polished Companion',steps:pol
  settings('return8','Return to a lighter day','After time away, open Gentle Comeback. Review the earlier example task. Choose Make a lighter plan to see options for today.'),
  plan('whatif','Find time for one stop','Use What-If Machine to compare openings for a 20-minute stop. Review the result before changing your own day.'),
  settings('safety','Leave with a saved plan','In The Safety Net, check for local save warnings. For a move to another device, verify the backup in Files. Practice leaves your plans unchanged.')
+]})
+
+export const search9:Record<string,string>={
+ voice9:'voice command guide. voice assistants & connections. shopping help',
+ siri9:'use siri with my shopping list. tell my phone to add milk. remove an item by voice. mark groceries purchased by voice.',
+ alexa9:"connect alexa. add groceries using alexa. read my grocery list aloud. why didn't my alexa item appear?",
+ connected9:'connect my shopping lists. account linking. waiting to sync. disconnect alexa',
+ groceries9:'how do i organize my grocery list? smarter talk it out. groceries. voice dictation.',
+ errands9:'move groceries to another store. create a shopping trip by voice. voice-powered errands. from kitchen to shopping trip.'
+}
+chapters.push({id:'voice',name:'Stage 9 — Voice Everywhere',steps:[
+ settings('voice9','One shopping list','In Settings → Voice Assistants & Connections, check what works here. Talk It Out works with text. The shortcuts and Alexa guides explain separate setup.'),
+ settings('groceries9','Capture groceries','In Planner → Talk It Out, type groceries or use keyboard dictation. Practice uses sample text. No audio is recorded.'),
+ settings('groceries9','Separate the items','Choose Organize My Thoughts. Check the four names against Original text. You can fix a quantity or remove a suggestion.'),
+ settings('groceries9','Choose a store','Organize the example. Type Walmart for dog food and paper towels, then Big Y for milk and eggs. Use Unsorted if you are unsure.'),
+ settings('groceries9','Review before saving','Check the preview by store. Pick a saved trip or use the same date and new trip name. Confirm only once. Practice changes are discarded.'),
+ settings('siri9','Find Siri shortcuts','Native iPhone preview only. In Shortcuts, search for All Days Have Direction and choose Add Shopping Item. Give your shortcut a name.'),
+ settings('siri9','Review a shortcut','On a supported native build, run Mark Item Purchased. Unlock, select the exact trip and item, then confirm. Use Undo Purchased Item to reverse it.'),
+ settings('alexa9','Check Alexa availability','Setup preview. The skill is not public. When invited, enable it in Alexa. The website alone cannot connect a speaker.'),
+ settings('alexa9','Link one account','When available, sign in through the official linking screen. Use the account you chose in Connected Shopping. Share only approved trips.'),
+ settings('alexa9','Ask for milk','Future skill example: “Alexa, ask All Days to add milk to my Big Y list.” Give a trip name if asked. Wait for confirmation.'),
+ settings('alexa9','Read and check items','Skill preview: ask what is left, then say “mark milk as purchased”. Names stay quiet unless enabled. Use the list here to check items manually.'),
+ settings('errands9','Plan a trip','Open Review shopping list. Choose Create shopping trip, name the trip and add a store. Add another store or move an item using Action.'),
+ settings('connected9','Understand sync','Account setup is pending. Once configured, refresh and compare the two copies. Review the result before syncing. Conflicts need your attention.'),
+ settings('connected9','Shop offline','Check items locally. Wait for the save message. A local save only covers this device. After reconnecting, refresh the account and review pending changes.'),
+ settings('connected9','Disconnect safely','When connected, turn off Alexa access and sync first. Disconnect this device and disable the skill in Alexa. Keep a backup.'),
+ settings('voice9','Protect your list','Others near a speaker may hear or change the list. Leave detailed reading off. Use typed input when shopping for something private.')
+]}, {id:'kitchen',name:'From Kitchen to Shopping Trip',steps:[
+ settings('groceries9','1 · In the kitchen','Try “I need dog food, paper towels, milk, and eggs.” Each practice screen starts fresh. No microphone or real account is used.'),
+ settings('groceries9','2 · Find four items','Choose Organize My Thoughts. Compare the four suggestions with what you said.'),
+ settings('groceries9','3 · Pair the stores','Give Walmart the dog food and paper towels. Assign milk and eggs to Big Y. Check the shopping preview.'),
+ settings('groceries9','4 · Save one outing','Organize, verify the four items and two stores and give the outing a shared name. Confirm the practice plan. Your own lists stay unchanged.'),
+ settings('siri9','5 · Remember bread','Shortcut preview. With the native iPhone build you could ask Siri to add bread, then review it. On the web use Talk It Out again.'),
+ settings('errands9','6 · Put the stops together','Open Smart Errand Bundling. Review the sample trip with Walmart and Big Y. Edit the order before scheduling.'),
+ plan('check-product01','7 · Pick up paper towels','Tap Paper towels at Walmart. The count changes. Tap again to undo.','list'),
+ settings('connected9','8 · Check the save','Only a remote confirmation means other authorized devices can retrieve the update. This demo stays local.'),
+ plan('reopen','9 · What is left?','Open the saved example. Check the remaining items under both stores. In your library, finish when you are ready.','shops')
 ]})
 
 export const quick = [

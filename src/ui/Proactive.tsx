@@ -1,3 +1,4 @@
+import {SyncLine} from './Connected'
 import {Panel8} from './Polished'
 import {CalendarRows} from './Calendar'
 import { AppleHelp } from './AppleHelp'
@@ -971,7 +972,7 @@ function Safety() {
   }, [])
   const last = returnToTour ? 0 : lastExport()
   return (
-    <Sheet title="The Safety Net">
+    <Sheet title="The Safety Net"><SyncLine/>
       <article className="compassCard stack">
         <ShieldCheck />
         {iphone && (

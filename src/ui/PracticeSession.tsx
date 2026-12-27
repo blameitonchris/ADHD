@@ -1,3 +1,4 @@
+import {VoicePanel,voiceTools} from './Voice'
 import {Panel8} from './Polished'
 import { PermissionCenter, DestinationEditor } from './IPhone'
 import { sampleDay, SevenPractice } from './SevenPractice'
@@ -62,6 +63,7 @@ function Destination({ step }: { step: Step }) {
     )
   if (step.panel === 'appleStop' || step.target === 'location-demo0')
     return <DestinationEditor practice stop={stores[0]} outing={example.id} />
+  if(voiceTools.some(([key])=>key===step.target))return <VoicePanel tool={step.target}/>
   if (tool) {
     const Panel = tool[4]
     return <Panel />

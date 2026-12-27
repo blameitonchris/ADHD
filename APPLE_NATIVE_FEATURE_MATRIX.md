@@ -1,5 +1,9 @@
 # Apple feature matrix
 
+## Stage 9 addendum
+
+[Voice Everywhere](STAGE_9_VOICE_EVERYWHERE_REPORT.md) adds shopping App Intents. [Unsigned compile run](https://github.com/blameitonchris/ADHD/actions/runs/52185310862) succeeded. Physical Siri testing and signing remain pending. Earlier test results below describe their original builds.
+
 ## Stage 8 evidence
 
 See the [current report](STAGE_8_POLISHED_COMPANION_REPORT.md) and [physical test plan](docs/stage8/TESTING.md). The following rows describe individual successful steps despite two canceled workflow conclusions. The earlier matrix below remains historical.

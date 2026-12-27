@@ -1,3 +1,5 @@
+import { insert, change } from './shopping'
+import { project, importTrips } from './localShopping'
 import { z } from 'zod'
 import { blank, newSeries, schema, uid, type Data } from './model'
 import { proactive } from './proactive'
@@ -25,6 +27,11 @@ const proposal = z.object({
   category: z.string(),
   project: z.string(),
   store: z.string(),
+  quantity: z.string().max(40).optional(),
+  tripName: z.string().max(160).optional(),
+  move: z.boolean().optional(),
+  from: z.string().optional(),
+  travel: z.number().int().min(0).max(1440).optional(),
   trip: z.string(),
   source: z.string(),
   sequence: z.string(),
@@ -83,15 +90,63 @@ export function organize(text: string, today = dayOf()): Proposal[] {
     s = s.replace(/^(?:I (?:need|have|want) to|please|remember (?:my |to )?)\s*/i, '').trim()
     if (!s || /^(?:i need to|and|then|i|i have to|remember my|remember|i want to)$/i.test(s))
       continue
-    const shop = s.match(/^(?:buy|get|pick up)\s+(.+?)(?:\s+(?:at|from)\s+(.+))?$/i)
-    if (shop && !/^\d/.test(shop[2] || '')) {
-      for (const item of shop[1].split(/,\s*(?:and )?|\s+and\s+/i).filter(Boolean))
-        rows.push({
-          ...emptyRow(item.trim(), 'Shopping'),
-          day,
-          store: shop[2] || '',
-          source: piece.trim(),
-        })
+    const weekday = s.match(/\bon (Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday)\b/i)
+    if (weekday && !date) {
+      const n = 'sun mon tue wed thu fri sat'
+        .split(' ')
+        .indexOf(weekday[1].slice(0, 3).toLowerCase())
+      day = shift(today, (n - localDate(today, '12:00').getDay() + 7) % 7)
+      s = s.replace(weekday[0], '').trim()
+    }
+    const move = s.match(/^move (.+?) to (?:my next |my )?(.+?)(?: trip| list)?$/i)
+    if (move) {
+      rows.push({
+        ...emptyRow(move[1], 'Shopping'),
+        move: true,
+        store: move[2],
+        source: piece.trim(),
+      })
+      continue
+    }
+    const shop = s.match(/^(buy|get|pick up|i need|add|don['’]t forget)\s+(.+)$/i)
+    if (
+      shop &&
+      (!/^(i need|don['’]t forget|add) /i.test(s) ||
+        /\b(from|at|to|and|milk|eggs?|groceries|bread|dog food|paper towels|detergent)\b|,/i.test(
+          shop[2],
+        )) &&
+      !/^i need (?:supplies|help|to )/i.test(s) &&
+      !/(?: at \d| to (?:do|call|make) )/i.test(s)
+    ) {
+      const body = shop[2].replace(/ when I go to /gi, ' from ')
+      // Accumulate the preceding products until a store closes their group.
+      const groups: string[] = []
+      let pending: string[] = []
+      for (const token of body.split(/,\s*(?:and )?|\s+and\s+/i)) {
+        pending.push(token)
+        if (/\s(?:from|at|to)\s/i.test(token)) {
+          groups.push(pending.join(', '))
+          pending = []
+        }
+      }
+      if (pending.length) groups.push(pending.join(', '))
+      for (const group of groups) {
+        const [names, dest = ''] = group.split(/\s+(?:from|at|to)\s+/i, 2)
+        const trip = dest.match(/^(?:my )?(.+) trip$/i)
+        for (const raw of names.split(/,\s*(?:and )?|\s+and\s+/i).filter(Boolean)) {
+          const q = raw.match(
+            /^(\d+(?:\.\d+)?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|a dozen)(?:\s+(gallons?|liters?|pounds?|lbs?|kg|bags?|packs?|boxes|box|cans?|bottles?|cartons?|rolls?|dozen))?\s+(?:of )?(.+)$/i,
+          )
+          rows.push({
+            ...emptyRow((q?.[3] || raw).trim(), 'Shopping'),
+            day,
+            quantity: q ? [q[1], q[2]].filter(Boolean).join(' ') : '',
+            store: trip ? '' : dest.replace(/^my | list$/gi, '').trim(),
+            tripName: trip?.[1],
+            source: piece.trim(),
+          })
+        }
+      }
       continue
     }
     const r = emptyRow(s)
@@ -150,6 +205,9 @@ export function issue(r: Proposal) {
   if (!r.title.trim() || r.title.trim().length > 160) return 'Enter a name up to 160 characters.'
   if (r.kind === 'Shopping' && (!r.store.trim() || r.store.trim().length > 160))
     return 'Which store?'
+  if (r.kind === 'Shopping' && r.quantity && /^(?:0+(?:\.0+)?)(?: |$)/.test(r.quantity.trim()))
+    return 'Check the quantity.'
+  if (r.kind === 'Shopping' && r.move && !r.from) return 'Select the item to move.'
   if (['Preparation', 'Obstacle'].includes(r.kind) && !r.project)
     return 'Choose an activity or project.'
   if (r.kind === 'Routine' && !r.sequence.trim()) return 'Add the steps in order.'
@@ -233,12 +291,34 @@ export function applyPlan(data: Data, rows: Proposal[], original = ''): Partial<
       d.series.push(series)
     } else if (r.kind === 'Note') thought(title)
     else if (r.kind === 'Shopping') {
+      if (r.move) {
+        const old = d.journey.outings.find(
+          (o) =>
+            o.status === 'Saved' &&
+            o.items?.some((i) => i.id === r.from && i.name.toLowerCase() === title.toLowerCase()),
+        )
+        if (!old) throw Error('Select the original item again.')
+        const lists = project(d, [old.id])
+        const stop = lists[0].stops.find(
+          (s) => s.name.toLowerCase() === r.store.trim().toLowerCase(),
+        )
+        d.journey = importTrips(
+          d,
+          change(lists, {
+            action: 'move',
+            trip: old.id,
+            item: r.from,
+            ...(stop ? { stop: stop.id } : { store: r.store }),
+          }),
+        )
+        continue
+      }
       let trip = d.journey.outings.find((o) => o.id === r.trip && o.status === 'Saved')
       if (r.trip && !trip) throw Error('Choose a saved shopping trip.')
       if (!trip) {
         trip = {
           id: uid(),
-          name: 'Shopping · ' + (r.day || r.store.trim().slice(0, 140)),
+          name: r.tripName?.trim() || 'Shopping · ' + (r.day || r.store.trim().slice(0, 140)),
           status: 'Saved',
           series: null,
           completed: [],
@@ -247,7 +327,14 @@ export function applyPlan(data: Data, rows: Proposal[], original = ''): Partial<
         }
         d.journey.outings.push(trip)
         for (const item of rows)
-          if (item.kind === 'Shopping' && !item.trip && item.day === r.day) item.trip = trip.id
+          if (
+            item.kind === 'Shopping' &&
+            !item.trip &&
+            !item.move &&
+            item.tripName === r.tripName &&
+            item.day === r.day
+          )
+            item.trip = trip.id
       }
       const name = r.store.trim()
       let stop = d.journey.errands.find(
@@ -262,7 +349,7 @@ export function applyPlan(data: Data, rows: Proposal[], original = ''): Partial<
           category,
           key: null,
           minutes: 15,
-          travel: 0,
+          travel: r.travel ?? 0,
           deadline: r.day || null,
           shopping: '',
           notes: '',
@@ -273,14 +360,13 @@ export function applyPlan(data: Data, rows: Proposal[], original = ''): Partial<
         d.journey.errands.push(stop)
         trip.stops.push(stop.id)
       }
-      const items = (trip.items ??= [])
-      if (
-        items.some(
-          (i) => i.stop === stop.id && !i.done && i.name.toLowerCase() === title.toLowerCase(),
-        )
-      )
-        throw Error(title + ' is already on this list. Remove the duplicate or rename it.')
-      items.push({ id: uid(), stop: stop.id, name: title, quantity: '', done: false })
+      trip.items = insert(trip.items ?? [], {
+        id: uid(),
+        stop: stop.id,
+        name: title,
+        quantity: r.quantity || '',
+        done: false,
+      })
     } else if (r.kind === 'Project') {
       d.projects.push({
         id: uid(),

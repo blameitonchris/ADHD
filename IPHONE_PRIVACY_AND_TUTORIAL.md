@@ -1,5 +1,9 @@
 # Your iPhone library and permissions
 
+## Stage 9 privacy update
+
+Shopping shortcuts require foreground review. Spoken requests can be processed by the chosen keyboard, Siri or speech provider. Type instead for local parsing. Brain Dump transfers text only. No recording, location or library is automatically uploaded. Demo steps use isolated records. The proposed Alexa library would be accessible to other people near the speaker. [Setup and data scope](CONNECTED_SHOPPING_SETUP.md).
+
 ## Stage 8 lessons and privacy
 
 Show Me Around → Browse chapters → Stage 8 covers saved lists, checking groceries, pins, returning after time away, reporting, calendar permission, local saves, Safety Net and phone setup. Make ADHD Your Own links shopping to a schedule review and a safe return. Practice uses separate data and suppresses real permission requests and report sharing. Search for “Did my changes save?” or “Connect Apple Calendar.”

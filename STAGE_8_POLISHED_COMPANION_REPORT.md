@@ -1,5 +1,9 @@
 # Stage 8 — The Polished Companion
 
+## Stage 9 addendum
+
+[Voice Everywhere](STAGE_9_VOICE_EVERYWHERE_REPORT.md) adds shopping App Intents. [Unsigned compile run](https://github.com/blameitonchris/ADHD/actions/runs/52185310862) succeeded. Physical Siri testing and signing remain pending. Earlier test results below describe their original builds.
+
 This is a development preview on `stage8/polished`. Production remains on GitHub Pages. No Apple signing, TestFlight distribution, app submission, new service or purchase was performed. The separate Android project was untouched.
 
 [Shopping](docs/stage8/shopping.png) · [Favorites](docs/stage8/favorites.png) · [Return prompt](docs/stage8/return.png) · [Hands-on guide](docs/stage8/TESTING.md) · [Backup and sync design](docs/stage8/LOCAL_DATA.md)

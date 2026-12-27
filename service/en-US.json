@@ -1,0 +1,410 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "invocationName": "all days",
+      "intents": [
+        {
+          "name": "AddItem",
+          "samples": [
+            "add {Item}",
+            "add {Item} to my {Store} list",
+            "add {Item} to {Store}",
+            "add {Quantity} of {Item} to {Store}"
+          ],
+          "slots": [
+            {
+              "name": "Item",
+              "type": "ITEM_NAME"
+            },
+            {
+              "name": "Quantity",
+              "type": "AMAZON.NUMBER"
+            },
+            {
+              "name": "Store",
+              "type": "STORE_NAME"
+            }
+          ]
+        },
+        {
+          "name": "ReadList",
+          "samples": [
+            "read my shopping list",
+            "what is on my {Store} list",
+            "what is left at {Store}",
+            "read trip {Trip}"
+          ],
+          "slots": [
+            {
+              "name": "Store",
+              "type": "STORE_NAME"
+            },
+            {
+              "name": "Trip",
+              "type": "TRIP_NAME"
+            }
+          ]
+        },
+        {
+          "name": "RemoveItem",
+          "samples": [
+            "remove {Item}",
+            "remove {Item} from my {Store} list"
+          ],
+          "slots": [
+            {
+              "name": "Item",
+              "type": "ITEM_NAME"
+            },
+            {
+              "name": "Store",
+              "type": "STORE_NAME"
+            }
+          ]
+        },
+        {
+          "name": "Purchased",
+          "samples": [
+            "mark {Item} as purchased",
+            "mark {Item} purchased at {Store}"
+          ],
+          "slots": [
+            {
+              "name": "Item",
+              "type": "ITEM_NAME"
+            },
+            {
+              "name": "Store",
+              "type": "STORE_NAME"
+            }
+          ]
+        },
+        {
+          "name": "UndoPurchase",
+          "samples": [
+            "put {Item} back on my shopping list",
+            "undo purchase of {Item}"
+          ],
+          "slots": [
+            {
+              "name": "Item",
+              "type": "ITEM_NAME"
+            }
+          ]
+        },
+        {
+          "name": "MoveItem",
+          "samples": [
+            "move {Item} to {Value}",
+            "put {Item} on my {Value} list instead of {Store}"
+          ],
+          "slots": [
+            {
+              "name": "Item",
+              "type": "ITEM_NAME"
+            },
+            {
+              "name": "Store",
+              "type": "STORE_NAME"
+            },
+            {
+              "name": "Value",
+              "type": "VALUE_NAME"
+            }
+          ]
+        },
+        {
+          "name": "CreateTrip",
+          "samples": [
+            "create trip {Trip}",
+            "create a shopping trip for {Day}"
+          ],
+          "slots": [
+            {
+              "name": "Day",
+              "type": "AMAZON.DATE"
+            },
+            {
+              "name": "Trip",
+              "type": "TRIP_NAME"
+            }
+          ]
+        },
+        {
+          "name": "ListTrips",
+          "samples": [
+            "list trips",
+            "list my upcoming trips"
+          ],
+          "slots": []
+        },
+        {
+          "name": "TripStores",
+          "samples": [
+            "list stores for {Trip}"
+          ],
+          "slots": [
+            {
+              "name": "Trip",
+              "type": "TRIP_NAME"
+            }
+          ]
+        },
+        {
+          "name": "AddStore",
+          "samples": [
+            "add store {Store} to {Trip}"
+          ],
+          "slots": [
+            {
+              "name": "Store",
+              "type": "STORE_NAME"
+            },
+            {
+              "name": "Trip",
+              "type": "TRIP_NAME"
+            }
+          ]
+        },
+        {
+          "name": "RemoveStore",
+          "samples": [
+            "remove store {Store} from {Trip}"
+          ],
+          "slots": [
+            {
+              "name": "Store",
+              "type": "STORE_NAME"
+            },
+            {
+              "name": "Trip",
+              "type": "TRIP_NAME"
+            }
+          ]
+        },
+        {
+          "name": "RenameTrip",
+          "samples": [
+            "rename trip {Trip} to {Value}"
+          ],
+          "slots": [
+            {
+              "name": "Trip",
+              "type": "TRIP_NAME"
+            },
+            {
+              "name": "Value",
+              "type": "VALUE_NAME"
+            }
+          ]
+        },
+        {
+          "name": "FinishTrip",
+          "samples": [
+            "finish trip {Trip}"
+          ],
+          "slots": [
+            {
+              "name": "Trip",
+              "type": "TRIP_NAME"
+            }
+          ]
+        },
+        {
+          "name": "ReopenTrip",
+          "samples": [
+            "reopen trip {Trip}"
+          ],
+          "slots": [
+            {
+              "name": "Trip",
+              "type": "TRIP_NAME"
+            }
+          ]
+        },
+        {
+          "name": "DeleteTrip",
+          "samples": [
+            "delete trip {Trip}"
+          ],
+          "slots": [
+            {
+              "name": "Trip",
+              "type": "TRIP_NAME"
+            }
+          ]
+        },
+        {
+          "name": "ChooseStore",
+          "samples": [
+            "store {Store}",
+            "{Store}"
+          ],
+          "slots": [
+            {
+              "name": "Store",
+              "type": "STORE_NAME"
+            }
+          ]
+        },
+        {
+          "name": "ChooseTrip",
+          "samples": [
+            "trip {Trip}"
+          ],
+          "slots": [
+            {
+              "name": "Trip",
+              "type": "TRIP_NAME"
+            }
+          ]
+        },
+        {
+          "name": "AMAZON.HelpIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.CancelIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.StopIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.YesIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.NoIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.NextIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.FallbackIntent",
+          "samples": []
+        }
+      ],
+      "types": [
+        {
+          "name": "ITEM_NAME",
+          "values": [
+            {
+              "name": {
+                "value": "milk"
+              }
+            },
+            {
+              "name": {
+                "value": "dog food"
+              }
+            },
+            {
+              "name": {
+                "value": "paper towels"
+              }
+            },
+            {
+              "name": {
+                "value": "eggs"
+              }
+            },
+            {
+              "name": {
+                "value": "laundry detergent"
+              }
+            },
+            {
+              "name": {
+                "value": "bread"
+              }
+            },
+            {
+              "name": {
+                "value": "vegetables"
+              }
+            }
+          ]
+        },
+        {
+          "name": "STORE_NAME",
+          "values": [
+            {
+              "name": {
+                "value": "Walmart"
+              }
+            },
+            {
+              "name": {
+                "value": "Big Y"
+              }
+            },
+            {
+              "name": {
+                "value": "Unsorted"
+              }
+            },
+            {
+              "name": {
+                "value": "grocery"
+              }
+            }
+          ]
+        },
+        {
+          "name": "TRIP_NAME",
+          "values": [
+            {
+              "name": {
+                "value": "weekend"
+              }
+            },
+            {
+              "name": {
+                "value": "Saturday"
+              }
+            },
+            {
+              "name": {
+                "value": "groceries"
+              }
+            },
+            {
+              "name": {
+                "value": "weekly"
+              }
+            }
+          ]
+        },
+        {
+          "name": "VALUE_NAME",
+          "values": [
+            {
+              "name": {
+                "value": "Walmart"
+              }
+            },
+            {
+              "name": {
+                "value": "Big Y"
+              }
+            },
+            {
+              "name": {
+                "value": "groceries"
+              }
+            },
+            {
+              "name": {
+                "value": "Saturday"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

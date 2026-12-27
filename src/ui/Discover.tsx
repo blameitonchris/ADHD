@@ -1,3 +1,5 @@
+import {voiceTools,VoicePanel} from './Voice'
+import {search9} from './chapters'
 import { iphone } from '../core/device'
 import { Talk } from './Talk'
 import {Panel8} from './Polished'
@@ -154,7 +156,7 @@ const stages: [number, string][] = [
   [5, 'The Personal Journey'],
   [6, 'The Proactive Companion'],
   [7, 'The Everyday Companion'],
-  [8, 'The Polished Companion'],
+  [8, 'The Polished Companion'],[9,'Voice Everywhere'],
 ]
 stages.sort(([a], [b]) => b - a)
 const latestStage = stages[0][0]
@@ -166,6 +168,7 @@ export function Finder() {
     [stage, set] = useState(''),
     [category, filter] = useState('')
   const catalog = [
+    ...voiceTools.map(([key,name,Icon,purpose,example])=>({key,name,Icon,purpose,example,group:'Voice',stage:9,where:'Settings → Voice Assistants & Connections → '+(key==='voice9'?'Voice command guide':key==='groceries9'?'Open Talk It Out':name),alias:search9[key],hidden:false,open:()=>show(<VoicePanel tool={key}/>)})),
     ...([
       ['pins8','My Favorites',Star,'Personalization','Keep up to three tools within reach on Today.','Remove a pin, choose a tool, then reorder it with the arrows.'],
       ['return8','Gentle Comeback',Leaf,'Planning','Review what matters after time away.','Choose a return interval or switch it off. Try a lighter plan without moving appointments.'],
@@ -450,7 +453,7 @@ export function Finder() {
                       <p>{example}</p>
                       {stage===8 && key!=='calendar8'&&<small>Web and iPhone · Local tools</small>}
                       <small>
-                        {stage===8?(hidden?'Hidden · Settings → My Journey':where):hidden
+                        {stage>=8?(hidden?'Hidden · Settings → My Journey':where):hidden
                           ? 'Hidden · Settings → ' +
                             ['Companion tools', 'My Life', 'My Journey', 'Proactive Companion'][
                               stage - 3
@@ -463,7 +466,7 @@ export function Finder() {
                         <button
                           className="link"
                           onClick={() =>
-                            stage === 8 ? start('polished',chapters.find(c=>c.id==='polished')!.steps.findIndex(s=>s.target===key),true) : stage === 7
+                            stage===9?start('voice',chapters.find(c=>c.id==='voice')!.steps.findIndex(s=>s.target===key),true):stage === 8 ? start('polished',chapters.find(c=>c.id==='polished')!.steps.findIndex(s=>s.target===key),true) : stage === 7
                               ? start(key, 0, true)
                               : stage === 6
                                 ? start(

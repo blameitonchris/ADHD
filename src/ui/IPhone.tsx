@@ -1,3 +1,5 @@
+import {Shopping} from './Voice'
+import {request} from '../core/shopping'
 import { useEffect, useState } from 'react'
 import { MapPin, Bell, ShieldCheck } from 'lucide-react'
 import { Talk } from './Talk'
@@ -37,7 +39,9 @@ export function AppleEvents() {
   useEffect(() => {
     if (!route || modal || tour >= 0) return
     set('')
-    if (route === 'glance') go('At a Glance')
+    if(route.startsWith('shopping9:')){
+ try{const input=request.parse(JSON.parse(route.slice(10)));go('Planner');show(<Shopping input={input}/>)}catch{show(<Errands/>)}
+ }else if (route === 'glance') go('At a Glance')
     else if (route === 'shopping') {
       go('Planner')
       show(<Errands />)

@@ -1,3 +1,4 @@
+import {VoiceCenter} from './Voice'
 import {disconnect} from './Calendar'
 import {erasedPreferences} from '../core/storage'
 import {Help8} from './Polished'
@@ -615,7 +616,7 @@ export function Settings() {
               </p>
             </details>
           </section>}
-          <Help8/>
+          <Help8/><VoiceCenter/>
           <EverydaySettings />
           <ToolSettings />
           <button className="outline" onClick={() => show(<GlanceSettings />)}>

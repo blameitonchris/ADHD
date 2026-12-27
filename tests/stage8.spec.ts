@@ -119,7 +119,7 @@ test('feedback shares only the user-reviewed text after an explicit action', asy
   await p.getByLabel('What happened?').fill('Checkmark missing')
   await p.getByRole('switch', { name: /Include app/ }).click()
   const preview = await p.locator('dialog .prose').textContent()
-  expect(preview).toContain('Stage 8 · Web')
+  expect(preview).toContain('Stage 9 · Web')
   expect(preview).toContain('Checkmark missing')
   expect(preview).not.toContain('private draft')
   const messages = () => p.evaluate(() => Reflect.get(window, 'messages'))

@@ -38,7 +38,7 @@ for (const width of [390, 1024]) {
     await hit('Settings')
     await hit('Dark')
     await hit("What's New")
-    await expect(page.locator('.stageGroup > h3 span').first()).toHaveText('Stage 8')
+    await expect(page.locator('.stageGroup > h3 span').first()).toHaveText('Stage 9')
     await page.getByRole('combobox', {name:'Stage', exact:true}).selectOption('6')
     const card = page.locator('.discovery').filter({hasText: 'Mission Ready'})
     await expect(card.locator('small.row')).toHaveCSS('color', 'rgb(238, 195, 116)')

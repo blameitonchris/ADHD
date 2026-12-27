@@ -1,7 +1,7 @@
 import { iphone } from '../core/device'
 import { DestinationEditor } from './IPhone'
 import { Talk } from './Talk'
-import { search8, appleSearch, talkSearch, glanceSearch } from './chapters'
+import { search9,search8, appleSearch, talkSearch, glanceSearch } from './chapters'
 import { sampleDay, SevenPractice } from './SevenPractice'
 import { dinnerData } from './practiceData'
 import { Sheet } from './context'
@@ -131,7 +131,7 @@ export function Learn() {
         ].some((x) => x.includes(query))) ||
       [
         ...(tools.find((t) => t[0] === s.target)?.slice(3) ?? []),
-        search8[s.target],
+        search8[s.target],search9[s.target],
         s.title,
         s.copy,
         s.page,

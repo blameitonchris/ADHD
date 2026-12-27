@@ -1,3 +1,4 @@
+import {Shopping} from './Voice'
 import {iphone} from '../core/device'
 import {DestinationEditor} from "./IPhone"
 import { StageLink } from './Proactive'
@@ -670,6 +671,7 @@ export function Errands() {
   return (
     <Sheet title="Smart Errand Bundling" back={back}>
       <p className="script">One trip, several stops</p>
+<button className="outline" onClick={()=>show(<Shopping/>)}>Review shopping list</button>
       {j.outings.length > 0 && (
         <button
           className="outline"

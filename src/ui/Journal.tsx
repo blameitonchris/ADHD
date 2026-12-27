@@ -1,3 +1,4 @@
+import {Talk} from './Talk'
 import { TalkButton } from './Talk'
 import { useDraft } from './Draft'
 import { draftForms } from '../core/model'
@@ -66,7 +67,7 @@ export function Note({
   group?: string
   title?: string
 }) {
-  const { d, close, toast, returnToTour } = useApp()
+  const { d, show, close, toast, returnToTour } = useApp()
   const [text, setText] = useState(entry?.text ?? seed)
   const [link, setLink] = useState(entry?.group ?? group ?? '')
   const [media, setMedia] = useState<Media[]>(entry?.media ?? attachments ?? [])
@@ -164,6 +165,7 @@ export function Note({
       title={capture ? 'Brain Dump' : entry ? 'Edit note' : (title ?? 'New journal entry')}
     >
       {panel}
+      {capture&&text.trim()&&!busy&&!returnToTour&&!d.drafts?.some(r=>r.id==='talk')&&<button className="outline" onClick={()=>show(<Talk seed={text}/>)}>Review text in Talk It Out</button>}
       {capture && !entry && !text && !media.length && !busy && <TalkButton />}
       {!blocked && (
         <form

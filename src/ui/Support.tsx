@@ -1,3 +1,5 @@
+import { configured } from '../core/connection'
+import { SyncLine } from './Connected'
 import { useState } from 'react'
 import { iphone } from '../core/device'
 import { download, localStats } from '../core/storage'
@@ -29,7 +31,7 @@ export function Report() {
     body.trim(),
     ...(tech
       ? [
-          'Stage 8 · ' + (iphone ? 'iPhone app' : 'Web') + ' · ' + (version ?? 'version unknown'),
+          'Stage 9 · ' + (iphone ? 'iPhone app' : 'Web') + ' · ' + (version ?? 'version unknown'),
           when + ' · ' + (navigator.onLine ? 'Online' : 'Offline'),
         ]
       : []),
@@ -111,11 +113,21 @@ export function Sync() {
   const stats = localStats()
   return (
     <Sheet title="Sync & Devices">
-      <h3>Local only · Cloud sync unavailable</h3>
-      <p>
-        No service connected. Never synced. No uploads queued or remote conflicts checked. There’s
-        no account to disconnect.
-      </p>
+      {configured ? (
+        <p>
+          Full-library sync is unavailable. Manage selected lists in Settings → Voice Assistants
+          &amp; Connections.
+        </p>
+      ) : (
+        <>
+          <h3>Local only · Cloud sync unavailable</h3>
+          <p>
+            No service connected. Never synced. No uploads queued or remote conflicts checked.
+            There’s no account to disconnect.
+          </p>
+        </>
+      )}
+      <SyncLine />
       <small>
         {returnToTour ? 'Practice library' : storageError || status || 'Local library open'}
       </small>

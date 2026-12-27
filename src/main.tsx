@@ -1,3 +1,5 @@
+import {callback} from './core/connection'
+import {VoicePanel} from './ui/Voice'
 import { useCalendarRefresh } from './ui/Calendar'
 import { iphone } from './core/device'
 import { AppleEvents } from './ui/IPhone'
@@ -43,6 +45,7 @@ const icons = {
 function App() {
   useCalendarRefresh()
   const { page, go, d, show, tour } = useApp()
+  useEffect(()=>{void callback().then(ok=>{if(ok)show(<VoicePanel tool="connected9"/>)}).catch(()=>show(<VoicePanel tool="connected9"/>))},[])
   const { step } = useGuide()
   const comeback = useReturn()
   const [invite, setInvite] = useState(() => {

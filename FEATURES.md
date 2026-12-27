@@ -1,5 +1,12 @@
 # Feature checklist
 
+## Stage 9 · Voice Everywhere
+
+- Talk It Out recognizes multi-store lists, quantities and proposed moves. Review before saving. Brain Dump can pass editable text to a new capture.
+- Shopping review supports store changes, check and undo, quantities and guarded removal. Existing trips remain in Smart Errand Bundling.
+- Six searchable cards, 16 lessons and nine connected practice steps explain local tools and external requirements.
+- Native Shortcuts compile in the unsigned development build. Alexa and account sync are unactivated. See [availability and testing](STAGE_9_VOICE_EVERYWHERE_REPORT.md).
+
 ## Stage 8 · development branch
 
 - Today → My Favorites lets you pin up to three tools, reorder them, restore defaults or hide the row.

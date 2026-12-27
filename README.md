@@ -1,5 +1,13 @@
 # ADHD — All Days Have Direction
 
+## Stage 9 · Voice Everywhere
+
+Open **Settings → Voice Assistants & Connections**. Try “I need bread from Walmart and milk from Big Y” in Talk It Out. Choose Organize My Thoughts, review the stores, and confirm. Show Me Around includes a 16-lesson chapter and From Kitchen to Shopping Trip. The source branch is stage9/voice-everywhere.
+
+[Report](STAGE_9_VOICE_EVERYWHERE_REPORT.md) · [Voice examples](VOICE_COMMAND_REFERENCE.md) · [Siri preview](SIRI_SHOPPING_GUIDE.md) · [Alexa setup](ALEXA_SETUP_GUIDE.md) · [Connected Shopping](CONNECTED_SHOPPING_SETUP.md)
+
+The web app works locally. Alexa and cloud shopping require separate activation. Siri requires a native build. The service folder is built separately and stays out of Pages.
+
 ## Stage 8 · The Polished Companion · development preview
 
 This branch adds shopping checkboxes, My Favorites on Today, Gentle Comeback after time away, private problem reports and two new guided chapters. Open Settings → Help & Support to configure them. The iPhone target includes an optional read-only Apple Calendar bridge. Cloud sync is unavailable. Export a private backup when switching devices.

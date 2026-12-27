@@ -1,5 +1,9 @@
 # Safety Net, backups and future sync
 
+## Stage 9 · Safety Net
+
+The current site remains local. Saved successfully confirms the device write. Waiting to sync indicates differences from the last account checkpoint. Synced requires server confirmation and a local save. Sync error means refresh and compare before retrying. Not connected means there is no active connection. The account service is unconfigured. Check the exported file independently. See [Connected Shopping](../../CONNECTED_SHOPPING_SETUP.md).
+
 ## Move a library now
 
 1. On each device, use Settings → Privacy & backups → The Safety Net. Finish open edits and check for save warnings. Keep a failing tab open and export a rescue copy.

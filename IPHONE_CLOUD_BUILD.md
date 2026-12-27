@@ -1,5 +1,9 @@
 # Build from Linux with GitHub Actions
 
+## Stage 9 addendum
+
+[Voice Everywhere](STAGE_9_VOICE_EVERYWHERE_REPORT.md) adds shopping App Intents. [Unsigned compile run](https://github.com/blameitonchris/ADHD/actions/runs/52185310862) succeeded. Physical Siri testing and signing remain pending. Earlier test results below describe their original builds.
+
 ## Stage 8 workflow
 
 Run on the development branch. Inspect compiler-and-swift for inventory and early checks, then simulator-evidence for diagnostics and screenshots. Artifacts expire after two days. Each shopping phase launches the app in the same simulator container and requires an explicit result from WKWebView. The script is bundled only by the simulator workflow. Use `CHECK_SIM_SCRIPT=1 node tests/iphone.mjs` after `npm run ios:sync` to debug the script in Chromium. Only the GitHub job runs the actual simulator.

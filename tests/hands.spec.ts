@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test'
 import { allSteps, quick } from '../src/ui/chapters'
 import { readFileSync } from 'node:fs'
 const destinations: Record<string, string> = {
+  voice9:"Voice Assistants & Connections",alexa9:"Alexa Shopping Assistant",siri9:"Siri Shopping Assistant",errands9:"Voice-Powered Errands",groceries9:"Talk It Out",connected9:"Connected Shopping",
   pins8:'My Favorites',return8:'Gentle Comeback',feedback8:'Report a Problem',calendar8:'Apple Calendar',sync8:'Sync & Devices',
   talk: 'Talk It Out',
   transcript: 'Talk It Out',
@@ -168,7 +169,7 @@ for (const [width, height, short] of [
           if (key === 'archive') await expect(dialog).toContainText('No archived projects')
           if (key === 'range') await dialog.getByLabel('Date range').selectOption('14')
           if (key === 'energy') await dialog.locator('[data-guide=energy] button').first().click()
-          if (key === 'news') await expect(dialog.locator('.discovery')).toHaveCount(28)
+          if (key === 'news') await expect(dialog.locator('.discovery')).toHaveCount(34)
           if (key === 'newTrip') await dialog.getByLabel('Outing name').fill('Trial trip')
           if (key === 'timeline') await p.keyboard.press('Escape')
           else await dialog.getByRole('button', { name: 'Return to tour' }).click()

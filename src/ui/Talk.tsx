@@ -25,7 +25,11 @@ import { Note } from './Journal'
 export function TalkButton() {
   const { show, returnToTour } = useApp()
   return (
-    <button className="outline" data-guide="talk" onClick={() => show(<Talk demo={!!returnToTour} />)}>
+    <button
+      className="outline"
+      data-guide="talk"
+      onClick={() => show(<Talk demo={!!returnToTour} />)}
+    >
       <Mic />
       Talk It Out
     </button>
@@ -103,7 +107,10 @@ function Voice({
       m.onresult = (e) => {
         if (mic.current === m)
           write(
-            [text, ...Array.from(e.results, (x) => x[0].transcript)].join(' ').trim().slice(0, 20000),
+            [text, ...Array.from(e.results, (x) => x[0].transcript)]
+              .join(' ')
+              .trim()
+              .slice(0, 20000),
           )
       }
       m.onerror = (e) => {
@@ -175,8 +182,8 @@ function Voice({
             <div className="card stack">
               <strong>Allow browser speech recognition?</strong>
               <p>
-                Your browser may send audio to an external speech service for processing. Only continue
-                if you agree. Typing works privately offline.
+                Your browser may send audio to an external speech service for processing. Only
+                continue if you agree. Typing works privately offline.
               </p>
               <button className="primary" onClick={listen}>
                 I agree · Start listening
@@ -187,8 +194,8 @@ function Voice({
             </div>
           )}
           <small>
-            {!Engine ? 'Browser speech recognition unavailable. ' : ''}Typing works offline. Speech may
-            need a connection. Keyboard dictation follows your device’s privacy settings.
+            {!Engine ? 'Browser speech recognition unavailable. ' : ''}Typing works offline. Speech
+            may need a connection. Keyboard dictation follows your device’s privacy settings.
           </small>
         </>
       )}
@@ -198,7 +205,15 @@ function Voice({
 }
 
 export const sample = 'Tomorrow call Sam for 10 minutes at 2 pm, and buy apples at the market'
-export function Talk({ demo = false, review = false }: { demo?: boolean; review?: boolean }) {
+export function Talk({
+  demo = false,
+  review = false,
+  seed = sample,
+}: {
+  seed?: string
+  demo?: boolean
+  review?: boolean
+}) {
   const { d, save, close, show, toast, confirm, returnToTour } = useApp()
   const old = d.drafts?.find((x) => x.id === 'talk')
   const [c, set] = useState<Capture>(() => {
@@ -210,8 +225,8 @@ export function Talk({ demo = false, review = false }: { demo?: boolean; review?
       }
     }
     return {
-      text: demo ? sample : '',
-      rows: review ? organize(sample) : [],
+      text: demo || seed !== sample ? seed : '',
+      rows: review ? organize(seed) : [],
       retain: false,
       partial: false,
     }
@@ -245,7 +260,13 @@ export function Talk({ demo = false, review = false }: { demo?: boolean; review?
       const newTrip = patch.journey?.outings[d.journey.outings.length]
       if (newTrip)
         next.rows = remaining.map((r) =>
-          r.kind === 'Shopping' && !r.trip && r.day === selected[0].day ? { ...r, trip: newTrip.id } : r,
+          r.kind === 'Shopping' &&
+          !r.trip &&
+          !r.move &&
+          r.tripName === selected[0].tripName &&
+          r.day === selected[0].day
+            ? { ...r, trip: newTrip.id }
+            : r,
         )
       lock.current = true
       busy(true)
@@ -312,7 +333,9 @@ export function Talk({ demo = false, review = false }: { demo?: boolean; review?
               Organize My Thoughts
             </button>
             {iphone && !demo && !returnToTour && !available && (
-              <small>On-device suggestions unavailable. Organize My Thoughts still works offline.</small>
+              <small>
+                On-device suggestions unavailable. Organize My Thoughts still works offline.
+              </small>
             )}
             {iphone && !demo && !returnToTour && available && (
               <>
@@ -337,8 +360,8 @@ export function Talk({ demo = false, review = false }: { demo?: boolean; review?
                   {thinking ? 'Thinking…' : 'Suggest steps on device'}
                 </button>
                 <small>
-                  Optional Apple Intelligence · Up to 1,500 characters from this note only. Review dates
-                  and details before using.
+                  Optional Apple Intelligence · Up to 1,500 characters from this note only. Review
+                  dates and details before using.
                 </small>
                 {idea && idea.source === c.text && (
                   <section className="card stack">
@@ -388,7 +411,11 @@ export function Talk({ demo = false, review = false }: { demo?: boolean; review?
               {!demo &&
                 typeof navigator.mediaDevices?.getUserMedia === 'function' &&
                 typeof MediaRecorder !== 'undefined' && (
-                  <button className="outline" disabled={active} onClick={() => show(<Note capture />)}>
+                  <button
+                    className="outline"
+                    disabled={active}
+                    onClick={() => show(<Note capture />)}
+                  >
                     <AudioLines />
                     Voice note · Audio only
                   </button>
@@ -399,13 +426,57 @@ export function Talk({ demo = false, review = false }: { demo?: boolean; review?
           <>
             <h3>Here’s what I found</h3>
             <small>
-              Review before saving. Tasks go to Planner, shopping to Saved outings and notes to Brain
-              Dump.
+              Review before saving. Tasks go to Planner, shopping to Saved outings and notes to
+              Brain Dump.
             </small>
             <details>
               <summary>Original text</summary>
               <p>{c.text}</p>
             </details>
+            {c.rows.some((r) => r.kind === 'Shopping') && (
+              <aside className="compassCard stack">
+                <h3>Shopping preview</h3>
+                {[
+                  ...new Set(
+                    c.rows.filter((r) => r.kind === 'Shopping').map((r) => r.store.trim()),
+                  ),
+                ].map((store) => (
+                  <p key={store}>
+                    <strong>{store || 'Choose a store'}</strong> ·{' '}
+                    {c.rows
+                      .filter((r) => r.kind === 'Shopping' && r.store.trim() === store)
+                      .map((r) => [r.quantity, r.title].filter(Boolean).join(' '))
+                      .join(', ')}
+                  </p>
+                ))}
+                <small>
+                  Items with the same date and new trip name go together. Use Unsorted to decide on
+                  a store later. In Smart Errand Bundling, edit the outing to order stops, then
+                  schedule it and open Mission Ready.
+                </small>
+                {c.rows.some((r) => r.kind === 'Shopping' && !r.move && !r.trip) && (
+                  <label>
+                    New trip name for all unassigned items
+                    <input
+                      maxLength={160}
+                      value={
+                        c.rows.find((r) => r.kind === 'Shopping' && !r.trip && !r.move)?.tripName ??
+                        ''
+                      }
+                      onChange={(e) =>
+                        update({
+                          rows: c.rows.map((r) =>
+                            r.kind === 'Shopping' && !r.trip && !r.move
+                              ? { ...r, tripName: e.target.value }
+                              : r,
+                          ),
+                        })
+                      }
+                    />
+                  </label>
+                )}
+              </aside>
+            )}
             <div className="sevenFields">
               {c.rows.map((r, i) => (
                 <button
@@ -538,25 +609,80 @@ function Review({
         <>
           <label>
             Store
-            <input value={r.store} onChange={(e) => change({ store: e.target.value })} />
+            <input
+              list={'stores' + index}
+              value={r.store}
+              onChange={(e) => change({ store: e.target.value })}
+            />
           </label>
-          <label>
-            Shopping trip
-            <select value={r.trip} onChange={(e) => change({ trip: e.target.value })}>
-              <option value="">New shared trip · 15 min per new stop</option>
-              {d.journey.outings
-                .filter((o) => o.status === 'Saved')
-                .map((o) => (
-                  <option key={o.id} value={o.id}>
-                    {o.name}
-                  </option>
-                ))}
-            </select>
-          </label>
-          <small>
-            New stops use the date below as a deadline. Schedule the outing later in Smart Errand
-            Bundling.
-          </small>
+          <datalist id={'stores' + index}>
+            {[...new Set(['Unsorted', ...d.journey.errands.map((e) => e.name)])].map((n) => (
+              <option value={n} key={n} />
+            ))}
+          </datalist>
+          {r.move ? (
+            <label>
+              Move within this trip
+              <select value={r.from || ''} onChange={(e) => change({ from: e.target.value })}>
+                <option value="">Select original item</option>
+                {d.journey.outings
+                  .filter((o) => o.status === 'Saved')
+                  .flatMap(
+                    (o) =>
+                      o.items
+                        ?.filter((i) => i.name.toLowerCase() === r.title.trim().toLowerCase())
+                        .map((i) => (
+                          <option key={i.id} value={i.id}>
+                            {o.name} · {d.journey.errands.find((e) => e.id === i.stop)?.name} ·{' '}
+                            {i.quantity} {i.name}
+                          </option>
+                        )) ?? [],
+                  )}
+              </select>
+            </label>
+          ) : (
+            <>
+              <div className="sevenFields">
+                <label>
+                  Quantity
+                  <input
+                    maxLength={40}
+                    value={r.quantity || ''}
+                    onChange={(e) => change({ quantity: e.target.value })}
+                  />
+                </label>
+                <label>
+                  Travel to new stop (min)
+                  <input
+                    type="number"
+                    min="0"
+                    max="1440"
+                    value={r.travel ?? ''}
+                    onChange={(e) =>
+                      change({ travel: Math.min(1440, Math.max(0, Math.round(+e.target.value))) })
+                    }
+                  />
+                </label>
+              </div>
+              <label>
+                Shopping trip
+                <select value={r.trip} onChange={(e) => change({ trip: e.target.value })}>
+                  <option value="">New shared trip · 15 min per new stop</option>
+                  {d.journey.outings
+                    .filter((o) => o.status === 'Saved')
+                    .map((o) => (
+                      <option key={o.id} value={o.id}>
+                        {o.name}
+                      </option>
+                    ))}
+                </select>
+              </label>
+              <small>
+                New stops use the date below as a deadline. Schedule the outing later in Smart
+                Errand Bundling. The first item at each new stop sets travel time.
+              </small>
+            </>
+          )}
         </>
       )}
       {(task || r.kind === 'Shopping' || r.kind === 'Project') && (
@@ -570,7 +696,11 @@ function Review({
           <div className="sevenFields">
             <label>
               Time
-              <input type="time" value={r.time} onChange={(e) => change({ time: e.target.value })} />
+              <input
+                type="time"
+                value={r.time}
+                onChange={(e) => change({ time: e.target.value })}
+              />
             </label>
             <label>
               Minutes

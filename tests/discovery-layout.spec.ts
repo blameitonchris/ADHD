@@ -7,7 +7,7 @@ test('feature actions stay together at the bottom of every tile', async ({ page 
   await hit('Dark')
   await hit("What's New")
   const cards = page.locator('.directory .discovery')
-  await expect(cards).toHaveCount(28)
+  await expect(cards).toHaveCount(34)
   const chapters = cards.filter({ hasText: 'Your Life in Chapters' })
   await expect(chapters).toContainText('journal entries and little wins')
   for (const width of [320, 390, 601, 1024]) {
