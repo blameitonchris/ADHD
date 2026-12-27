@@ -88,8 +88,146 @@ struct DraftLines {
     var lines: [String]
 }
 
+
+// Review in the foreground so edits use the same durable commit as manual shopping.
+private struct ShoppingRequest: Encodable {
+    let action: String
+    let value: String
+
+    @MainActor func open() throws {
+        let data = try JSONEncoder().encode(self)
+        ShortcutRoute.send("shopping9:" + String(decoding: data, as: UTF8.self))
+    }
+}
+
+struct ShoppingAdd: AppIntent {
+    static var title: LocalizedStringResource = "Add Shopping Item"
+    static var description = IntentDescription("Open the shopping list in the app. Review changes before saving.")
+    static var openAppWhenRun = true
+    static var authenticationPolicy: IntentAuthenticationPolicy { .requiresAuthentication }
+    @Parameter(title: "Item") var input: String
+    func perform() async throws -> some IntentResult {
+        let value = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !value.isEmpty, value.utf16.count <= 160 else {
+            throw $input.needsValueError("Enter a name up to 160 characters.")
+        }
+        try await ShoppingRequest(action: "add", value: value).open()
+        return .result()
+    }
+}
+
+struct ShoppingRead: AppIntent {
+    static var title: LocalizedStringResource = "Read Shopping List"
+    static var description = IntentDescription("Open the shopping list in the app. Review changes before saving.")
+    static var openAppWhenRun = true
+    static var authenticationPolicy: IntentAuthenticationPolicy { .requiresAuthentication }
+    func perform() async throws -> some IntentResult {
+        try await ShoppingRequest(action: "read", value: "").open()
+        return .result()
+    }
+}
+
+struct ShoppingCheck: AppIntent {
+    static var title: LocalizedStringResource = "Mark Item Purchased"
+    static var description = IntentDescription("Open the shopping list in the app. Review changes before saving.")
+    static var openAppWhenRun = true
+    static var authenticationPolicy: IntentAuthenticationPolicy { .requiresAuthentication }
+    @Parameter(title: "Item") var input: String
+    func perform() async throws -> some IntentResult {
+        let value = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !value.isEmpty, value.utf16.count <= 160 else {
+            throw $input.needsValueError("Enter a name up to 160 characters.")
+        }
+        try await ShoppingRequest(action: "check", value: value).open()
+        return .result()
+    }
+}
+
+struct ShoppingUndo: AppIntent {
+    static var title: LocalizedStringResource = "Undo Purchased Item"
+    static var description = IntentDescription("Open the shopping list in the app. Review changes before saving.")
+    static var openAppWhenRun = true
+    static var authenticationPolicy: IntentAuthenticationPolicy { .requiresAuthentication }
+    @Parameter(title: "Item") var input: String
+    func perform() async throws -> some IntentResult {
+        let value = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !value.isEmpty, value.utf16.count <= 160 else {
+            throw $input.needsValueError("Enter a name up to 160 characters.")
+        }
+        try await ShoppingRequest(action: "undo", value: value).open()
+        return .result()
+    }
+}
+
+struct ShoppingRemove: AppIntent {
+    static var title: LocalizedStringResource = "Remove Shopping Item"
+    static var description = IntentDescription("Open the shopping list in the app. Review changes before saving.")
+    static var openAppWhenRun = true
+    static var authenticationPolicy: IntentAuthenticationPolicy { .requiresAuthentication }
+    @Parameter(title: "Item") var input: String
+    func perform() async throws -> some IntentResult {
+        let value = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !value.isEmpty, value.utf16.count <= 160 else {
+            throw $input.needsValueError("Enter a name up to 160 characters.")
+        }
+        try await ShoppingRequest(action: "remove", value: value).open()
+        return .result()
+    }
+}
+
+struct ShoppingMove: AppIntent {
+    static var title: LocalizedStringResource = "Select Shopping Destination"
+    static var description = IntentDescription("Open the shopping list in the app. Review changes before saving.")
+    static var openAppWhenRun = true
+    static var authenticationPolicy: IntentAuthenticationPolicy { .requiresAuthentication }
+    @Parameter(title: "Item") var input: String
+    func perform() async throws -> some IntentResult {
+        let value = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !value.isEmpty, value.utf16.count <= 160 else {
+            throw $input.needsValueError("Enter a name up to 160 characters.")
+        }
+        try await ShoppingRequest(action: "move", value: value).open()
+        return .result()
+    }
+}
+
+struct ShoppingCreate: AppIntent {
+    static var title: LocalizedStringResource = "Create Shopping Trip"
+    static var description = IntentDescription("Open the shopping list in the app. Review changes before saving.")
+    static var openAppWhenRun = true
+    static var authenticationPolicy: IntentAuthenticationPolicy { .requiresAuthentication }
+    @Parameter(title: "Trip name") var input: String
+    func perform() async throws -> some IntentResult {
+        let value = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !value.isEmpty, value.utf16.count <= 160 else {
+            throw $input.needsValueError("Enter a name up to 160 characters.")
+        }
+        try await ShoppingRequest(action: "create", value: value).open()
+        return .result()
+    }
+}
+
+struct ShoppingOpen: AppIntent {
+    static var title: LocalizedStringResource = "Open Shopping Trip"
+    static var description = IntentDescription("Open the shopping list in the app. Review changes before saving.")
+    static var openAppWhenRun = true
+    static var authenticationPolicy: IntentAuthenticationPolicy { .requiresAuthentication }
+    @Parameter(title: "Trip name") var input: String
+    func perform() async throws -> some IntentResult {
+        let value = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !value.isEmpty, value.utf16.count <= 160 else {
+            throw $input.needsValueError("Enter a name up to 160 characters.")
+        }
+        try await ShoppingRequest(action: "open", value: value).open()
+        return .result()
+    }
+}
+
 struct DirectionShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
+        AppShortcut(intent: ShoppingAdd(), phrases: ["Add a shopping item in \(.applicationName)"], shortTitle: "Add Shopping Item", systemImageName: "cart.badge.plus")
+        AppShortcut(intent: ShoppingRead(), phrases: ["Review my shopping list in \(.applicationName)"], shortTitle: "Read Shopping List", systemImageName: "list.bullet")
+        AppShortcut(intent: ShoppingCheck(), phrases: ["Mark a purchase in \(.applicationName)"], shortTitle: "Mark Item Purchased", systemImageName: "checkmark.circle")
         AppShortcut(intent: AddPlan(), phrases: ["Add a task in \(.applicationName)"], shortTitle: "Add a task", systemImageName: "plus.circle")
         AppShortcut(intent: StartSession(), phrases: ["Start focus in \(.applicationName)"], shortTitle: "Start focus", systemImageName: "play.circle")
         AppShortcut(intent: OpenToday(), phrases: ["Open today in \(.applicationName)"], shortTitle: "Open today", systemImageName: "calendar")

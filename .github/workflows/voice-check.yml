@@ -1,0 +1,57 @@
+name: Shopping Shortcuts compile
+on:
+  workflow_dispatch:
+  push:
+    branches: [stage9/voice-everywhere]
+    paths: ['ios/App/App/Companion.swift']
+permissions:
+  contents: read
+concurrency:
+  group: direction-qa-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  simulator:
+    if: github.repository == 'blameitonchris/ADHD' && github.event.repository.private == false
+    runs-on: xcode-27
+    timeout-minutes: 35
+    env:
+      CAP_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Inventory installed SDKs and iPhones
+        run: bash scripts/ios-simulator.sh inventory
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund --fetch-retries=2
+      - name: Build React
+        run: npm run build
+      - name: Prepare Swift package and local iPhone assets
+        run: npm run ios:sync
+      - name: Type-check widget sources against the iOS SDK
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          xcrun --sdk iphonesimulator swiftc -typecheck -parse-as-library -sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" -target arm64-apple-ios16.0-simulator ios/App/Shared.swift ios/App/Widgets/Widgets.swift 2>&1 | tee -a reports/build.log
+      - name: Resolve packages and list destinations
+        timeout-minutes: 4
+        shell: bash
+        run: bash scripts/ios-simulator.sh validate 2>&1 | tee -a reports/build.log
+      - name: Compile iPhone app and embedded widgets
+        id: compile
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        shell: bash
+        run: bash scripts/ios-simulator.sh compile 2>&1 | tee -a reports/build.log
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: compiler-and-swift
+          path: |
+            reports/build.log
+            reports/devices.json
+            reports/checks.txt
+          retention-days: 2
