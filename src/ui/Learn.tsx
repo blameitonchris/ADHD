@@ -57,7 +57,7 @@ const icons = [
 const questions = [
   [
     'Where is my unfinished capture?',
-    'Reopen Today → Quick actions → Talk It Out. Drafts are local. Approved notes go to Brain Dump, tasks to Planner, and groceries to Smart Errand Bundling → Saved outings.',
+    'Reopen Today → Quick actions → Talk It Out. Drafts are local. If locking the phone or switching apps interrupted Speak, check the last words and tap Speak to append more. Wait for “Draft saved on this device” before leaving. Approved notes go to Brain Dump, tasks to Planner, and groceries to Smart Errand Bundling → Saved outings.',
   ],
   [
     'Can I speak privately?',

@@ -1,3 +1,5 @@
+import { SpeechSegment, type SpeechUpdate } from '../core/speech'
+import { draftCommitted } from '../core/storage'
 import { propose, useLocalModel } from './AppleHelp'
 import { iphone } from '../core/device'
 import { useEffect, useRef, useState } from 'react'
@@ -43,7 +45,7 @@ type Recognition = {
   lang: string
   interimResults: boolean
   continuous: boolean
-  onresult: (e: { results: SpeechRecognitionResultList }) => void
+  onresult: (e: SpeechUpdate) => void
   onend: () => void
   onerror: (e: { error: string }) => void
 }
@@ -64,10 +66,12 @@ function Voice({
 }) {
   const w = window as Window & { SpeechRecognition?: Engine; webkitSpeechRecognition?: Engine }
   const Engine = iphone ? undefined : w.SpeechRecognition || w.webkitSpeechRecognition
-  const mic = useRef<Recognition | null>(null)
+  const session = useRef<{ stop: (inactive: boolean) => void; dispose: () => void } | null>(null)
   const [message, tell] = useState(''),
     [local, setLocal] = useState(false),
-    [ask, consent] = useState(false)
+    [ask, consent] = useState(false),
+    [finishing, finish] = useState(false),
+    [awake, setAwake] = useState(false)
   useEffect(() => {
     let alive = true
     if (Engine?.available && 'processLocally' in Engine.prototype) {
@@ -77,26 +81,27 @@ function Voice({
         })
         .catch(() => {})
     }
-    const cancel = () => {
-      if (document.hidden && mic.current) {
-        mic.current.abort()
-        tell('Listening stopped. Review your text.')
-      }
+    const pause = () => session.current?.stop(true)
+    const visibility = () => {
+      if (document.hidden) pause()
     }
-    document.addEventListener('visibilitychange', cancel)
+    document.addEventListener('visibilitychange', visibility)
+    window.addEventListener('pagehide', pause)
+    document.addEventListener('freeze', pause)
     return () => {
       alive = false
-      document.removeEventListener('visibilitychange', cancel)
-      const m = mic.current
-      mic.current = null
-      m?.abort()
+      document.removeEventListener('visibilitychange', visibility)
+      window.removeEventListener('pagehide', pause)
+      document.removeEventListener('freeze', pause)
+      session.current?.dispose()
     }
   }, [Engine])
   function listen() {
-    if (!Engine || mic.current) return
+    if (!Engine || session.current) return
     consent(false)
+    let m: Recognition
     try {
-      const m = new Engine()
+      m = new Engine()
       if (local) {
         m.processLocally = true
         if (!m.processLocally) throw Error()
@@ -104,39 +109,133 @@ function Voice({
       m.lang = 'en-US'
       m.interimResults = true
       m.continuous = true
-      m.onresult = (e) => {
-        if (mic.current === m)
-          write(
-            [text, ...Array.from(e.results, (x) => x[0].transcript)]
-              .join(' ')
-              .trim()
-              .slice(0, 20000),
-          )
-      }
-      m.onerror = (e) => {
-        if (mic.current !== m) return
-        mic.current = null
-        setActive(false)
-        tell(
-          e.error === 'not-allowed'
-            ? 'Microphone permission denied. Type below or change browser permissions.'
-            : 'Speech unavailable. Review the text or keep typing.',
+    } catch {
+      tell('Speech unavailable. Type your thoughts below.')
+      return
+    }
+
+    // A segment owns its callbacks, timer and wake lock. Late results from a
+    // stopped session cannot replace edits or words from another segment.
+    let wake: WakeLockSentinel | undefined
+    let timeout: number | undefined
+    let inactive = false,
+      stopping = false,
+      received = false,
+      limit = false
+    const transcript = new SpeechSegment(text)
+    const current = () => session.current === run
+    function release() {
+      const lock = wake
+      wake = undefined
+      if (lock) void lock.release().catch(() => {})
+    }
+    async function keepAwake() {
+      try {
+        if (!navigator.wakeLock || document.hidden || !current() || stopping) return
+        const lock = await navigator.wakeLock.request('screen')
+        if (!current() || stopping || document.hidden) {
+          await lock.release()
+          return
+        }
+        wake = lock
+        setAwake(!lock.released)
+        lock.addEventListener(
+          'release',
+          () => {
+            if (current() && wake === lock) {
+              wake = undefined
+              setAwake(false)
+            }
+          },
+          { once: true },
         )
+      } catch {
+        /* Low power mode and browser policies may prevent a wake lock. */
       }
-      m.onend = () => {
-        if (mic.current === m) {
-          mic.current = null
-          setActive(false)
+    }
+    function end(reason = '', abort = false) {
+      if (!current()) return
+      session.current = null
+      window.clearTimeout(timeout)
+      release()
+      if (abort) {
+        try {
+          m.abort()
+        } catch {
+          /* Already ended. */
         }
       }
-      mic.current = m
-      tell('')
-      setActive(true)
-      m.start()
-    } catch {
-      mic.current = null
       setActive(false)
-      tell('Speech unavailable. Type your thoughts below.')
+      finish(false)
+      setAwake(false)
+      const why = inactive
+        ? 'Listening paused because your device became inactive.'
+        : reason || (stopping ? 'Listening stopped.' : 'Listening ended.')
+      tell(
+        why +
+          ' ' +
+          (received ? 'Review the captured words.' : 'No new words were recognized.') +
+          (limit
+            ? ' Text limit reached. Save this note before continuing.'
+            : ' Tap Speak to continue or type below.'),
+      )
+    }
+    const run = {
+      stop(hidden: boolean) {
+        if (!current()) return
+        inactive ||= hidden
+        if (stopping) return
+        stopping = true
+        finish(true)
+        release()
+        setAwake(false)
+        // WebKit can suspend the page without delivering a final or end event.
+        // Every partial result has already been sent to the draft queue.
+        timeout = window.setTimeout(() => end('', true), 1800)
+        try {
+          m.stop()
+        } catch {
+          end('', true)
+        }
+      },
+      dispose() {
+        session.current = null
+        window.clearTimeout(timeout)
+        release()
+        try {
+          m.abort()
+        } catch {
+          /* Already stopped. */
+        }
+      },
+    }
+    m.onresult = (e) => {
+      if (!current()) return
+      const value = transcript.accept(e)
+      if (value === undefined) return
+      received = true
+      limit = value.length >= 20000
+      write(value)
+      if (limit) run.stop(false)
+    }
+    m.onerror = (e) => {
+      if (!current()) return
+      const reason = ['not-allowed', 'service-not-allowed'].includes(e.error)
+        ? 'Microphone permission denied. Check browser permissions.'
+        : e.error === 'no-speech' || stopping
+          ? 'Listening stopped.'
+          : 'Speech unavailable.'
+      end(reason)
+    }
+    m.onend = () => end()
+    session.current = run
+    tell('')
+    setActive(true)
+    try {
+      m.start()
+      void keepAwake()
+    } catch {
+      end('Speech unavailable.', true)
     }
   }
   const original = useRef(text)
@@ -144,17 +243,33 @@ function Voice({
     <>
       {active ? (
         <div className="stack">
-          <strong role="status">Listening · Microphone on</strong>
+          <strong className="voice7 row" role="status">
+            <Mic aria-hidden />
+            {finishing ? 'Finishing dictation…' : 'Listening · Microphone on'}
+          </strong>
+          {!finishing && (
+            <small>
+              {awake
+                ? 'Keeping the screen awake while listening.'
+                : 'Keep the screen on while speaking.'}{' '}
+              Locking the phone or switching apps can pause speech.
+            </small>
+          )}
           <div className="actions">
-            <button className="primary" onClick={() => mic.current?.stop()}>
+            <button
+              className="primary"
+              disabled={finishing}
+              onClick={() => session.current?.stop(false)}
+            >
               Stop listening
             </button>
             <button
               className="outline"
               onClick={() => {
-                const m = mic.current
-                mic.current = null
-                m?.abort()
+                session.current?.dispose()
+                finish(false)
+                setAwake(false)
+                tell('Dictation canceled. Previous text restored.')
                 write(original.current)
                 setActive(false)
               }}
@@ -166,6 +281,7 @@ function Voice({
       ) : (
         <>
           <button
+            disabled={text.length >= 20000}
             className="voice7"
             data-guide="speak"
             onClick={() => {
@@ -214,7 +330,7 @@ export function Talk({
   demo?: boolean
   review?: boolean
 }) {
-  const { d, save, close, show, toast, confirm, returnToTour } = useApp()
+  const { d, save, close, show, toast, confirm, returnToTour, storageError } = useApp()
   const old = d.drafts?.find((x) => x.id === 'talk')
   const [c, set] = useState<Capture>(() => {
     if (!demo && old) {
@@ -302,6 +418,17 @@ export function Talk({
                 setActive={setActive}
               />
             )}
+            {!demo && c.text.trim() && (
+              <small role="status">
+                {storageError
+                  ? 'Save unconfirmed. Keep this page open.'
+                  : draftCommitted('talk', JSON.stringify(c))
+                    ? 'Draft saved on this device.'
+                    : old
+                      ? 'Saving draft…'
+                      : 'Choose Save draft to keep this text.'}
+              </small>
+            )}
             <label data-guide="transcript">
               Your thoughts
               <textarea
@@ -386,18 +513,24 @@ export function Talk({
             <details>
               <summary>How to get a good first draft</summary>Use one thought per line or separate
               actions with “and”. Try “Tomorrow buy milk at the market” or “Routine: Morning, wash,
-              dress”. Local English rules can miss details. Check every item.
+              dress”. Local English rules can miss details. Check every item. Keep the screen on. If
+              the phone locks or you switch apps, the last words may be missing. Check the draft
+              status and tap Speak again to add more. If Speak is unavailable, use the keyboard
+              microphone or type.
             </details>
             <div className="actions">
               <button
                 className="outline"
                 disabled={active || !c.text.trim()}
-                onClick={() =>
+                onClick={() => {
+                  if (lock.current) return
+                  lock.current = true
+                  busy(true)
                   save({ drafts: drafts(c) }, () => {
                     toast('Draft saved. Reopen Talk It Out to continue.')
                     close()
                   })
-                }
+                }}
               >
                 Save draft
               </button>

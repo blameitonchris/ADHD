@@ -1,0 +1,24 @@
+name: Mobile WebKit dictation recovery
+on:
+  push:
+    branches: [stage9/voice-everywhere]
+    paths: ['src/core/speech.ts', 'src/ui/Talk.tsx', 'tests/dictation.spec.ts', '.github/workflows/dictation.yml']
+permissions:
+  contents: read
+jobs:
+  webkit:
+    if: github.repository == 'blameitonchris/ADHD' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - run: node_modules/.bin/playwright install --with-deps webkit
+      - name: WebKit with simulated speech and wake lock events
+        run: node_modules/.bin/playwright test --config playwright.dictation.config.ts

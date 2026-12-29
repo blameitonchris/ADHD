@@ -7,6 +7,10 @@ import { dayOf } from './time'
 
 type Snapshot = { data: Data; revision: string; ledger?: Ledger }
 let committed: Snapshot | undefined
+// Only the snapshot acknowledged by IndexedDB can confirm the editor's current text.
+export function draftCommitted(id: string, value: string){
+  return committed?.data.drafts?.some((d) => d.id === id && d.value === value) ?? false
+}
 export function localStats() {
   const rows = committed?.ledger?.records ?? []
   return { tracked: rows.length, deleted: rows.filter((x) => x.deleted).length }

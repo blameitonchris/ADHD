@@ -555,7 +555,7 @@ export const chapters = [
       today(
         'transcript',
         'Start with a thought',
-        'Type or use keyboard dictation. For speech, tap Speak, check the processing notice and allow or deny microphone access. Stop listening, then correct the words.',
+        'Type or use keyboard dictation. For speech, tap Speak, check the processing notice and allow or deny microphone access. Keep the screen on. If interrupted, check the draft status and tap Speak to continue.',
         'talk7',
         'If speech is unavailable, typing still works offline. Voice notes save audio only. Reopen Talk It Out to recover your draft.',
       ),
@@ -718,7 +718,7 @@ export const search9:Record<string,string>={
 }
 chapters.push({id:'voice',name:'Stage 9 — Voice Everywhere',steps:[
  settings('voice9','One shopping list','In Settings → Voice Assistants & Connections, check what works here. Talk It Out works with text. The shortcuts and Alexa guides explain separate setup.'),
- settings('groceries9','Capture groceries','In Planner → Talk It Out, type groceries or use keyboard dictation. Practice uses sample text. No audio is recorded.'),
+ settings('groceries9','Capture groceries','In Planner → Talk It Out, type groceries or use keyboard dictation. Locking the screen may interrupt speech. Check the last words before continuing. Practice uses text only.'),
  settings('groceries9','Separate the items','Choose Organize My Thoughts. Check the four names against Original text. You can fix a quantity or remove a suggestion.'),
  settings('groceries9','Choose a store','Organize the example. Type Walmart for dog food and paper towels, then Big Y for milk and eggs. Use Unsorted if you are unsure.'),
  settings('groceries9','Review before saving','Check the preview by store. Pick a saved trip or use the same date and new trip name. Confirm only once. Practice changes are discarded.'),
