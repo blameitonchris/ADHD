@@ -108,6 +108,7 @@ export function organize(text: string, today = dayOf()): Proposal[] {
       })
       continue
     }
+    s=s.replace(/^i need to buy\s+/i,'buy ')
     const shop = s.match(/^(buy|get|pick up|i need|add|don['’]t forget)\s+(.+)$/i)
     if (
       shop &&

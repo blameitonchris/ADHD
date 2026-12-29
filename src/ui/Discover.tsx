@@ -174,7 +174,7 @@ export function Finder() {
   const catalog = [
     ...stage10.map(([name,Icon,purpose,example,path],i)=>{
       const personal=i>=6,group=personal?'Personalization':'Nourish'
-      return {key:'ten'+i,name,Icon,purpose,example,group,stage:10,where:'Settings → '+(personal?'Make ADHD Yours':'Nourish')+(path?' → '+path:''),alias:search10[name]+(i===1?' '+search10['Shopping ingredients']:''),hidden:!personal&&!visible(d,'nourish'),open:()=>show(destination10(d,name,personal))}
+      return {key:'ten'+i,name,Icon,purpose,example,group,stage:10,where:'Settings → '+(personal?'Make ADHD Yours':'Nourish')+(path?' → '+path:''),alias:search10[name]+(i===0?' '+search10['Optional nutrition']:'')+(i===1?' '+search10['Shopping ingredients']:''),hidden:!personal&&!visible(d,'nourish'),open:()=>show(destination10(d,name,personal))}
     }),
     ...voiceTools.map(([key,name,Icon,purpose,example])=>({key,name,Icon,purpose,example,group:'Voice',stage:9,where:'Settings → Voice Assistants & Connections → '+(key==='voice9'?'Voice command guide':key==='groceries9'?'Open Talk It Out':name),alias:search9[key],hidden:!visible(d,"voice")||key==="groceries9"&&!visible(d,"talk"),open:()=>show(<VoicePanel tool={key}/>)})),
     ...([
@@ -549,3 +549,5 @@ export function Discovery({ intro = false }: { intro?: boolean }) {
     </section>
   )
 }
+
+Finder.flow = true

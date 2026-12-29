@@ -1,5 +1,4 @@
-import {Nourish} from './Nourish'
-import {Yours} from './Yours'
+import {destination10} from './Stage10'
 import {meal,food,settings} from '../core/nourish'
 import {VoicePanel,voiceTools} from './Voice'
 import {Panel8} from './Polished'
@@ -66,8 +65,7 @@ function Destination({ step }: { step: Step }) {
     )
   if (step.panel === 'appleStop' || step.target === 'location-demo0')
     return <DestinationEditor practice stop={stores[0]} outing={example.id} />
-  if(step.target==='nourish10')return <Nourish/>
-  if(step.target==='yours10')return <Yours/>
+  if(step.target==='nourish10'||step.target==='yours10')return destination10(d,step.title,step.target==='yours10')
   if(voiceTools.some(([key])=>key===step.target))return <VoicePanel tool={step.target}/>
   if (tool) {
     const Panel = tool[4]

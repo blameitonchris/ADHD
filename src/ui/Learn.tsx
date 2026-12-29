@@ -58,6 +58,9 @@ const icons = [
   Settings,
 ]
 const questions = [
+ ['How do I log a meal by voice?', 'Choose Nourish → Voice Food Logging. Speak with permission or type what you ate. Review my words shows a proposal. Check the foods, portions and time before Save meal. Reopen Voice Food Logging for interrupted drafts.'],
+ ['How do I add a feeling to a meal?', 'Choose Food & Mood or Mindful Eating in Nourish. Select the prompts you want and choose a meal. Optional nutrition has its own meal list and manual fields.'],
+ ['How do layouts work?', 'In Make ADHD Yours, choose Suggested layouts. Preview the changes and apply or cancel. You can undo before leaving the panel.'],
   ['How do I hide or restore a tool?', 'Open Settings → Make ADHD Yours. Choose Today Dashboard for Energy Check-in or expand a tool group. Turning a switch off keeps your records.'],
   ['Where do meal records go?', 'Open Journal → Food Journal. Local backups include private notes, optional photos and moods without encryption. Store them privately. Only send selected ingredients to shopping.'],
   ['How do I plan lunch?', 'Choose Planner → Meal Schedule. For a reminder, enable Reminders in Settings, allow meal alerts in Nourish settings and choose a time and reminder on lunch. Keep the web app open.'],

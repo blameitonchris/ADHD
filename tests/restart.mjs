@@ -70,6 +70,21 @@ try {
   await p.goto(url)
   assert.equal(await scope(), url)
   await p.waitForFunction(() => !!navigator.serviceWorker.controller)
+  if (process.argv.includes('--nourish')) {
+    await click('Settings')
+    await click('Nourish')
+    await click('Nourish settings')
+    await p.getByRole('switch', {name:'Food & Mood prompts'}).click()
+    await p.getByRole('switch', {name:'Show calories'}).click()
+    await click('Close')
+    await click('Quick Add Food')
+    await p.getByLabel('Food name').fill('Old library oats')
+    await p.getByLabel('Mood before').fill('Calm')
+    await p.getByLabel('Calories',{exact:true}).fill('130')
+    await click('Save meal')
+    await p.getByRole('dialog',{name:'Food Journal'}).waitFor()
+    await p.reload()
+  }
   // Optional when the previous build has Stage 5 Smart Errand Bundling.
   const shopping = process.argv.includes('--shopping')
   if (shopping) {
@@ -112,6 +127,11 @@ try {
   await click('Pause')
   await p.getByRole('button', { name: 'Resume' }).waitFor()
   const saved = await read()
+  if (process.argv.includes('--nourish')) {
+    assert.equal(saved.nourish.meals[0].mood,'Calm')
+    assert.equal(saved.nourish.meals[0].foods[0].Calories,'130')
+    assert.equal(saved.yours.options.mood,true)
+  }
   assert.equal(saved.timer.running, null)
   assert.ok(saved.entries[0].media[0].data)
   const cache = await p.evaluate(async () => (await caches.keys())[0])

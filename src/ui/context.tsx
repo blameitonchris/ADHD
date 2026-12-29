@@ -1,7 +1,8 @@
-import {localLibraries} from '../core/calendar'
-import {reconcile,iphone} from '../core/device'
+import { localLibraries } from '../core/calendar'
+import { reconcile, iphone } from '../core/device'
 import { themeAt, nextSwitch } from '../core/appearance'
 import {
+  isValidElement,
   createContext,
   useContext,
   useLayoutEffect,
@@ -10,6 +11,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
+import { uid } from '../core/model'
 import type { Data, Item, Prefs, Timer } from '../core/model'
 import { backup, Conflict, load, persist, matchingRevision } from '../core/storage'
 import { deliver, due, quiet } from '../core/reminders'
@@ -33,6 +35,8 @@ type Prompt = {
 }
 type Context = {
   returnToTour?: () => void
+  frame?: Frame
+  replacePanel?: (element: ReactNode) => void
   d: Data
   tour: number
   guide: (n: number) => void
@@ -63,6 +67,100 @@ export function activeItem(d: Data): Item | undefined {
   return d.changes.find((c) => c.key === key) ?? onDay(d, key.slice(-10)).find((c) => c.key === key)
 }
 
+// Keep the originating component mounted, but remove its native dialog while
+// covered. Only the top sheet participates in focus, keyboard and touch events.
+type Place = { scroll: number; focus: number; expanded: boolean[] }
+type Frame = {
+  parent?: ReactNode
+  covered: boolean
+  place: { current: Place | null }
+  back?: () => void
+}
+function navigable(node: ReactNode) {
+  return isValidElement(node) && typeof node.type === 'function' && 'flow' in node.type
+}
+const controls = 'button,input,textarea,select,summary,a[href]'
+function PanelFlow({ root }: { root: ReactNode }) {
+  const app = useApp()
+  const [trail, set] = useState<ReactNode[]>([])
+  const places = useRef<{ current: Place | null }[]>([])
+  const [id] = useState(uid)
+  const depth = trail.length
+  const leaving = useRef(false)
+  const activated = useRef<Element | null>(null)
+  useLayoutEffect(() => {
+    const track = (ev: MouseEvent) => {
+      activated.current = ev.target instanceof Element ? ev.target.closest(controls) : null
+    }
+    document.addEventListener('click', track, true)
+    return () => document.removeEventListener('click', track, true)
+  }, [])
+  useLayoutEffect(() => {
+    function popped(event: PopStateEvent) {
+      leaving.current = false
+      const n = event.state?.panelId === id ? event.state.depth : 0
+      set((old) => old.slice(0, n))
+    }
+    window.addEventListener('popstate', popped)
+    return () => {
+      window.removeEventListener('popstate', popped)
+      if (history.state?.panelId === id) history.go(-history.state.depth)
+    }
+  }, [id])
+  function back() {
+    if (leaving.current) return
+    if (history.state?.panelId === id) {
+      leaving.current = true
+      history.back()
+    } else set((old) => old.slice(0, -1))
+  }
+  function push(node: ReactNode) {
+    if (!node) return depth ? back() : app.close()
+    const el = document.querySelector<HTMLDialogElement>('dialog[open]')
+    if (el)
+      places.current[depth].current = {
+        scroll: el.scrollTop,
+        focus: Array.from(el.querySelectorAll(controls)).indexOf(
+          activated.current && el.contains(activated.current)
+            ? activated.current
+            : document.activeElement!,
+        ),
+        expanded: Array.from(el.querySelectorAll('details'), (d) => d.open),
+      }
+    places.current.length = depth + 1
+    history.pushState({ panelId: id, depth: depth + 1 }, '')
+    set((old) => [...old, node])
+  }
+  return (
+    <>
+      {[root, ...trail].map((node, i) => {
+        const place = (places.current[i] ??= { current: null })
+        return (
+          <C.Provider
+            key={i}
+            value={{
+              ...app,
+              frame: {
+                parent: i === 1 ? root : trail[i - 2],
+                covered: i < depth,
+                place,
+                back: i ? back : undefined,
+              },
+              show: push,
+              close: i ? back : app.close,
+              replacePanel: i
+                ? (next) => set((old) => old.map((v, k) => (k === i - 1 ? next : v)))
+                : app.show,
+            }}
+          >
+            {node}
+          </C.Provider>
+        )
+      })}
+    </>
+  )
+}
+
 export function Sheet({
   title,
   children,
@@ -75,12 +173,22 @@ export function Sheet({
   wide?: boolean
 }) {
   const ref = useRef<HTMLDialogElement>(null)
-  const { close, status, draftError, d, returnToTour } = useApp()
+  const { close, status, draftError, d, returnToTour, frame } = useApp()
   useLayoutEffect(() => {
+    if (frame?.covered) return
     const el = ref.current!
     el.showModal()
+    const pos = frame?.place.current
+    if (pos) {
+      el.querySelectorAll('details').forEach((x, i) => (x.open = !!pos.expanded[i]))
+      el.querySelectorAll<HTMLElement>(controls)[pos.focus]?.focus({ preventScroll: true })
+      el.scrollTop = pos.scroll
+      frame!.place.current = null
+    }
     return () => el.close()
-  }, [])
+  }, [frame?.covered])
+  if (frame?.covered) return null
+  const dismiss = returnToTour ?? frame?.back ?? back ?? close
   return (
     <dialog
       ref={ref}
@@ -89,10 +197,10 @@ export function Sheet({
       className={wide ? 'wide' : ''}
       onCancel={(e) => {
         e.preventDefault()
-        ;(returnToTour ?? back ?? close)()
+        dismiss()
       }}
       onClick={(e) => {
-        if (e.target === ref.current) (returnToTour ?? back ?? close)()
+        if (e.target === ref.current) dismiss()
       }}
     >
       <div className="sheet">
@@ -106,12 +214,12 @@ export function Sheet({
         )}
         <div className="between">
           <h2>{title}</h2>
-          <button
-            type="button"
-            className="icon"
-            aria-label="Close"
-            onClick={returnToTour ?? back ?? close}
-          >
+          {frame?.back && (
+            <button className="link flowBack" onClick={dismiss}>
+              Back
+            </button>
+          )}
+          <button type="button" className="icon" aria-label="Close" onClick={dismiss}>
             <X />
           </button>
         </div>
@@ -169,7 +277,7 @@ export function Provider({ children }: { children: ReactNode }) {
         localLibraries.add(s.data)
         latest.current = s.data
         revision.current = s.revision
-        reconcile(s.data,true)
+        reconcile(s.data, true)
         setData(s.data)
         if (location.hash === '#glance' || s.data.prefs.glance?.startup) setPage('At a Glance')
       })
@@ -187,7 +295,7 @@ export function Provider({ children }: { children: ReactNode }) {
     }
     window.addEventListener('hashchange', shortcut)
     const tick = () => {
-      if(iphone&&!document.hidden&&!writing.current)reconcile(undefined,true)
+      if (iphone && !document.hidden && !writing.current) reconcile(undefined, true)
       setNow(Date.now())
       setOffline(!navigator.onLine)
     }
@@ -477,7 +585,7 @@ export function Provider({ children }: { children: ReactNode }) {
           {saving ? 'Saving…' : 'Saved successfully'}
         </div>
       )}
-      {dialog}
+      {navigable(dialog) ? <PanelFlow root={dialog} /> : dialog}
       {prompt && (
         <Sheet title={prompt.title} back={() => confirm(null)}>
           <p>{prompt.message}</p>

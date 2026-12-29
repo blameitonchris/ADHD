@@ -1,5 +1,5 @@
 import { Today } from './Today'
-import { useState } from 'react'
+import { useState, useLayoutEffect, useRef } from 'react'
 import { ArrowUp, ArrowDown, SlidersHorizontal, Leaf } from 'lucide-react'
 import { type Data, type Card, cards } from '../core/model'
 import {
@@ -45,9 +45,18 @@ export function Yours({ group = '' }: { group?: string }) {
     [preview, pick] = useState<(typeof layouts)[number]>()
   const [interest, choose] = useState('')
   const [section, open] = useState(group)
+  const box = useRef<HTMLElement>(null)
+  const [feedback, report] = useState('')
+  const [pending, lock] = useState(false)
+  useLayoutEffect(() => {
+    if (!box.current) return
+    box.current.focus({ preventScroll: true })
+    box.current.scrollIntoView({ block: 'start', behavior: 'instant' })
+  }, [preview, feedback])
   const proposed = preview ? preset(d, preview) : undefined
   function update(patch: Partial<Data>) {
     restore(undefined)
+    report('')
     save(patch)
   }
   function toggle(k: string, name: string) {
@@ -69,7 +78,16 @@ export function Yours({ group = '' }: { group?: string }) {
     const active = section === name
     return (
       <section className="personalPanel" key={name}>
-        <button className="between" aria-expanded={active} onClick={() => {restore(undefined);open(active ? '' : name)}}>
+        <button
+          className="between"
+          aria-expanded={active}
+          onClick={() => {
+            restore(undefined)
+            report('')
+            pick(undefined)
+            open(active ? '' : name)
+          }}
+        >
           {name}
           <span aria-hidden>{active ? '−' : '+'}</span>
         </button>
@@ -121,41 +139,87 @@ export function Yours({ group = '' }: { group?: string }) {
           {layouts.map((n) => (
             <button
               key={n}
-              className="outline"
+              className="outline layoutChoice"
               aria-pressed={preview === n}
-              onClick={() => pick(n)}
+              onClick={() => {
+                report('')
+                pick(n)
+              }}
             >
+              {preview === n ? '✓ ' : ''}
               {n}
             </button>
           ))}
           {proposed && (
-            <aside className="compassCard stack">
+            <aside className="compassCard stack layoutPreview" ref={box} tabIndex={-1}>
               <strong>Preview · {preview}</strong>
+              <div className="actions">
+                <button
+                  className="primary"
+                  disabled={pending}
+                  onClick={() => {
+                    lock(true)
+                    save(proposed, () => {
+                      restore({ yours: d.yours, prefs: d.prefs, companion: d.companion })
+                      pick(undefined)
+                      choose('')
+                      report(preview + ' applied.')
+                      lock(false)
+                    })
+                  }}
+                >
+                  Apply layout
+                </button>
+                <button
+                  className="outline"
+                  disabled={pending}
+                  onClick={() => {
+                    choose('')
+                    pick(undefined)
+                    report('Preview canceled. Layout unchanged.')
+                  }}
+                >
+                  Cancel
+                </button>
+              </div>
               {[true, false].map((on) => (
                 <p key={String(on)}>
                   {on ? 'Show' : 'Hide'} ·{' '}
                   {proposed
-                    .yours!.order.filter((k) => visible({ ...d, ...proposed }, k) === on)
+                    .yours!.order.filter((k) => {
+                      const next = { ...d, ...proposed }
+                      return (
+                        (visible(next, k) &&
+                          (k !== 'meals' || visible(next, 'nourish')) &&
+                          (k !== 'suggestions' || visible(next, 'decide'))) === on
+                      )
+                    })
                     .map((k) => cardNames[k])
                     .join(', ') || 'None'}
                 </p>
               ))}
-              <button
-                className="primary"
-                onClick={() => {
-                  restore({ yours: d.yours, prefs: d.prefs, companion: d.companion })
-                  save(proposed)
-                  pick(undefined)
-                }}
-              >
-                Apply layout
-              </button>
             </aside>
           )}
-          {undo && (
-            <button className="outline" onClick={() => update(undo)}>
-              Undo layout
-            </button>
+          {!proposed && feedback && (
+            <aside className="compassCard stack layoutPreview" tabIndex={-1} ref={box}>
+              <strong role="status">{feedback}</strong>
+              {undo && (
+                <button
+                  className="outline"
+                  disabled={pending}
+                  onClick={() => {
+                    lock(true)
+                    save(undo, () => {
+                      restore(undefined)
+                      report('Previous layout restored.')
+                      lock(false)
+                    })
+                  }}
+                >
+                  Undo layout
+                </button>
+              )}
+            </aside>
           )}
         </>,
       )}
@@ -248,3 +312,5 @@ export function Yours({ group = '' }: { group?: string }) {
     </Sheet>
   )
 }
+
+Yours.flow = true

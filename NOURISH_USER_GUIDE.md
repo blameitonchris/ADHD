@@ -2,6 +2,15 @@
 
 Open **Today → Quick actions → Nourish**, or use **Settings → Nourish**. You can start with a single food. Numbers, reminders, photos and personal check-ins are optional.
 
+## Voice Food Logging
+
+Open **Nourish → Voice Food Logging** or use **What’s New → Stage 10 → Voice Food Logging → Try it**. You can start here without changing any preferences.
+
+1. Type “I had scrambled eggs, two slices of toast, and coffee for breakfast.” If **Speak** is available, you can use it after reviewing the speech privacy notice. Check the words as they appear. If speech is unavailable, type directly or use your keyboard’s dictation button. Typed review works offline.
+2. Choose **Review my words**. Check the foods and portions. Change the meal, date or time as needed. A missing time must be supplied. **Optional fields** lets you choose nutrition and mood prompts.
+3. Choose **Save meal** and check Food Journal. **Cancel** leaves the meal unconfirmed. To continue interrupted speech, reopen Voice Food Logging and check the last words. A draft can remain on this device until you save or explicitly discard it. The ordinary Talk It Out draft stays separate.
+4. “I need to buy eggs” goes to shopping review. Choose the store and confirm only if you want to update a shopping list.
+
 ## Record something you ate
 
 1. Choose **Quick Add Food** or **Log a snack**. Pick a category and check the local day and time. Use a custom label for occasions like a late breakfast.
@@ -17,6 +26,15 @@ Use **Planner → Meal Schedule → Lunch → Plan in Planner**. Set a start and
 
 For a reminder, turn on Reminders in Settings, allow meal or snack reminders in Nourish settings, then choose a reminder on the timed activity. Check the browser permission if you want system notifications. Web alerts depend on the app being open and able to run. Quiet hours suppress interruptions. Recent missed reminders can appear in the app when you return. Open the bell to log, skip, snooze ten minutes or reschedule. Snoozing leaves your plan alone. Edit or delete the plan in Planner to change future occurrences. Check the scheduled local time after travel.
 
+## Check in or review a meal
+
+- **Mindful Eating** lets you choose hunger, intention, influences and before or after feelings. Select **Add check-in** on a meal or add a new meal. Answer what you like and save.
+- **Food & Mood** lists observations by date. Add or edit an observation, use the notes field and switch between Daily, Weekly and All dates. Patterns count only what you entered.
+- **Optional nutrition** lets you choose calories, macronutrients and combined totals separately. Pick **Enter nutrition** under an existing meal or start a new one. Switching off numerical fields preserves past entries.
+- **Nourish settings** contains all preferences. Each feature also links to the relevant preferences.
+
+Use **Back** or **Close** to return one level. If you came from What’s New, your search, filters and expanded card will be there. **Start Tutorial** opens a separate practice example.
+
 ## Choose what you track
 
 In **Nourish settings**, turn on only the questions you want. You might notice how you feel before lunch or how comfortable you feel afterward. Skip any question. Hiding a field preserves earlier answers.
@@ -25,7 +43,7 @@ Enter nutrition for the whole portion you recorded. For two servings, enter the 
 
 ## Connect your tools
 
-- Enable **Voice food suggestions** and open Talk It Out. Type or dictate “I had oatmeal and a banana for breakfast.” Choose **Organize My Thoughts**. Check the proposed foods and supply missing times before saving. The original capture can remain in drafts. Use typing for private or offline input. Dictation depends on device settings.
+- To recognize meals inside the general capture tool too, enable **Voice food suggestions** and open Talk It Out. Type or dictate “I had oatmeal and a banana for breakfast.” Choose **Organize My Thoughts**. Check the proposed foods and supply missing times before saving. The original capture can remain in drafts. Use typing for private or offline input. Dictation depends on device settings.
 - Enable **Ingredient shopping suggestions**. Open a meal in Food Journal or a planned meal with one ingredient per step. Choose **Review ingredients for shopping**. Select only missing items, enter stores, correct quantities and choose an existing saved trip or create one. Check duplicate warnings before confirming. A quantity is shared as written, so leave private details out of shopping fields.
 - Under **Connect your tools**, try a lunch routine, a small experiment or a strategy like packing food the night before. Use Mission Ready for a preparation checklist or What-If Machine to explore available time.
 

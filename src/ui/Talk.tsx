@@ -325,17 +325,25 @@ function Voice({
 }
 
 export const sample = 'Tomorrow call Sam for 10 minutes at 2 pm, and buy apples at the market'
+export function FoodCapture(){
+ const {returnToTour}=useApp()
+ return <Talk foodMode demo={!!returnToTour} seed={returnToTour?'I had toast and coffee for breakfast.':''}/>
+}
+FoodCapture.flow=true
 export function Talk({
+  foodMode=false,
   demo = false,
   review = false,
   seed = sample,
 }: {
+  foodMode?: boolean
   seed?: string
   demo?: boolean
   review?: boolean
 }) {
   const { d, save, close, show, toast, confirm, returnToTour, storageError } = useApp()
-  const old = d.drafts?.find((x) => x.id === 'talk')
+  const draftId=foodMode?'voice-food':'talk'
+  const old = d.drafts?.find((x) => x.id === draftId)
   const [c, set] = useState<Capture>(() => {
     if (!demo && old) {
       try {
@@ -358,10 +366,10 @@ export function Talk({
   const [idea, offer] = useState<{ source: string; text: string }>()
   const [thinking, think] = useState(false)
   const lock = useRef(false)
-  const rest = (d.drafts ?? []).filter((x) => x.id !== 'talk')
+  const rest = (d.drafts ?? []).filter((x) => x.id !== draftId)
   const drafts = (x: Capture) =>
     x.text || x.rows.length
-      ? [...rest, { id: 'talk', base: 'v1', value: JSON.stringify(x), at: Date.now() }]
+      ? [...rest, { id: draftId, base: 'v1', value: JSON.stringify(x), at: Date.now() }]
       : rest
   function update(p: Partial<Capture>) {
     if (lock.current) return
@@ -407,11 +415,11 @@ export function Talk({
     }
   }
   return (
-    <Sheet title="Talk It Out" wide>
+    <Sheet title={foodMode?'Voice Food Logging':'Talk It Out'} wide>
       <fieldset className="talk7 stack" disabled={pending}>
         {!c.rows.length ? (
           <>
-            <p className="script">Say what’s on your mind</p>
+            <p className="script">{foodMode?'What did you eat?':'Say what’s on your mind'}</p>
             {demo ? (
               <small data-guide="speak">Practice with text. No microphone needed.</small>
             ) : (
@@ -426,7 +434,7 @@ export function Talk({
               <small role="status">
                 {storageError
                   ? 'Save unconfirmed. Keep this page open.'
-                  : draftCommitted('talk', JSON.stringify(c))
+                  : draftCommitted(draftId, JSON.stringify(c))
                     ? 'Draft saved on this device.'
                     : old
                       ? 'Saving draft…'
@@ -441,28 +449,32 @@ export function Talk({
                 value={c.text}
                 disabled={active}
                 onChange={(e) => update({ text: e.target.value })}
-                placeholder={sample}
+                placeholder={foodMode?'I had scrambled eggs, two slices of toast, and coffee for breakfast.':sample}
               />
             </label>
             <small>
-              Drafts stay on this device and in your backups. Reopen Talk It Out to continue.
+              Drafts stay on this device and in your backups. Reopen {foodMode?'Voice Food Logging':'Talk It Out'} to continue.
             </small>
             <button
               data-guide="organize"
               className="primary"
               disabled={!c.text.trim() || active}
               onClick={() => {
-                if(visible(d,'nourish')&&option(d,'voiceFood')){
+                if(visible(d,'nourish')&&(foodMode||option(d,'voiceFood'))){
  const proposed=parseMeal(c.text)
  if(proposed?.task){show(<Editor draft={proposed.task} mealSource={c.text}/>);return}
  if(proposed?.meal){
  const m=proposed.meal
  if(!option(d,'mood'))m.mood=''
  if(!option(d,'calories'))m.foods.forEach(f=>f.Calories='')
- show(<LogMeal seed={m} source={c.text}/>);return
+ show(<LogMeal seed={m} source={c.text} voiceDone={foodMode?()=>set({text:'',rows:[],retain:false,partial:false}):undefined}/>);return
  }
  }
                 const rows = organize(c.text)
+                if(foodMode&&!rows.every(r=>r.kind==='Shopping')){
+                  tell('Try “I ate eggs for breakfast” or “Buy eggs at the store”. Review one meal or shopping list at a time.')
+                  return
+                }
                 if (rows.length > 100) {
                   tell('Please organize up to 100 items at a time. Your text is still here.')
                   return
@@ -471,7 +483,7 @@ export function Talk({
               }}
             >
               <Sparkles />
-              Organize My Thoughts
+              {foodMode?'Review my words':'Organize My Thoughts'}
             </button>
             {iphone && !demo && !returnToTour && !available && (
               <small>
@@ -524,14 +536,14 @@ export function Talk({
                 )}
               </>
             )}
-            <details>
+            {foodMode?<small>Try “I ate eggs for breakfast.” Give one meal at a time. If you’re interrupted, reopen this tool and check the last few words. Shopping requests get a separate review.</small>:<details>
               <summary>How to get a good first draft</summary>Use one thought per line or separate
               actions with “and”. Try “Tomorrow buy milk at the market” or “Routine: Morning, wash,
               dress”. Local English rules can miss details. Check every item. Keep the screen on. If
               the phone locks or you switch apps, the last words may be missing. Check the draft
               status and tap Speak again to add more. If Speak is unavailable, use the keyboard
               microphone or type.
-            </details>
+            </details>}
             <div className="actions">
               <button
                 className="outline"
@@ -541,7 +553,7 @@ export function Talk({
                   lock.current = true
                   busy(true)
                   save({ drafts: drafts(c) }, () => {
-                    toast('Draft saved. Reopen Talk It Out to continue.')
+                    toast('Draft saved. Reopen '+(foodMode?'Voice Food Logging':'Talk It Out')+' to continue.')
                     close()
                   })
                 }}
@@ -680,6 +692,7 @@ export function Talk({
             )}
           </>
         )}
+        {foodMode&&!active&&<button className="outline" onClick={returnToTour??close}>Cancel</button>}
         {error && <strong role="alert">{error}</strong>}
         {!active && (c.text || c.rows.length > 0) && (
           <button

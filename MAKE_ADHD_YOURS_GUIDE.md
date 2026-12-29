@@ -14,13 +14,15 @@ Select **Edit My Favorites** to change the three pinned shortcuts. Remove one be
 
 ## Try a layout
 
-Expand **Suggested layouts**. Skip the optional interests question or pick what you want help with. Preview what will show or hide and choose **Apply layout**. Use **Undo layout** immediately to return to your previous setup.
+Expand **Suggested layouts**. Skip the optional interests question or pick what you want help with. Choosing a layout highlights it and moves focus to its preview. Review the Show and Hide lists. **Cancel** leaves your dashboard alone. **Apply layout** saves the choice. Look for the confirmation, then use **Undo layout** to restore your previous setup while still in this panel, or **View Today** to see the result.
 
 - **Simple & Focused** keeps Quick focus and upcoming activities.
 - **Daily Balance** puts the optional meal card near the top and includes reflection.
 - **Everything** enables optional Today sections. Separately hidden tools and private fields still respect your settings.
 
 Change a switch or move a card to personalize the layout. Use **Appearance & Accessibility** to choose a theme and text size. Motion follows your device.
+
+You can also open **What’s New → Suggested Layouts → Try it**. Closing this panel returns to the same directory position. **View Today** deliberately leaves the directory.
 
 ## Find something again
 

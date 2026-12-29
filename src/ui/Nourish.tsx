@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { isValidElement, useState } from 'react'
 import {
   Leaf,
   CalendarDays,
@@ -40,7 +40,7 @@ import { Sheet, useApp } from './context'
 import { useDraft } from './Draft'
 import { Toggle } from './common'
 import { Editor, Details } from './Tasks'
-import { TalkButton } from './Talk'
+import { TalkButton, FoodCapture } from './Talk'
 import { Trip } from './Journey'
 import { LifeLink } from './Life'
 import { StageLink } from './Proactive'
@@ -79,9 +79,8 @@ export function Preferences({ focus = '' }: { focus?: string }) {
   )
 }
 export function MealOptions({ focus }: { focus?: string }) {
-  const { show } = useApp()
   return (
-    <Sheet title="Nourish settings" back={() => show(<Nourish />)}>
+    <Sheet title="Nourish settings">
       <Preferences focus={focus} />
     </Sheet>
   )
@@ -111,14 +110,181 @@ function Field({
     </label>
   )
 }
-export function LogMeal({ entry, seed, source }: { entry?: Meal; seed?: Meal; source?: string }) {
-  const { d, show, toast, returnToTour } = useApp()
+type View = 'Mindful Eating' | 'Food & Mood' | 'Optional nutrition'
+const topics: Record<View, Flag[]> = {
+  'Mindful Eating': ['hunger', 'intent', 'mood', 'fullness'],
+  'Food & Mood': ['mood', 'fullness', 'patterns'],
+  'Optional nutrition': ['calories', 'macros', 'totals'],
+}
+function FieldOptions({ keys }: { keys: Flag[] }) {
+  const { d, save } = useApp()
+  const s = settings(d)
+  return (
+    <div className="stack">
+      {keys.map((k) => (
+        <Toggle
+          key={k}
+          value={option(d, k)}
+          change={(on) => save({ yours: { ...s, options: { ...s.options, [k]: on } } })}
+        >
+          {optionNames[k]}
+        </Toggle>
+      ))}
+    </div>
+  )
+}
+export function FoodView({ view }: { view: View }) {
+  const { d, show } = useApp()
+  const [date, pick] = useState(dayOf())
+  const [period, choose] = useState('Weekly')
+  const nutrition = view === 'Optional nutrition',
+    mindful = view === 'Mindful Eating'
+  const flags = topics[view]
+  const enabled = flags.some((k) => k !== 'patterns' && k !== 'totals' && option(d, k))
+  const [startOpen] = useState(!enabled)
+  const all = [...(d.nourish?.meals ?? [])].sort((a, b) =>
+    (b.day + b.time).localeCompare(a.day + a.time),
+  )
+  const rows = all.filter(
+    (m) =>
+      period === 'All dates' ||
+      (m.day <= date && m.day >= shift(date, period === 'Daily' ? 0 : -6)),
+  )
+  function lines(m: Meal) {
+    if (nutrition) return enabled ? [...totals(d, [m]), m.nutrition].filter(Boolean) : []
+    return [
+      mindful && option(d, 'hunger') && m.why,
+      mindful && option(d, 'hunger') && m.hunger,
+      mindful && option(d, 'intent') && m.intention && 'Intentional · ' + m.intention,
+      option(d, 'mood') && m.mood && 'Before · ' + m.mood,
+      option(d, 'fullness') && m.after && 'After · ' + m.after,
+    ].filter(Boolean)
+  }
+  const observations = rows.filter((m) => lines(m).length)
+  const summary = nutrition && period !== 'All dates' ? totals(d, rows, true) : []
+  const feelings = new Map<string, number>()
+  if (!nutrition && option(d, 'patterns') && option(d, 'mood'))
+    for (const m of rows) {
+      const word = m.mood.trim().toLocaleLowerCase()
+      if (word) feelings.set(word, (feelings.get(word) ?? 0) + 1)
+    }
+  const action = nutrition ? 'Enter nutrition' : mindful ? 'Add check-in' : 'Add observation'
+  return (
+    <Sheet title={view} wide>
+      <section className="compassCard stack">
+        <h3>
+          {nutrition
+            ? 'Your portions, your numbers'
+            : mindful
+              ? 'A moment to notice'
+              : 'How did you feel?'}
+        </h3>
+        <p>
+          {nutrition
+            ? 'Enter values for the portion you ate. Leave anything you don’t know blank.'
+            : mindful
+              ? 'Choose a meal to check in before or after eating. Answer only what feels helpful.'
+              : 'Choose a meal and describe how you felt before or afterward. Add notes in your own words.'}
+        </p>
+        {!enabled && (
+          <small>
+            These fields are off. Choose the fields you want below. You can still save a meal
+            without them.
+          </small>
+        )}
+        <details open={startOpen} className="stack">
+          <summary>{nutrition ? 'Choose nutrition fields' : 'Choose check-in questions'}</summary>
+          <FieldOptions keys={flags} />
+        </details>
+        <button
+          className="primary"
+          onClick={() => show(<LogMeal view={view} seed={{ ...meal(), day: date }} />)}
+        >
+          Add a new meal
+        </button>
+        <button className="link" onClick={() => show(<MealOptions focus={flags[0]} />)}>
+          {view} preferences
+        </button>
+      </section>
+      <div className="actions">
+        {['Daily', 'Weekly', 'All dates'].map((p) => (
+          <button key={p} className="outline" aria-pressed={period === p} onClick={() => choose(p)}>
+            {p}
+          </button>
+        ))}
+      </div>
+      {period !== 'All dates' && (
+        <label>
+          {period === 'Daily' ? 'Date' : 'Week ending'}
+          <input
+            type="date"
+            value={date}
+            onChange={(e) => {
+              if (e.target.value) pick(e.target.value)
+            }}
+          />
+        </label>
+      )}
+      {summary.length > 0 && (
+        <p className="compassCard">
+          {period} totals · {summary.join(' · ')}
+          <br />
+          <small>Only values you entered are included.</small>
+        </p>
+      )}
+      {feelings.size > 0 && (
+        <p>Before eating · {[...feelings].map(([name, n]) => name + ' × ' + n).join(', ')}</p>
+      )}
+      {!observations.length && (
+        <p>
+          No {nutrition ? 'nutrition values' : mindful ? 'check-ins' : 'observations'} to show here
+          yet.{' '}
+          {rows.length ? 'Choose an existing meal below.' : 'Add a meal or choose another date.'}
+        </p>
+      )}
+      {rows.map((m) => (
+        <article key={m.id} className="compassCard stack">
+          <strong>
+            {mealTitle(m)} · {m.day} · {clock(m.time)}
+          </strong>
+          <small>{names(m)}</small>
+          {lines(m).length > 0 && <p>{lines(m).join(' · ')}</p>}
+          {!nutrition && m.notes && <p>{m.notes}</p>}
+          <button className="outline" onClick={() => show(<LogMeal view={view} entry={m} />)}>
+            {lines(m).length
+              ? nutrition
+                ? 'Edit nutrition'
+                : mindful
+                  ? 'Edit check-in'
+                  : 'Edit observation'
+              : action}
+          </button>
+        </article>
+      ))}
+    </Sheet>
+  )
+}
+
+export function LogMeal({
+  entry,
+  seed,
+  source,
+  view,
+  voiceDone,
+}: {
+  entry?: Meal
+  seed?: Meal
+  source?: string
+  view?: View
+  voiceDone?: () => void
+}) {
+  const { d, show, toast, returnToTour, close, replacePanel, frame } = useApp()
   const [m, set] = useState(() => entry ?? seed ?? meal())
   const [error, warn] = useState(''),
     [reading, busy] = useState(false)
   const recovery = useDraft(
-    'food-' + (entry?.id ?? 'new'),
-    entry?.updated ?? null,
+    voiceDone ? 'food-voice' : 'food-' + (entry?.id ?? 'new'),
+    entry?.updated ?? (voiceDone ? source : null),
     m,
     set,
     mealForm,
@@ -151,10 +317,64 @@ export function LogMeal({ entry, seed, source }: { entry?: Meal; seed?: Meal; so
       </label>
     )
   }
+  const questions = (
+    <>
+      {' '}
+      {view !== 'Food & Mood' && option(d, 'hunger') && (
+        <>
+          {check('why', 'What’s influencing your decision to eat right now?', [
+            'Physical hunger',
+            'Planned routine',
+            'Comfort',
+            'Stress',
+            'Boredom',
+            'Social time',
+            'Not sure',
+            'Prefer not to answer',
+          ])}
+          {check('hunger', 'How hungry do you feel?', [
+            '1 · Not hungry',
+            '2 · Slightly hungry',
+            '3 · Moderately hungry',
+            '4 · Very hungry',
+            '5 · Extremely hungry',
+          ])}
+        </>
+      )}
+      {option(d, 'mood') && (
+        <Field
+          title="Mood before eating (your words)"
+          value={m.mood}
+          change={(mood) => patch({ mood })}
+        />
+      )}
+      {option(d, 'fullness') &&
+        check('after', 'How are you feeling now?', [
+          'Satisfied',
+          'Still hungry',
+          'Comfortable',
+          'Uncomfortable',
+          'Relaxed',
+          'Energized',
+          'Tired',
+          'Not sure',
+        ])}
+      {view !== 'Food & Mood' &&
+        option(d, 'intent') &&
+        check('intention', 'Did this feel intentional to you?', [
+          'Yes',
+          'Somewhat',
+          'No',
+          'Not sure',
+          'Prefer to skip',
+        ])}
+    </>
+  )
+  const shortCheck = entry && view && view !== 'Optional nutrition'
   const saved = (d.nourish?.meals ?? []).filter((m) => m.favorite).flatMap((m) => m.foods)
   const choices = measures.filter((k) => option(d, k === 'Calories' ? 'calories' : 'macros'))
   return (
-    <Sheet title={entry ? 'Edit meal' : 'Quick Add Food'} back={() => show(<Nourish />)} wide>
+    <Sheet title={entry ? 'Edit meal' : 'Quick Add Food'} wide>
       {recovery.panel}
       {!recovery.blocked && (
         <form
@@ -163,10 +383,17 @@ export function LogMeal({ entry, seed, source }: { entry?: Meal; seed?: Meal; so
             e.preventDefault()
             try {
               const nourish = saveMeal(d, m, !!entry)
-              recovery.commit({ nourish }, () => {
-                toast('Meal saved on this device.')
-                show(<FoodJournal date={m.day} />)
-              })
+              recovery.commit(
+                { nourish },
+                () => {
+                  toast('Meal saved on this device.')
+                  voiceDone?.()
+                  if (view || (isValidElement(frame?.parent) && frame.parent.type === FoodJournal))
+                    close()
+                  else (replacePanel ?? show)(<FoodJournal date={m.day} />)
+                },
+                voiceDone ? 'voice-food' : undefined,
+              )
             } catch (err) {
               warn((err as Error).message)
             }
@@ -176,189 +403,164 @@ export function LogMeal({ entry, seed, source }: { entry?: Meal; seed?: Meal; so
             <aside className="compassCard">
               <strong>Review your words</strong>
               <p>{source}</p>Check the date, time and each food. Fill in any missing time. Your Talk
-              It Out draft stays separate.
+              It Out text is available until you finish.
             </aside>
           )}
-          <div className="sevenFields">
-            <label>
-              Meal category
-              <select
-                value={m.kind}
-                onChange={(e) => patch({ kind: e.target.value as Meal['kind'] })}
-              >
-                {mealKinds.map((k) => (
-                  <option key={k}>{k}</option>
-                ))}
-              </select>
-            </label>
-            <Field
-              title="Custom label (optional)"
-              value={m.label}
-              change={(label) => patch({ label })}
-            />
-            <label>
-              Date
-              <input
-                type="date"
-                required
-                value={m.day}
-                onChange={(e) => patch({ day: e.target.value })}
+          {(voiceDone || view) && (
+            <details className="stack">
+              <summary>Optional fields</summary>
+              <FieldOptions
+                keys={view ? topics[view] : ['calories', 'macros', 'mood', 'fullness']}
               />
-            </label>
-            <label>
-              Time
-              <input
-                type="time"
-                required
-                value={m.time}
-                onChange={(e) => patch({ time: e.target.value })}
-              />
-            </label>
-          </div>
-          {saved.length > 0 && m.foods.length < 80 && (
-            <label>
-              Use a favorite food
-              <select
-                value=""
-                onChange={(e) => {
-                  const f = saved.find((x) => x.id === e.target.value)
-                  if (!f) return
-                  const copy = { ...f, id: food().id }
-                  const first = m.foods[0]
-                  patch({
-                    foods:
-                      m.foods.length === 1 &&
-                      Object.entries(first).every(([k, v]) => k === 'id' || !v)
-                        ? [copy]
-                        : [...m.foods, copy],
-                  })
-                }}
-              >
-                <option value="">Choose a saved portion</option>
-                {saved.map((f) => (
-                  <option key={f.id} value={f.id}>
-                    {f.name} · {f.quantity} {f.portion}
-                  </option>
-                ))}
-              </select>
-            </label>
+            </details>
           )}
-          {m.foods.map((f, i) => {
-            const edit = (p: Partial<Food>) =>
-              patch({ foods: m.foods.map((x) => (x.id === f.id ? { ...f, ...p } : x)) })
-            return (
-              <fieldset className="compassCard stack" key={f.id}>
-                <legend>Food {i + 1}</legend>
-                <Field title="Food name" value={f.name} change={(name) => edit({ name })} />
-                <div className="sevenFields">
-                  <Field
-                    title="Quantity"
-                    value={f.quantity}
-                    change={(quantity) => edit({ quantity })}
-                    max={40}
-                  />
-                  <Field
-                    title="Portion description"
-                    value={f.portion}
-                    change={(portion) => edit({ portion })}
-                  />
-                  <Field
-                    title="Serving size"
-                    value={f.serving}
-                    change={(serving) => edit({ serving })}
-                  />
-                  {choices.map((k) => (
-                    <Field
-                      key={k}
-                      title={k + (k === 'Calories' ? '' : ' (g)')}
-                      value={f[k]}
-                      number
-                      max={12}
-                      change={(v) => edit({ [k]: v })}
-                    />
-                  ))}
-                </div>
-                {m.foods.length > 1 && (
-                  <button
-                    type="button"
-                    className="link"
-                    onClick={() => patch({ foods: m.foods.filter((x) => x !== f) })}
+          {shortCheck ? (
+            <>
+              <strong>
+                {mealTitle(m)} · {m.day} · {clock(m.time)}
+              </strong>
+              <small>{names(m)}</small>
+              {questions}
+            </>
+          ) : (
+            <>
+              <div className="sevenFields">
+                <label>
+                  Meal category
+                  <select
+                    value={m.kind}
+                    onChange={(e) => patch({ kind: e.target.value as Meal['kind'] })}
                   >
-                    Remove food {i + 1}
-                  </button>
-                )}
-              </fieldset>
-            )
-          })}
-          <button
-            className="outline"
-            type="button"
-            disabled={m.foods.length >= 80}
-            onClick={() => patch({ foods: [...m.foods, food()] })}
-          >
-            Add another food
-          </button>
-          {choices.length > 0 && (
-            <>
-              <small>
-                Enter totals for each portion. Only entered values are included.{' '}
-                {totals(d, [m]).join(' · ')}
-              </small>
-              <Field
-                title="Nutrition notes"
-                max={20000}
-                value={m.nutrition}
-                change={(nutrition) => patch({ nutrition })}
-              />
+                    {mealKinds.map((k) => (
+                      <option key={k}>{k}</option>
+                    ))}
+                  </select>
+                </label>
+                <Field
+                  title="Custom label (optional)"
+                  value={m.label}
+                  change={(label) => patch({ label })}
+                />
+                <label>
+                  Date
+                  <input
+                    type="date"
+                    required
+                    value={m.day}
+                    onChange={(e) => patch({ day: e.target.value })}
+                  />
+                </label>
+                <label>
+                  Time
+                  <input
+                    type="time"
+                    required
+                    value={m.time}
+                    onChange={(e) => patch({ time: e.target.value })}
+                  />
+                </label>
+              </div>
+              {saved.length > 0 && m.foods.length < 80 && (
+                <label>
+                  Use a favorite food
+                  <select
+                    value=""
+                    onChange={(e) => {
+                      const f = saved.find((x) => x.id === e.target.value)
+                      if (!f) return
+                      const copy = { ...f, id: food().id }
+                      const first = m.foods[0]
+                      patch({
+                        foods:
+                          m.foods.length === 1 &&
+                          Object.entries(first).every(([k, v]) => k === 'id' || !v)
+                            ? [copy]
+                            : [...m.foods, copy],
+                      })
+                    }}
+                  >
+                    <option value="">Choose a saved portion</option>
+                    {saved.map((f) => (
+                      <option key={f.id} value={f.id}>
+                        {f.name} · {f.quantity} {f.portion}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              {view && view !== 'Optional nutrition' && questions}
+              {m.foods.map((f, i) => {
+                const edit = (p: Partial<Food>) =>
+                  patch({ foods: m.foods.map((x) => (x.id === f.id ? { ...f, ...p } : x)) })
+                return (
+                  <fieldset className="compassCard stack" key={f.id}>
+                    <legend>Food {i + 1}</legend>
+                    <Field title="Food name" value={f.name} change={(name) => edit({ name })} />
+                    <div className="sevenFields">
+                      <Field
+                        title="Quantity"
+                        value={f.quantity}
+                        change={(quantity) => edit({ quantity })}
+                        max={40}
+                      />
+                      <Field
+                        title="Portion description"
+                        value={f.portion}
+                        change={(portion) => edit({ portion })}
+                      />
+                      <Field
+                        title="Serving size"
+                        value={f.serving}
+                        change={(serving) => edit({ serving })}
+                      />
+                      {choices.map((k) => (
+                        <Field
+                          key={k}
+                          title={k + (k === 'Calories' ? '' : ' (g)')}
+                          value={f[k]}
+                          number
+                          max={12}
+                          change={(v) => edit({ [k]: v })}
+                        />
+                      ))}
+                    </div>
+                    {m.foods.length > 1 && (
+                      <button
+                        type="button"
+                        className="link"
+                        onClick={() => patch({ foods: m.foods.filter((x) => x !== f) })}
+                      >
+                        Remove food {i + 1}
+                      </button>
+                    )}
+                  </fieldset>
+                )
+              })}
+              <button
+                className="outline"
+                type="button"
+                disabled={m.foods.length >= 80}
+                onClick={() => patch({ foods: [...m.foods, food()] })}
+              >
+                Add another food
+              </button>
+              {choices.length > 0 && (
+                <>
+                  <small>
+                    Enter totals for each portion. Only entered values are included.{' '}
+                    {totals(d, [m]).join(' · ')}
+                  </small>
+                  <Field
+                    title="Nutrition notes"
+                    max={20000}
+                    value={m.nutrition}
+                    change={(nutrition) => patch({ nutrition })}
+                  />
+                </>
+              )}
+              {!view && questions}
             </>
           )}
-          {option(d, 'hunger') && (
-            <>
-              {check('why', 'What’s influencing your decision to eat right now?', [
-                'Physical hunger',
-                'Planned routine',
-                'Comfort',
-                'Stress',
-                'Boredom',
-                'Social time',
-                'Not sure',
-                'Prefer not to answer',
-              ])}
-              {check('hunger', 'How hungry do you feel?', [
-                '1 · Not hungry',
-                '2 · Slightly hungry',
-                '3 · Moderately hungry',
-                '4 · Very hungry',
-                '5 · Extremely hungry',
-              ])}
-            </>
-          )}
-          {option(d, 'mood') && (
-            <Field
-              title="Mood before eating (your words)"
-              value={m.mood}
-              change={(mood) => patch({ mood })}
-            />
-          )}
-          {option(d, 'fullness') &&
-            check('after', 'How are you feeling now?', [
-              'Satisfied',
-              'Still hungry',
-              'Comfortable',
-              'Uncomfortable',
-              'Relaxed',
-              'Energized',
-              'Tired',
-              'Not sure',
-            ])}
-          {option(d, 'intent') &&
-            check('intention', 'Did this feel intentional to you?', [
-              'Yes',
-              'Somewhat',
-              'No',
-              'Not sure',
-              'Prefer to skip',
-            ])}
           <label>
             Personal notes
             <textarea
@@ -367,41 +569,58 @@ export function LogMeal({ entry, seed, source }: { entry?: Meal; seed?: Meal; so
               onChange={(e) => patch({ notes: e.target.value })}
             />
           </label>
-          {!returnToTour && !m.photo && (
-            <label>
-              Optional photo
-              <input
-                type="file"
-                accept="image/png,image/jpeg,image/gif,image/webp"
-                onChange={(e) => {
-                  const f = e.target.files?.[0]
-                  if (f) photo(f)
-                }}
-              />
-            </label>
-          )}
-          {m.photo && (
+          {!shortCheck && (
             <>
-              <img className="mealPhoto" src={m.photo.data} alt="Meal attachment" />
-              <button type="button" className="link" onClick={() => patch({ photo: undefined })}>
-                Remove photo
-              </button>
+              {!returnToTour && !m.photo && (
+                <label>
+                  Optional photo
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/gif,image/webp"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0]
+                      if (f) photo(f)
+                    }}
+                  />
+                </label>
+              )}
+              {m.photo && (
+                <>
+                  <img className="mealPhoto" src={m.photo.data} alt="Meal attachment" />
+                  <button
+                    type="button"
+                    className="link"
+                    onClick={() => patch({ photo: undefined })}
+                  >
+                    Remove photo
+                  </button>
+                </>
+              )}
+              <Toggle value={m.favorite} change={(favorite) => patch({ favorite })}>
+                Save as a favorite meal
+              </Toggle>
             </>
           )}
-          <Toggle value={m.favorite} change={(favorite) => patch({ favorite })}>
-            Save as a favorite meal
-          </Toggle>
           {error && <strong role="alert">{error}</strong>}
           <button className="primary" disabled={reading || recovery.submitting}>
             Save meal
           </button>
+          <button
+            type="button"
+            className="outline"
+            disabled={recovery.submitting}
+            onClick={returnToTour ?? close}
+          >
+            Cancel
+          </button>
+          <small>Unfinished changes can be recovered as a draft.</small>
         </form>
       )}
     </Sheet>
   )
 }
 export function IngredientReview({ entry, task }: { entry?: Meal; task?: Task }) {
-  const { d, show, save, toast } = useApp()
+  const { d, show, save, toast, replacePanel } = useApp()
   const [rows, set] = useState(() =>
     (
       entry?.foods.map((f) => ({ name: f.name, quantity: f.quantity })) ??
@@ -484,7 +703,7 @@ export function IngredientReview({ entry, task }: { entry?: Meal; task?: Task })
             lock(true)
             save(patch, () => {
               toast('Shopping list saved.')
-              show(<Trip id={id} />)
+              ;(replacePanel ?? show)(<Trip id={id} />)
             })
           } catch (e) {
             warn((e as Error).message)
@@ -512,7 +731,7 @@ export function FoodJournal({ date = '' }: { date?: string }) {
     .filter((m) => (!day || day === m.day) && (!star || m.favorite))
     .sort((a, b) => (b.day + b.time).localeCompare(a.day + a.time))
   return (
-    <Sheet title="Food Journal" back={() => show(<Nourish />)}>
+    <Sheet title="Food Journal">
       <button className="primary" onClick={() => show(<LogMeal />)}>
         Quick Add Food
       </button>
@@ -681,7 +900,7 @@ export function ScheduleMeal({ day = dayOf() }: { day?: string }) {
   const { show, d } = useApp()
   const [kind, set] = useState<Meal['kind']>('Lunch')
   return (
-    <Sheet title="Meal Schedule" back={() => show(<Nourish />)}>
+    <Sheet title="Meal Schedule">
       <label>
         Occasion
         <select value={kind} onChange={(e) => set(e.target.value as Meal['kind'])}>
@@ -757,7 +976,7 @@ export function MealSummary({ weekly = true }: { weekly?: boolean }) {
       .join(', ')
   }
   return (
-    <Sheet title="Nourish Insights" back={() => show(<Nourish />)}>
+    <Sheet title="Nourish Insights">
       <div className="sevenFields">
         {['Daily', 'Weekly'].map((x, i) => (
           <button className="outline" aria-pressed={week === !!i} key={x} onClick={() => set(!!i)}>
@@ -871,6 +1090,9 @@ export function Nourish() {
           Weekly Overview
         </button>
       </div>
+      <button className="outline" onClick={() => show(<FoodCapture />)}>
+        Voice Food Logging
+      </button>
       <h3>Recorded today</h3>
       {!rows.length && (
         <small>Nothing recorded yet. Start with a meal or a snack whenever you like.</small>
@@ -890,14 +1112,14 @@ export function Nourish() {
         ))}
       <Planned day={today} count={7} />
       <div className="sevenFields">
-        <button className="outline" onClick={() => show(<MealOptions focus="hunger" />)}>
+        <button className="outline" onClick={() => show(<FoodView view="Mindful Eating" />)}>
           <Heart />
           Mindful Eating
         </button>
-        <button className="outline" onClick={() => show(<MealOptions focus="mood" />)}>
+        <button className="outline" onClick={() => show(<FoodView view="Food & Mood" />)}>
           Food &amp; Mood
         </button>
-        <button className="outline" onClick={() => show(<MealOptions focus="calories" />)}>
+        <button className="outline" onClick={() => show(<FoodView view="Optional nutrition" />)}>
           Optional nutrition
         </button>
         <button className="outline" onClick={() => show(<MealOptions />)}>
@@ -929,3 +1151,15 @@ export function Nourish() {
     </Sheet>
   )
 }
+
+Nourish.flow = true
+
+FoodJournal.flow = true
+
+MealSummary.flow = true
+
+ScheduleMeal.flow = true
+
+LogMeal.flow = true
+
+FoodView.flow = true

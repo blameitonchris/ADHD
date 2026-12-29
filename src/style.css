@@ -2703,7 +2703,8 @@ dialog[open] {
   z-index: 5;
 }
 .saveLine {
-  min-height: 1.35em;
+  line-height: 1.5;
+  min-height: 1.5em;
   margin-block: -6px;
 }
 .discovery details summary,
@@ -3451,3 +3452,11 @@ dialog.tourPanel[open] {
 .personalPanel > .stack {padding:.6rem 0 1rem}
 fieldset.compassCard {min-inline-size:0}
 fieldset.compassCard legend {padding-inline:.4rem;font-weight:700;color:var(--script-ink)}
+.flowBack {margin-left:auto;min-height:44px}
+.layoutChoice[aria-pressed=true], .layoutPreview {
+ border:2px solid var(--script-ink);
+ background:color-mix(in srgb, var(--script-ink) 9%, var(--paper));
+}
+.layoutPreview {scroll-margin-block:1rem}
+.layoutPreview .actions button {min-height:44px;flex:1 1 auto}
+.layoutPreview strong {color:var(--script-ink)}

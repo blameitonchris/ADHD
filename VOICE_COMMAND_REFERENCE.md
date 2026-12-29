@@ -2,7 +2,7 @@
 
 ## Stage 10 · Meals
 
-Enable Voice food suggestions under Nourish settings. “I ate a sandwich around noon” proposes a record. “Plan lunch tomorrow at 1 pm” opens a Planner review. Confirm missing or ambiguous information yourself. “Buy eggs at Walmart” follows the shopping flow. No meal command has been added to Alexa or Siri.
+Use Nourish → Voice Food Logging, type or speak, then select Review my words. This uses its own recoverable draft. To use these rules in general Talk It Out too, enable Voice food suggestions under Nourish settings. “I ate a sandwich around noon” proposes a record. “Plan lunch tomorrow at 1 pm” opens a Planner review. Confirm missing or ambiguous information yourself. “Buy eggs at Walmart” follows the shopping flow. No meal command has been added to Alexa or Siri.
 
 ## Try now in Talk It Out
 

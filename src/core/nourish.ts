@@ -262,7 +262,7 @@ export function parseMeal(text: string) {
   m.foods = words.split(/,\s*(?:and )?| and /i).map((w) => {
     const kcal = w.match(/\b(\d+(?:\.\d+)?)\s*(?:calories|kcal)/i)
     const cleaned = w.replace(kcal?.[0] ?? '', '').trim()
-    const q = cleaned.match(/^(\d+(?:\.\d+)?|a|an|one|two|three|four)\s+(.+)$/i)
+    const q=cleaned.match(/^((?:\d+(?:\.\d+)?|a|an|one|two|three|four|five|six)(?:\s+(?:slices?|cups?|pieces?|bowls?|glasses?|servings?)(?= of ))?)\s+(?:of )?(.+)$/i)
     const f = food(q?.[2] ?? cleaned, q?.[1] ?? '')
     f.Calories = kcal?.[1] ?? ''
     return f

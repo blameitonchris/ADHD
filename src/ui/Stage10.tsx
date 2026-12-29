@@ -1,3 +1,4 @@
+import { FoodCapture } from './Talk'
 import {
   Leaf,
   NotebookPen,
@@ -9,7 +10,7 @@ import {
   LayoutGrid,
   PanelsTopLeft,
 } from 'lucide-react'
-import { FoodJournal, Nourish, MealOptions, ScheduleMeal } from './Nourish'
+import { FoodJournal, Nourish, MealOptions, ScheduleMeal, FoodView } from './Nourish'
 import { Yours } from './Yours'
 import { visible } from '../core/nourish'
 import { type Data } from '../core/model'
@@ -32,7 +33,7 @@ export const stage10 = [
     'Mindful Eating',
     Heart,
     'Reflect on hunger, mood, and eating experiences when you choose.',
-    'Enable a fullness question and answer it after lunch.',
+    'Choose a question and add a check-in to lunch or a new meal.',
     'Mindful Eating',
   ],
   [
@@ -46,15 +47,15 @@ export const stage10 = [
     'Food & Mood',
     Smile,
     'Explore your own eating and mood observations over time.',
-    'Enable prompts, then add a feeling to breakfast.',
+    'Choose a meal, add how you felt and review your own observations by day or week.',
     'Food & Mood',
   ],
   [
     'Voice Food Logging',
     Mic,
-    'Turn a spoken meal description into a reviewed Nourish entry.',
-    'Enable Voice food suggestions. In Talk It Out dictate or type “I had toast for breakfast.” Review before saving.',
-    'Nourish settings',
+    'Speak or type what you ate, review the suggested foods and save to Food Journal.',
+    'Try “I had toast and coffee for breakfast.” Choose Review my words and check the date, time and portions. Typing works offline.',
+    'Voice Food Logging',
   ],
   [
     'Make ADHD Yours',
@@ -74,7 +75,7 @@ export const stage10 = [
     'Suggested Layouts',
     PanelsTopLeft,
     'Start with a simpler setup or explore everything.',
-    'Preview Simple & Focused before applying it.',
+    'Choose Simple & Focused. Check the preview, apply or cancel, then choose View Today.',
     'Suggested layouts',
   ],
 ] as const
@@ -96,11 +97,13 @@ export function destination10(d: Data, title: string, personal: boolean) {
     case 'Food Journal':
       return <FoodJournal />
     case 'Mindful Eating':
-      return <MealOptions focus="hunger" />
+      return <FoodView view="Mindful Eating" />
     case 'Food & Mood':
-      return <MealOptions focus="mood" />
+      return <FoodView view="Food & Mood" />
     case 'Voice Food Logging':
-      return <MealOptions focus="voiceFood" />
+      return <FoodCapture />
+    case 'Optional nutrition':
+      return <FoodView view="Optional nutrition" />
     case 'Shopping ingredients':
       return <MealOptions focus="ingredients" />
     case 'Meal Scheduling':

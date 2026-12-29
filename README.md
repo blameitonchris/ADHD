@@ -2,7 +2,7 @@
 
 ## Stage 10 · Nourish & Make ADHD Yours
 
-Open [the web app](https://blameitonchris.github.io/ADHD/) and choose **Settings → Nourish** or **Settings → Make ADHD Yours**. Use Show Me Around for a guided example. Source branch `stage10/nourish`.
+Open [the web app](https://blameitonchris.github.io/ADHD/) and choose **Settings → Nourish** or **Settings → Make ADHD Yours**. Use Show Me Around for a guided example. The [usability repair](STAGE_10_USABILITY_NAVIGATION_REPAIR_REPORT.md) is on `stage10/usability`, based on `stage10/nourish`.
 
 [Meal guide](NOURISH_USER_GUIDE.md) · [Dashboard guide](MAKE_ADHD_YOURS_GUIDE.md) · [Release report](STAGE_10_NOURISH_PERSONALIZATION_REPORT.md)
 

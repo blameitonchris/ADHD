@@ -85,12 +85,12 @@ export function useDraft<T>(
       flush()
     }
   }, [])
-  function commit(patch: Partial<Data>, after?: () => void) {
+  function commit(patch: Partial<Data>, after?: () => void, completedCapture?:string) {
     if (finished.current || previous) return
     finished.current = true
     lock(true)
     pending.current = null
-    save(id ? { ...patch, drafts } : patch, after)
+    save(id ? { ...patch, drafts: completedCapture?drafts.filter(x=>x.id!==completedCapture):drafts } : patch, after)
   }
   let recovered: T | undefined
   if (previous && previous.base === base) {

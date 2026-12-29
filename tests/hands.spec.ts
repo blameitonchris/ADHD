@@ -132,7 +132,7 @@ for (const [width, height, short] of [
         } else {
           const dialog = p.locator('dialog[data-practice]')
           const expected =
-            key === 'add' && s.page === 'Journal' ? 'New journal entry' : destinations[key]
+            key === 'add' && s.page === 'Journal' ? 'New journal entry' : key==='nourish10'?({'Meal Scheduling':'Meal Schedule','Shopping ingredients':'Nourish settings','Food Journal':'Food Journal','Mindful Eating':'Mindful Eating','Food & Mood':'Food & Mood','Optional nutrition':'Optional nutrition','Voice Food Logging':'Voice Food Logging'} as Record<string,string>)[s.title]??'Nourish':destinations[key]
           expect(expected, key).toBeTruthy()
           await expect(dialog, key).toHaveAttribute('aria-label', expected)
           const returnButton = dialog.getByRole('button', { name: 'Return to tour' })

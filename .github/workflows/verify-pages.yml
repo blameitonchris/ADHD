@@ -1,7 +1,7 @@
 name: Verify public web release
 on:
   push:
-    branches: [stage10/nourish]
+    branches: [stage10/usability]
     paths: ['docs/stage10/pages.sha256']
 permissions:
   contents: read
