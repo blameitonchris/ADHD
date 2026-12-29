@@ -35,3 +35,5 @@ For one outing use a common date and new trip name or choose the same saved trip
 | Stop | Help. Cancel. No. Say Yes only after checking the request. |
 
 The speaker gives counts by default. Detailed reading requires explicit opt-in and reads four entries at a time. If several trips share a name, rename one in the app first. A date creates a labeled unscheduled trip. Schedule it separately in Planner.
+
+**Interrupted on iPhone?** Reopen Talk It Out in the same browser or installation. Check the last words and tap Speak to continue. Wait for draft confirmation before leaving. [Dictation recovery and physical phone checks](docs/stage9/DICTATION_RECOVERY.md).

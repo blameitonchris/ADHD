@@ -39,3 +39,7 @@ The public web edition adds reviewed shopping capture, list management and guide
 Source [9a62535](https://github.com/blameitonchris/ADHD/commit/9a625359986b5873dd56884c02216c88ced97198) on stage9/voice-everywhere follows Stage 8 source 5999381. The main branch and separate Android project were left intact. [Pages deployment](https://github.com/blameitonchris/ADHD/actions/runs/52186977227) succeeded at [eb062aa](https://github.com/blameitonchris/ADHD/commit/eb062aa70eeb9ed77485590662880fc207a9a688) over 3de15ee. Cache build 2c4520715709f56b replaces b6535975a1295345. Index and worker bytes matched the Pages branch. The local proxy blocked direct public requests.
 
 [Independent public verification](https://github.com/blameitonchris/ADHD/actions/runs/52187057804) succeeded from a GitHub-hosted Linux runner. The live homepage and all 18 other release files matched the [tested SHA-256 manifest](docs/stage9/pages.sha256).
+
+## iPhone dictation correction
+
+[Interruption recovery report](docs/stage9/DICTATION_RECOVERY.md) covers the screen wake lock, recoverable speech drafts, storage confirmation, browser tests and remaining physical phone checks.
