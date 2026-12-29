@@ -118,7 +118,11 @@ for (const [width, height, short] of [
       await expect(p.locator('.tour h3')).toHaveText(s.title)
       const current = 'Step ' + (i + 1) + ' of ' + path.length
       await expect(p.locator('.coachFoot')).toContainText(current)
-      if (['reminders', 'export', 'backup', 'phone'].includes(key)) {
+      if (short) {
+        await expect(ring).toBeVisible()
+        await expect(ring).toBeDisabled()
+        await expect(p.locator('.tourTarget')).toHaveAttribute('data-guide', key)
+      } else if (['reminders', 'export', 'backup', 'phone'].includes(key)) {
         await expect(ring).toBeDisabled()
         await expect(p.locator('#tourCopy')).toContainText('Read only')
       } else {
@@ -181,6 +185,10 @@ for (const [width, height, short] of [
       }
       console.log(width, i + 1, key)
       await p.locator('.coachActions .primary').click()
+    }
+    if (short) {
+      await expect(p.locator('[data-guide=timeline]')).toBeVisible()
+      await hit('Show Me Around')
     }
     await expect(
       p.getByText(short ? 'Quick Tour complete' : 'Complete Guided Tour complete'),

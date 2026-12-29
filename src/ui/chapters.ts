@@ -800,15 +800,26 @@ chapters.push({id:'nourish',name:'Stage 10 — Nourish & Make ADHD Yours',steps:
  personalLesson('12 · Review your day','Choose View Today. Check where the meal card appears. End practice and use Settings to apply your own choices.')
 ]})
 
+// A read-only first day. Keep these separate from the full, interactive chapters.
 export const quick = [
-  chapters[0].steps[0],
-  chapters[1].steps[1],
-  chapters[2].steps[0],
-  chapters[3].steps[0],
-  chapters[4].steps[0],
-  chapters[5].steps[0],
-  chapters[8].steps[0],
-  chapters[9].steps[3],
+  today('timeline', 'Today & At a Glance',
+    'Start on Today to see your current activity, time left and next appointment. For a simpler view, open Quick actions → At a Glance.'),
+  plan('talk', 'Talk It Out & Brain Dump',
+    'Speak or type dinner ideas in Talk It Out, or jot them in Brain Dump. Use Organize My Thoughts to review tasks, groceries, meals or notes before saving.'),
+  plan('add', 'Planner',
+    'Turn that idea into a plan with Add task. Keep dinner prep flexible and check the day or week for appointments.'),
+  focus('focus', 'Focus',
+    'Start a timer for one small job, like checking what’s in the pantry. Pause, resume or add more time as needed.'),
+  plan('errands', 'Smart Errand Bundling',
+    'Missing ingredients? Group groceries by store, combine errands into one trip and check off items as you shop.'),
+  settings('nourish10', 'Nourish',
+    'With groceries sorted, schedule dinner or log it in Food Journal. Mindful Eating and nutrition tracking are optional.'),
+  journal('add', 'Journal & Insights',
+    'Save a note in Journal about what made dinner easier. Insights summarizes your activity history so you can spot progress.'),
+  settings('yours10', 'Make ADHD Yours',
+    'Keep what helped close by with My Favorites. Try a suggested layout, rearrange Today, or hide and restore tools without losing records.'),
+  settings('safety', "Safety Net & What’s New",
+    'Use Safety Net to check your saves and find local backup and recovery options. Open Show Me Around for detailed tutorials and What’s New.'),
 ]
 export const allSteps = chapters.flatMap((c) => c.steps)
 export function route(path: string) {

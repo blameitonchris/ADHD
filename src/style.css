@@ -3460,3 +3460,9 @@ fieldset.compassCard legend {padding-inline:.4rem;font-weight:700;color:var(--sc
 .layoutPreview {scroll-margin-block:1rem}
 .layoutPreview .actions button {min-height:44px;flex:1 1 auto}
 .layoutPreview strong {color:var(--script-ink)}
+
+.coach .quickMotto {
+  margin-top: 0.6rem;
+  color: var(--script-ink);
+  font: 600 1.12rem/1.3 var(--serif);
+}

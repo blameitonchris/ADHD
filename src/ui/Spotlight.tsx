@@ -20,7 +20,7 @@ function locationFor(step: Step) {
     }
   }
   const paths = {
-    appleStop:'Planner → Smart Errand Bundling → Saved outings → Use My Location',
+    appleStop: 'Planner → Smart Errand Bundling → Saved outings → Use My Location',
     talk7: 'Today → Quick actions → Talk It Out',
     review7: 'Talk It Out → Organize My Thoughts',
     view7: 'Today → Quick actions → At a Glance',
@@ -53,7 +53,10 @@ export function Spotlight({ hidden, practice }: { hidden: boolean; practice: () 
     last = index === sequence.length - 1
   const local = chapter.steps.indexOf(step)
   const interact =
-    progress.hands && !missing && !['export', 'backup', 'reminders', 'phone'].includes(step.target)
+    !quick &&
+    progress.hands &&
+    !missing &&
+    !['export', 'backup', 'reminders', 'phone'].includes(step.target)
   useLayoutEffect(() => {
     const dialog = layer.current!,
       box = card.current!,
@@ -209,7 +212,7 @@ export function Spotlight({ hidden, practice }: { hidden: boolean; practice: () 
       }
       dialog.close()
     }
-  }, [step, hidden])
+  }, [step.target, step.panel, hidden])
   return (
     <dialog
       className="tour"
@@ -227,6 +230,7 @@ export function Spotlight({ hidden, practice }: { hidden: boolean; practice: () 
         ref={ring}
         className="tourRing"
         disabled={!interact}
+        aria-hidden={quick || undefined}
         aria-label={'Practice · ' + step.title}
         onClick={() => {
           if (practiceCheck) {
@@ -280,6 +284,7 @@ export function Spotlight({ hidden, practice }: { hidden: boolean; practice: () 
               {locationFor(step)}
             </div>
             <p>{step.copy}</p>
+            {quick && last && <p className="quickMotto">Your day. Your path. Your pace.</p>}
             {interact && (
               <small>
                 {practiceCheck
@@ -289,7 +294,7 @@ export function Spotlight({ hidden, practice }: { hidden: boolean; practice: () 
                   : 'Tap the gold outline to practice. Choose Return to tour, then Next.'}
               </small>
             )}
-            {progress.hands && !interact && !missing && (
+            {!quick && progress.hands && !interact && !missing && (
               <small>Read only in practice. Choose Next to continue.</small>
             )}
             {step.more && (
@@ -309,7 +314,7 @@ export function Spotlight({ hidden, practice }: { hidden: boolean; practice: () 
             Back
           </button>
           <button className="primary" onClick={advance}>
-            {last ? 'Finish' : 'Next'}
+            {last ? (quick ? 'Return to Today' : 'Finish') : 'Next'}
             <ArrowRight />
           </button>
         </div>

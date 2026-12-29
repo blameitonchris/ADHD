@@ -10,7 +10,7 @@ import {Errands} from './Journey'
 import {search8} from './chapters'
 import {Star,Leaf,MessageSquare,CalendarDays,CloudOff,ShoppingBag} from 'lucide-react'
 import { Mic, Eye, Sparkles } from 'lucide-react'
-import { appleSearch, chapters, talkSearch, glanceSearch } from './chapters'
+import { appleSearch, chapters, quick, talkSearch, glanceSearch } from './chapters'
 import { tools, StagePanel } from './Proactive'
 import { useState } from 'react'
 import {
@@ -522,7 +522,7 @@ export function Discovery({ intro = false }: { intro?: boolean }) {
   return (
     <section className="card stack invitation">
       <h2>Welcome! Would you like a tour?</h2>
-      <p>Try eight quick stops or explore the complete guide at your own pace.</p>
+      <p>Try {quick.length} quick stops or explore the complete guide at your own pace.</p>
       <div className="actions">
         <button className="primary" onClick={() => start('quick')}>
           Start Quick Tour

@@ -337,7 +337,7 @@ export function Today() {
     <>
       <div className="welcome between">
         <div>
-          <div className="date">
+          <div className="date" data-guide="todayDate">
             <CalendarDays />
             {dateLabel(today, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
           </div>

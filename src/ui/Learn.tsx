@@ -34,7 +34,7 @@ import {
 } from 'lucide-react'
 import { C, useApp } from './context'
 import { Finder } from './Discover'
-import { chapters, allSteps, type Step } from './chapters'
+import { chapters, allSteps, quick, type Step } from './chapters'
 import { useGuide } from './useGuide'
 import { PracticeSession } from './PracticeSession'
 import { Spotlight } from './Spotlight'
@@ -251,6 +251,15 @@ export function Learn() {
             Continue My Tour · Step {progress.step + 1}
           </button>
         )}
+        {progress.previousGuide && (
+          <button className="outline" onClick={() => {
+            const previous = progress.previousGuide!
+            start(previous.path, previous.step, hands)
+          }}>
+            Resume previous guide · Step {progress.previousGuide.step + 1}
+          </button>
+        )}
+        <small>Quick Tour · {quick.length} stops · About 2 minutes. Just follow the spotlight.</small>
         <div className="actions">
           <button
             className={d.learn && !progress.finished ? 'outline' : 'gold'}
@@ -274,7 +283,7 @@ export function Learn() {
         </label>
         <small>
           {hands
-            ? 'Tap a highlight to try it. Return to the same step, then choose Next. Practice changes are discarded.'
+            ? 'In detailed guides, tap a highlight to practice. Return to the same step, then choose Next. Practice changes are discarded.'
             : 'Follow the spotlight with Next. Practice is optional.'}
         </small>
       </div>
