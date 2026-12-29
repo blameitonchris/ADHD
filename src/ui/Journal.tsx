@@ -315,7 +315,13 @@ export function Journal() {
   )
   return (
     <div className="journal">
-      <Heading title="Journal" subtitle="Your notes, reflections and time together.">
+      <Heading
+        title="Journal"
+        subtitle="Your notes, reflections and time together."
+        aside={visible(d, 'nourish') && (
+          <button className="outline" onClick={() => show(<FoodJournal />)}>Food Journal</button>
+        )}
+      >
         {visible(d,'dump')&&<button data-guide="dump" className="outline" onClick={() => show(<Thoughts />)}>
           Brain Dump
         </button>}
@@ -332,7 +338,6 @@ export function Journal() {
         <JourneyLink />
         <Add text="New entry" action={() => show(<Note group={filter} />)} />
       </Heading>
- {visible(d,'nourish')&&<button className="link mealPlanLink" onClick={()=>show(<FoodJournal/>)}>Food Journal</button>}
       <div className="card stack">
         <div className="row">
           <select

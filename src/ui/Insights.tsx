@@ -19,37 +19,49 @@ export function Insights() {
   const max = Math.max(1, ...s.byDay.values())
   return (
     <>
-      <Heading title="Insights" subtitle="A gentle look at your recorded activities.">
-        <LifeLink />
-        <JourneyLink />
-        {visible(d,'garden')&&<button data-guide="garden" className="outline" onClick={() => show(<Garden />)}>
-          <Sprout />
-          Life Balance Garden
-        </button>}
-        <button className="primary" onClick={() => show(<Reflection end={end} />)}>
-          Weekly reflection
-        </button>
-        <select
-          data-guide="range"
-          aria-label="Date range"
-          value={days}
-          onChange={(e) => set(+e.target.value)}
+      <div className="insightsHeader">
+        <Heading
+          title="Insights"
+          subtitle="A gentle look at your recorded activities."
+          aside={(
+            <div className="insightDates">
+              <select
+                data-guide="range"
+                aria-label="Date range"
+                value={days}
+                onChange={(e) => set(+e.target.value)}
+              >
+                {[1, 7, 14, 30].map((n) => (
+                  <option value={n} key={n}>
+                    {n === 1 ? 'One day' : n + ' days'}
+                  </option>
+                ))}
+              </select>
+              <input
+                type="date"
+                aria-label="Ending on"
+                min="1900-01-01"
+                max="9999-12-31"
+                value={end}
+                onChange={(e) => e.target.value && select(e.target.value)}
+              />
+            </div>
+          )}
         >
-          {[1, 7, 14, 30].map((n) => (
-            <option value={n} key={n}>
-              {n === 1 ? 'One day' : n + ' days'}
-            </option>
-          ))}
-        </select>
-        <input
-          type="date"
-          aria-label="Ending on"
-          min="1900-01-01"
-          max="9999-12-31"
-          value={end}
-          onChange={(e) => e.target.value && select(e.target.value)}
-        />
-      </Heading>{visible(d,'nourish')&&option(d,'summary')&&<button className="outline" onClick={()=>show(<MealSummary/>)}>Nourish Insights</button>}
+          {visible(d, 'nourish') && option(d, 'summary') && (
+            <button className="outline" onClick={() => show(<MealSummary />)}>Nourish Insights</button>
+          )}
+          <LifeLink />
+          <JourneyLink />
+          {visible(d,'garden')&&<button data-guide="garden" className="outline" onClick={() => show(<Garden />)}>
+            <Sprout />
+            Life Balance Garden
+          </button>}
+          <button className="primary" onClick={() => show(<Reflection end={end} />)}>
+            Weekly reflection
+          </button>
+        </Heading>
+      </div>
       <div className="stack">
         <div className="grid3 metrics">
           <section className="card">

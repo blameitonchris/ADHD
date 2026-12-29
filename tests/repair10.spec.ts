@@ -394,3 +394,36 @@ test('personal setup, hidden tools and linked Insights affect their real screens
   await root(p, 'Settings')
   await expect(p.getByRole('button', { name: 'Voice command guide' })).toHaveCount(0)
 })
+
+test('meal shortcuts stay aligned with Journal and Insights actions', async ({ page: p }) => {
+  await p.goto('/')
+  await open(p, 'Make ADHD Yours')
+  await hit(p, 'Wellness & Nourish')
+  await toggle(p, 'Nourish in Insights')
+  await hit(p, 'View Today')
+  for (const page of ['Journal', 'Insights']) {
+    await root(p, page)
+    const shortcut = page === 'Journal' ? 'Food Journal' : 'Nourish Insights'
+    const neighbor = page === 'Journal' ? 'New entry' : 'My Life'
+    const box = (name: string) => p.getByRole('button', { name, exact: true })
+      .evaluate(el => el.getBoundingClientRect().toJSON())
+    await p.evaluate(() => document.fonts.ready)
+    for (const width of [320, 390, 768, 1024, 1440]) {
+      await p.setViewportSize({ width, height: 800 })
+      const meal = await box(shortcut)
+      const next = await box(neighbor)
+      if (page === 'Journal') {
+        expect(meal.bottom).toBeLessThan(next.top)
+        expect(Math.abs(meal.right - next.right)).toBeLessThan(1)
+      } else {
+        expect(meal.right).toBeLessThan(next.left)
+        expect(meal.top).toEqual(next.top)
+        expect(meal.height).toEqual(next.height)
+      }
+      expect(await p.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    }
+    await root(p, shortcut)
+    await title(p, shortcut)
+    await hit(p, 'Close')
+  }
+})

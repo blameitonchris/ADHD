@@ -128,10 +128,12 @@ export function Toggle({
 export function Heading({
   title,
   subtitle,
+  aside,
   children,
 }: {
   title: string
   subtitle: string
+  aside?: ReactNode
   children?: ReactNode
 }) {
   return (
@@ -140,6 +142,7 @@ export function Heading({
         <h1>{title}</h1>
         <p>{subtitle}</p>
       </div>
+      {aside}
       <div className="actions">{children}</div>
     </div>
   )

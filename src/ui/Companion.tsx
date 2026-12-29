@@ -6,12 +6,13 @@ import { agenda } from '../core/schedule'
 import { dayOf, wall, nowMinute, spent } from '../core/time'
 import { message } from '../core/companion'
 import { Sheet, useApp } from './context'
+import { windowRain } from '../core/rain'
 import { Editor } from './Tasks'
 
 type Room = NonNullable<Prefs['room']>
 const rooms: Record<Room, [string, string, number]> = {
   library: ['Deep Focus', 'Low rumble', 230],
-  cafe: ['Cozy Café', 'Window rain', 2400],
+  cafe: ['Cozy Café', 'Window rain', 3700],
   woods: ['Nature Retreat', 'Rustling leaves', 1200],
   calm: ['Minimal Calm', 'Soft hush', 550],
   valley: ['Valley', 'Breeze', 820],
@@ -272,14 +273,18 @@ export function Studio() {
         src = ctx.createBufferSource(),
         filter = ctx.createBiquadFilter()
       sound.current = { ctx, gain }
-      const buf = ctx.createBuffer(1, ctx.sampleRate * 8, ctx.sampleRate),
-        samples = buf.getChannelData(0)
-      for (let j = 0; j < samples.length; j++)
-        samples[j] =
-          (Math.random() * 2 - 1) * (0.36 + 0.08 * Math.sin((j * 2 * Math.PI) / samples.length))
+      if (room === 'cafe') {
+        src.buffer = windowRain(ctx)
+      } else {
+        const buf = ctx.createBuffer(1, ctx.sampleRate * 8, ctx.sampleRate),
+          samples = buf.getChannelData(0)
+        for (let j = 0; j < samples.length; j++)
+          samples[j] =
+            (Math.random() * 2 - 1) * (0.36 + 0.08 * Math.sin((j * 2 * Math.PI) / samples.length))
+        src.buffer = buf
+      }
       filter.type = 'lowpass'
       filter.frequency.value = rooms[room][2]
-      src.buffer = buf
       src.loop = true
       gain.gain.value = 0
       src.connect(filter).connect(gain).connect(ctx.destination)
