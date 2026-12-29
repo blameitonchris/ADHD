@@ -49,3 +49,30 @@ Voice Food Logging uses Talk It Out with separate recoverable drafts. An interru
 Source branch `stage10/usability` at `8fb7ab0c9358fe492b0442617fa198dd8351f17a` follows `35fb1ce`. The [GitHub Pages deployment](https://github.com/blameitonchris/ADHD/actions/runs/52627842712) advances gh-pages from `e33c8cd` to `b2582d20374328f5d6319dec5d81a798e0f65897`. Previous versioned assets remain available during upgrades. New cache identifier is `78cd345f4cce6102`.
 
 GitHub Pages reported a successful build and deployment of the [live website](https://blameitonchris.github.io/ADHD/). The release verification workflow checks the public page and all 18 supporting files against the tested build.
+
+## Quick Tour follow-up
+
+The existing Quick Tour now follows a dinner idea through nine stops. Allow about two minutes at your own pace. Start from Today, Show Me Around or Settings → Replay Tour.
+
+| Stop | What the spotlight shows | Connection to the next step |
+| --- | --- | --- |
+| 1. Today & At a Glance | Today's timeline or the date when the timeline is hidden | Check the day before capturing a thought. |
+| 2. Talk It Out & Brain Dump | Talk It Out in Planner | Review dinner ideas before adding a task. |
+| 3. Planner | Add task | Fit dinner around appointments. |
+| 4. Focus | Quick focus | Check the pantry one small job at a time. |
+| 5. Smart Errand Bundling | The shopping tool in Planner | Group missing ingredients by store. |
+| 6. Nourish | Nourish in Settings | Schedule dinner or record it in Food Journal. |
+| 7. Journal & Insights | New entry | Reflect on what helped and review activity history. |
+| 8. Make ADHD Yours | Personalization in Settings | Keep useful tools close by. |
+| 9. Safety Net & What’s New | The Safety Net | Locate backups, recovery and more help. |
+
+The final card reads “Your day. Your path. Your pace.” Return to Today completes the introduction. Show Me Around still offers individual chapters and hands-on practice. Quick Tour is read-only even when practice is selected. Hidden tools stay hidden. The guide explains restoration using existing Settings controls. A separate resume link retains a paused detailed guide when the Quick Tour starts.
+
+### Checks for this update
+
+- 92 unit tests passed. The focused Chromium regression run passed all 22 cases in hands, repair10 and update62, including all 162 detailed steps, offline progress, isolated practice and Stage 10 links.
+- After the final copy and style adjustments, all five quickTour browser tests passed. These covered Simple & Focused, Daily Balance, Everything and a custom layout hiding timeline, Energy Check-in, Talk It Out, Brain Dump, shopping, Nourish and Insights. They compared exported records and preferences before and after, excluding tutorial progress and export time. No microphone or notification request was detected.
+- Checked Next, Back, Escape, pause, reload, resume, skip, completion, previous guide resumption, keyboard focus, accessible dialog names and descriptions, light and dark themes, motion preferences, visible targets and card placement. Chromium coverage included 320×568, 375×667, 390×844, 768×1024 and 1024×437. Firefox 153.5.1 also completed all nine stops and returned to Today at 1024×437 without clipped card text.
+- The duration is an estimate. Screen reader announcements and physical iPhone behavior still need human verification.
+
+Source commit `217aa88f0e3fd7b83996d363cfb4e36ab3b3dfc1` on stage10/usability. [GitHub Pages release](https://github.com/blameitonchris/ADHD/actions/runs/52635880428) at `95d5d4682c006bb91516292f62d1cc3321d44159` uses cache `3052a35bab4fc275`. The verification manifest covers 19 public files.
