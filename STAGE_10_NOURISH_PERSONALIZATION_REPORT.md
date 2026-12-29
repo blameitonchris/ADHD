@@ -32,3 +32,10 @@ No new network endpoint was added. Connected Shopping continues to project shopp
 ## Remaining checks
 
 Test the installed Home Screen web app on physical iPhones with VoiceOver, keyboard dictation, browser suspension, system notifications, quiet hours, photo selection and low storage. Check travel, daylight-saving clock changes and native pending alerts on devices. Entries preserve the local date and wall time chosen. The two occurrences of a repeated autumn hour have no distinct time-zone offset. Unsupported photos such as HEIC require conversion. No on-device accessibility, battery or background-delivery claim is made. No simulator, signed build, TestFlight or store submission was requested for this release.
+
+## Web deployment
+
+- Tested source [ff86242](https://github.com/blameitonchris/ADHD/commit/ff86242c2e304cdaac4a9edd025ee571586cb0ed) on the Stage 10 branch.
+- Pages revision [e33c8cd38589fa7807c2be50a34c79f2935d1cd7](https://github.com/blameitonchris/ADHD/commit/e33c8cd38589fa7807c2be50a34c79f2935d1cd7) advances the existing branch and retains old hashed assets for open clients. [Pages deployment](https://github.com/blameitonchris/ADHD/actions/runs/52576469679).
+- [Public file verification](docs/stage10/pages.sha256) covers 19 files, including the service worker and cache version `97500aa57723565f`. The verification job fetches public content and checks each digest. It has read-only access.
+- All 134 browser cases passed across several runs during implementation. The final production bundle passed the 14-case Stage 10, Stage 9 and directory layout rerun, 92 unit tests and the separate persistent-profile upgrade test. The iPhone bundle sync and synthetic checks were repeated after final edits.
