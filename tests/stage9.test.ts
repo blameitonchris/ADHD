@@ -91,7 +91,7 @@ describe('Voice shopping', () => {
     expect(request.safeParse({ action: 'add', value: 'a'.repeat(161) }).success).toBe(false)
   })
   it('keeps both lessons available', () => {
-    expect(chapters.slice(-2).map((c) => c.steps.length)).toEqual([16, 9])
+    expect(chapters.filter(c=>['voice','kitchen'].includes(c.id)).map((c) => c.steps.length)).toEqual([16, 9])
   })
 })
 function fixture(input: Lists) {

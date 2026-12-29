@@ -1,5 +1,12 @@
 # Feature checklist
 
+## Stage 10 · Nourish & Make ADHD Yours
+
+- Food Journal, favorite portions and meals, photos, opt-in nutrition, prompts, daily and weekly summaries.
+- Meal planning with repeat days, per-task alerts, snoozes and a separate log. Talk It Out review and selected ingredients for shopping.
+- Central visibility switches, keyboard reordering, layout previews and the original three favorites.
+- Nine discovery cards, a 24-lesson guide and a 12-step practice route.
+
 ## Stage 9 · Voice Everywhere
 
 - Talk It Out recognizes multi-store lists, quantities and proposed moves. Review before saving. Brain Dump can pass editable text to a new capture.

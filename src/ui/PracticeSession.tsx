@@ -1,3 +1,6 @@
+import {Nourish} from './Nourish'
+import {Yours} from './Yours'
+import {meal,food,settings} from '../core/nourish'
 import {VoicePanel,voiceTools} from './Voice'
 import {Panel8} from './Polished'
 import { PermissionCenter, DestinationEditor } from './IPhone'
@@ -63,6 +66,8 @@ function Destination({ step }: { step: Step }) {
     )
   if (step.panel === 'appleStop' || step.target === 'location-demo0')
     return <DestinationEditor practice stop={stores[0]} outing={example.id} />
+  if(step.target==='nourish10')return <Nourish/>
+  if(step.target==='yours10')return <Yours/>
   if(voiceTools.some(([key])=>key===step.target))return <VoicePanel tool={step.target}/>
   if (tool) {
     const Panel = tool[4]
@@ -237,6 +242,10 @@ export function PracticeSession({ step, exit }: { step: Step; exit: () => void }
       : step.panel === 'dinner'
         ? dinnerData(step.target === 'checkReady', step.target === 'whatif')
         : (()=>{const data=practiceData()
+        if(step.target.endsWith('10')){
+          data.nourish={version:1,meals:[{...meal('Breakfast'),foods:[food('Oats'),food('Blueberries')]}]}
+          data.yours={...settings(data),hidden:step.title.startsWith('2 ·')?['meals','energy']:step.title.includes(' · ')&&!step.title.startsWith('1 ·')?['energy']:[],options:{ingredients:true,mood:true}}
+        }
         if(step.target==='return8'){
           const yesterday=new Date(); yesterday.setDate(yesterday.getDate()-1)
           data.series.push(newSeries({...blank(dayOf(yesterday)),title:'Return library books'}), newSeries({...blank(dayOf()),title:'Plan dinner'}),newSeries({...blank(dayOf()),title:'Call a friend'}))

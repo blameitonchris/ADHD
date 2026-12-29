@@ -1,8 +1,8 @@
 name: Verify public web release
 on:
   push:
-    branches: [stage9/voice-everywhere]
-    paths: ['docs/stage9/pages.sha256']
+    branches: [stage10/nourish]
+    paths: ['docs/stage10/pages.sha256']
 permissions:
   contents: read
 jobs:
@@ -21,7 +21,7 @@ jobs:
           site=https://blameitonchris.github.io/ADHD/
           mkdir -p "$RUNNER_TEMP/public/assets"
           cd "$RUNNER_TEMP/public"
-          manifest="$GITHUB_WORKSPACE/docs/stage9/pages.sha256"
+          manifest="$GITHUB_WORKSPACE/docs/stage10/pages.sha256"
           for attempt in {1..10}; do
             if curl --fail --silent --show-error --max-time 12 "$site" -o index.html && grep '  ./index.html$' "$manifest" | sha256sum --check; then
               break

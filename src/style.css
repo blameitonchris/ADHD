@@ -3426,3 +3426,28 @@ dialog.tourPanel[open] {
   .pins8 .link { width: 100%; justify-content: start; }
   .pins8 .outline { min-width: 0; padding: 6px 3px; font-size: .86rem; }
 }
+
+/* Nourish and personal layouts */
+.mealHead {
+  padding: 1.35rem;
+  border-radius: 1.25rem;
+  background: radial-gradient(ellipse at top right,#386350,transparent 70%),linear-gradient(130deg,#071e15,#24463a);
+  color:#fff9ec;
+}
+.mealHead > svg,.mealHead small {color:#f6da9e}
+.mealPhoto {width:100%;max-height:36vh;object-fit:contain;border-radius:14px}
+.mealPlanLink {margin-block:.25rem .7rem}
+.cardMove {display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:.25rem}
+.cardMove .icon {height:44px;width:44px}
+.cardMove .icon:disabled {opacity:.35}
+.personalPanel > button {width:100%;min-height:48px;text-align:left;justify-content:space-between;font-weight:650}
+.arranged10 {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:1rem;margin-block:1rem;align-items:start}
+.arranged10 > div {min-width:0}
+.arranged10 > div:empty {display:none}
+.arranged10 > div > button,.feature > .lifeDoor {width:100%}
+.arranged10 .shortcuts {margin:0}
+.cardMove label,.lifeDoor span,.mealHead h3 {min-width:0;overflow-wrap:anywhere}
+.personalPanel {padding:.25rem .75rem;border:1px solid var(--line);border-radius:1rem}
+.personalPanel > .stack {padding:.6rem 0 1rem}
+fieldset.compassCard {min-inline-size:0}
+fieldset.compassCard legend {padding-inline:.4rem;font-weight:700;color:var(--script-ink)}

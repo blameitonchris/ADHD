@@ -1,5 +1,11 @@
 # ADHD — All Days Have Direction
 
+## Stage 10 · Nourish & Make ADHD Yours
+
+Open [the web app](https://blameitonchris.github.io/ADHD/) and choose **Settings → Nourish** or **Settings → Make ADHD Yours**. Use Show Me Around for a guided example. Source branch `stage10/nourish`.
+
+[Meal guide](NOURISH_USER_GUIDE.md) · [Dashboard guide](MAKE_ADHD_YOURS_GUIDE.md) · [Release report](STAGE_10_NOURISH_PERSONALIZATION_REPORT.md)
+
 ## Stage 9 · Voice Everywhere
 
 Open **Settings → Voice Assistants & Connections**. Try “I need bread from Walmart and milk from Big Y” in Talk It Out. Choose Organize My Thoughts, review the stores, and confirm. Show Me Around includes a 16-lesson chapter and From Kitchen to Shopping Trip. The source branch is stage9/voice-everywhere.

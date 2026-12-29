@@ -1,3 +1,5 @@
+import {visible} from '../core/nourish'
+import {ScheduleMeal} from './Nourish'
 import {CalendarRows} from './Calendar'
 import { iphone } from '../core/device'
 import { ExplainDay } from './AppleHelp'
@@ -51,15 +53,16 @@ export function Planner({ previewProjects = false }: { previewProjects?: boolean
               Explain my schedule
             </button>
           )}
-          <button data-guide="budget" className="outline" onClick={() => show(<Budget day={day} />)}>
+          {visible(d,'budget')&&<button data-guide="budget" className="outline" onClick={() => show(<Budget day={day} />)}>
             Time budget
-          </button>
-          <button data-guide="projects" className="outline" onClick={() => setProjects(true)}>
+          </button>}
+          {visible(d,'projects')&&<button data-guide="projects" className="outline" onClick={() => setProjects(true)}>
             Projects
-          </button>
+          </button>}
         </div>
       </div>
       <section className="card stack planner">
+ {visible(d,'nourish')&&<button className="link mealPlanLink" onClick={()=>show(<ScheduleMeal day={day}/>)}>Meal Schedule</button>}
         <div className="between tools">
           <div className="row">
             <button className="icon" aria-label="Previous" onClick={() => select(shift(day, -step))}>

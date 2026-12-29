@@ -1,4 +1,8 @@
-import {Pins} from './Favorites'
+import { visible, settings } from '../core/nourish'
+import { cards } from '../core/model'
+import { Note } from './Journal'
+import { NourishLink } from './Nourish'
+import { Pins } from './Favorites'
 import { BackupNudge } from './Proactive'
 import { Discovery } from './Discover'
 import { Tools } from './Intelligence'
@@ -129,18 +133,22 @@ export function Timeline({
       </div>
       {rows.length > 0 ? (
         <>
-          <div className="between progressText">
-            <span>
-              <b>
-                {done} of {rows.length}
-              </b>{' '}
-              completed
-            </span>
-            <span>{open} remaining</span>
-          </div>
-          <div className="meter">
-            <i style={{ width: (done / rows.length) * 100 + '%' }} />
-          </div>
+          {(!home || (visible(d, 'progress') && settings(d).order.join() === cards.join())) && (
+            <>
+              <div className="between progressText">
+                <span>
+                  <b>
+                    {done} of {rows.length}
+                  </b>{' '}
+                  completed
+                </span>
+                <span>{open} remaining</span>
+              </div>
+              <div className="meter">
+                <i style={{ width: (done / rows.length) * 100 + '%' }} />
+              </div>
+            </>
+          )}
           <div className="timelineList">
             {timed.map(row)}
             {anytime.length > 0 && (
@@ -225,58 +233,102 @@ function EnergySheet() {
     </Sheet>
   )
 }
-export function Shortcuts() {
+export function Shortcuts({ only }: { only?: 'energy' | 'fast' }) {
   const { d, show, save, now } = useApp()
   const { today } = agenda(d, now)
+  const fast = only !== 'energy' && visible(d, 'fast'),
+    energy = only !== 'fast' && visible(d, 'energy')
+  if (!fast && !energy) return null
   return (
-    <div className="shortcuts">
-      <section className="card">
-        <div className="row">
-          <Timer />
-          <h3>Quick focus</h3>
-          <button className="icon" aria-label="Custom focus timer" onClick={() => show(<Quick />)}>
-            <ChevronRight />
-          </button>
-        </div>
-        <div className="miniOpts">
-          {[5, 15, 25].map((n) => (
-            <button key={n} onClick={() => show(<Quick minutes={n} />)}>
-              <Play size={14} />
-              {n} min
+    <div className="shortcuts" style={fast && energy ? undefined : { gridTemplateColumns: '1fr' }}>
+      {fast && (
+        <section className="card">
+          <div className="row">
+            <Timer />
+            <h3>Quick focus</h3>
+            <button
+              className="icon"
+              aria-label="Custom focus timer"
+              onClick={() => show(<Quick />)}
+            >
+              <ChevronRight />
             </button>
-          ))}
-        </div>
-      </section>
-      <section className="card">
-        <div className="row">
-          <Zap />
-          <h3>Energy check-in</h3>
-        </div>
-        <div data-guide="energy" className="miniOpts">
-          {levels.map((level, i) => {
-            const Icon = [BatteryLow, BatteryMedium, BatteryFull][i]
-            return (
-              <button
-                key={level}
-                aria-pressed={d.energy?.day === today && d.energy.level === level}
-                onClick={() => {
-                  save({ energy: { day: today, level } })
-                  show(<EnergySheet />)
-                }}
-              >
-                <Icon size={17} />
-                {level}
+          </div>
+          <div className="miniOpts">
+            {[5, 15, 25].map((n) => (
+              <button key={n} onClick={() => show(<Quick minutes={n} />)}>
+                <Play size={14} />
+                {n} min
               </button>
-            )
-          })}
-        </div>
-      </section>
+            ))}
+          </div>
+        </section>
+      )}
+      {energy && (
+        <section className="card">
+          <div className="row">
+            <Zap />
+            <h3>Energy check-in</h3>
+          </div>
+          <div data-guide="energy" className="miniOpts">
+            {levels.map((level, i) => {
+              const Icon = [BatteryLow, BatteryMedium, BatteryFull][i]
+              return (
+                <button
+                  key={level}
+                  aria-pressed={d.energy?.day === today && d.energy.level === level}
+                  onClick={() => {
+                    save({ energy: { day: today, level } })
+                    show(<EnergySheet />)
+                  }}
+                >
+                  <Icon size={17} />
+                  {level}
+                </button>
+              )
+            })}
+          </div>
+        </section>
+      )}
     </div>
   )
 }
 export function Today() {
   const { d, now, show } = useApp()
   const { today, rows } = agenda(d, now)
+  const { order } = settings(d)
+  const custom = order.join() !== cards.join()
+  const quick = (
+    <button data-guide="quick" className="outline quickActions" onClick={() => show(<Actions />)}>
+      <Compass />
+      Quick actions
+    </button>
+  )
+
+  const timeline = <Timeline rows={rows} day={today} home />
+  const reflection = (
+    <button className="outline" onClick={() => show(<Note />)}>
+      Personal reflection
+    </button>
+  )
+  const progress = (
+    <section className="card">
+      <h3>Daily progress</h3>
+      {rows.filter((r) => r.status === 'Completed').length} of {rows.length} completed
+    </section>
+  )
+  const optional = {
+    fast: <Shortcuts only="fast" />,
+    energy: <Shortcuts only="energy" />,
+    meals: <NourishLink today />,
+    reflection,
+    progress,
+    quick,
+    timeline,
+    favorites: <Pins />,
+    motivation: <p className="card">{guidance(d, now)}</p>,
+    suggestions: <Tools only="decide" />,
+  }
   const h = new Date(now).getHours()
   const dawn = h < 12,
     night = h >= 20 || h < 5
@@ -293,18 +345,11 @@ export function Today() {
             Good {dawn ? 'morning' : h < 17 ? 'afternoon' : 'evening'},{' '}
             {d.prefs.name.trim() || 'friend'} <Icon />
           </h1>
-          {d.prefs.motivation && <p>{guidance(d, now)}</p>}
+          {!custom && d.prefs.motivation && <p>{guidance(d, now)}</p>}
         </div>
         <div className="actions">
-          <Tools only="decide" />
-          <button
-            data-guide="quick"
-            className="outline quickActions"
-            onClick={() => show(<Actions />)}
-          >
-            <Compass />
-            Quick actions
-          </button>
+          {!custom && visible(d, 'suggestions') && <Tools only="decide" />}
+          {!custom && visible(d, 'quick') && quick}
           <button data-guide="reset" className="outline" onClick={() => show(<Reset />)}>
             <RotateCcw />
             Reset my day
@@ -313,8 +358,11 @@ export function Today() {
         </div>
       </div>
       <BackupNudge />
-      <Pins/>
-      <div className="dashboard">
+      {!custom && <Pins />}
+      <div
+        className="dashboard"
+        style={custom || !visible(d, 'timeline') ? { gridTemplateColumns: '1fr' } : undefined}
+      >
         <div className="feature">
           <Hero
             empty={
@@ -338,7 +386,13 @@ export function Today() {
               </>
             }
           />
-          <Shortcuts />
+          {!custom && (
+            <>
+              <Shortcuts />
+              {visible(d, 'meals') && optional.meals}
+              {visible(d, 'reflection') && reflection}
+            </>
+          )}
           {!d.prefs.setup && (
             <button className="setupLink" onClick={() => show(<Welcome />)}>
               <Compass />
@@ -346,8 +400,20 @@ export function Today() {
             </button>
           )}
         </div>
-        <Timeline rows={rows} day={today} home />
+        {!custom && (visible(d, 'timeline') ? timeline : visible(d, 'progress') && progress)}
       </div>
+      {custom && (
+        <div className="arranged10">
+          {order.map(
+            (k) =>
+              visible(d, k) && (
+                <div key={k} data-card={k}>
+                  {optional[k]}
+                </div>
+              ),
+          )}
+        </div>
+      )}
       <Discovery intro />
     </>
   )

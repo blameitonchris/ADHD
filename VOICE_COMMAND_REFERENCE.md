@@ -1,5 +1,9 @@
 # Voice commands
 
+## Stage 10 · Meals
+
+Enable Voice food suggestions under Nourish settings. “I ate a sandwich around noon” proposes a record. “Plan lunch tomorrow at 1 pm” opens a Planner review. Confirm missing or ambiguous information yourself. “Buy eggs at Walmart” follows the shopping flow. No meal command has been added to Alexa or Siri.
+
 ## Try now in Talk It Out
 
 Open Planner → Talk It Out. Type, use keyboard dictation, or choose Speak where supported. Review any speech processing notice. Choose Organize My Thoughts. Check each suggestion, then confirm.

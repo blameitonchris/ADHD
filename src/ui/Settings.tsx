@@ -1,3 +1,6 @@
+import {visible} from '../core/nourish'
+import {Personalize} from './Yours'
+import {MealNotice} from './Nourish'
 import {VoiceCenter} from './Voice'
 import {disconnect} from './Calendar'
 import {erasedPreferences} from '../core/storage'
@@ -437,7 +440,7 @@ function DataSettings() {
       <h2 data-guide="backup" tabIndex={-1} id="backups">
         Privacy & backups
       </h2>
-      <StageLink tool="safety" />
+      <StageLink tool="safety" /><small>Unencrypted backups include private meals, photos, mood entries, drafts and dashboard choices. Keep them somewhere private.</small>
       {iphone?<p>Stored in this app on this iPhone, separately from Safari. No automatic sync. Deleting the app may erase your library. Export a private backup including saved coordinates, recordings and drafts. Restoring turns off system alerts and arrivals.</p>:<><p>
         Records stay in this browser profile without app-level encryption. Anyone with access to
         this profile may see them. Sharing is optional. Clearing site data, storage limits or device
@@ -616,7 +619,7 @@ export function Settings() {
               </p>
             </details>
           </section>}
-          <Help8/><VoiceCenter/>
+          <Personalize/><Help8/>{visible(d,'voice')&&<VoiceCenter/>}
           <EverydaySettings />
           <ToolSettings />
           <button className="outline" onClick={() => show(<GlanceSettings />)}>
@@ -650,15 +653,18 @@ export function Inbox() {
           >
             Mark all read
           </button>
-          {d.notices.map((n) => (
+          {d.notices.map((n) => {
+ const key=n.id.split('@')[0]
+ const item=!n.read&&visible(d,'nourish')&&/^.+_\d{4}-\d\d-\d\d$/.test(key)?(d.changes.find(i=>i.key===key)??onDay(d,key.slice(-10)).find(i=>i.key===key)):undefined
+ return (
             <div className="journalRow" key={n.id}>
               <strong>
                 {!n.read ? 'New · ' : ''}
                 {n.text.replace(' · ' + dayOf() + ' at ', ' · Today at ')}
               </strong>
-              <small>{new Date(n.at).toLocaleString()}</small>
+              <small>{new Date(n.at).toLocaleString()}</small>{item?.task.meal&&!item.deleted&&item.status==="Planned"&&<MealNotice item={item} id={n.id}/>}
             </div>
-          ))}
+          )})}
         </>
       )}
       <small>{limitation}</small>

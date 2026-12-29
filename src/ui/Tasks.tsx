@@ -1,3 +1,6 @@
+import {visible} from '../core/nourish'
+import {MealActions} from './Nourish'
+import {onDay as mealDay} from '../core/schedule'
 import { AppleHelp } from './AppleHelp'
 import { iphone } from '../core/device'
 import { TalkButton } from './Talk'
@@ -69,7 +72,7 @@ export function Details({ item }: { item: Item }) {
     })
   }
   return (
-    <Sheet title="Activity details">
+    <Sheet title="Activity details">{t.meal&&visible(d,'nourish')&&<MealActions item={i}/>}
       <RoutineStart item={item} />
       <LifeAssignment item={item} />
       <Summary item={i} />
@@ -227,13 +230,14 @@ export function Editor({
   series,
   day = dayOf(),
   followUp,
-  draft,
+  draft,mealSource,
   linkedGroup,
 }: {
   item?: Item
   series?: Series
   day?: string
   linkedGroup?: string
+  mealSource?:string
   draft?: Task
   followUp?: Item
 }) {
@@ -274,8 +278,8 @@ export function Editor({
   const timeValid =
     !t.time || !t.day || localDate(t.day, t.time).getHours() === Number(t.time.slice(0, 2))
   const recovery = useDraft(
-    'task-' + (series?.id ?? item?.key ?? linkedGroup ?? followUp?.key ?? 'new'),
-    series ?? item ?? draft ?? followUp ?? null,
+    (t.meal?'meal-task-':'task-') + (series?.id ?? item?.key ?? linkedGroup ?? followUp?.key ?? 'new'),
+    series ?? item ?? (draft?.meal ? {meal:draft.meal,day:draft.day} : draft) ?? followUp ?? null,
     { t, days, every, until },
     (x) => {
       set(x.t)
@@ -296,6 +300,7 @@ export function Editor({
     if (!t.title.trim()) return error('Give this activity a name.')
     if (t.steps.some((s) => !s.title.trim())) return error('Name or remove empty steps.')
     if (!timeValid) return error('This time does not exist on that date. Try another time.')
+    if(t.meal&&!series&&!item&&mealDay(d,t.day).some(x=>x.task.title.toLowerCase()===t.title.trim().toLowerCase()&&x.task.time===t.time))return error('Already planned at this time. Open the existing activity instead.')
     const task = { ...t, title: t.title.trim(), sample: false }
     if (item && !series && (!days.length || recurring)) {
       // The original day is part of the key used by earlier sessions. The
@@ -336,7 +341,7 @@ export function Editor({
       title={series ? 'Edit series' : item ? (recurring ? 'Edit occurrence' : 'Edit task') : 'Add task'}
       wide
     >
-      {recovery.panel}
+      {recovery.panel}{mealSource&&<aside className="compassCard"><strong>Review your words</strong><p>{mealSource}</p>Confirm the day and start time. If a time is unclear, select it yourself. Choose a reminder below if wanted.</aside>}{t.meal&&<small>Meal plan · {t.meal}. Use a flexible start and duration for a meal window. A task reminder also needs meal or snack alerts enabled in Nourish settings. Titles and steps are Planner information. Keep private reflections in Food Journal.</small>}
       {!item && !series && !draft && !followUp && !t.title && !t.notes && !t.steps.length && (
         <TalkButton />
       )}

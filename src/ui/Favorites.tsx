@@ -1,3 +1,5 @@
+import {visible} from '../core/nourish'
+import {Nourish} from './Nourish'
 import { useState } from 'react'
 import { Star, ArrowUp, ArrowDown, X } from 'lucide-react'
 import { favorites, type Favorite, type Data } from '../core/model'
@@ -17,6 +19,11 @@ const suggested = () => favorites.slice(0, 3)
 function enabled(d: Data, name: Favorite) {
   const hidden = d.proactive?.hidden ?? []
   switch (name) {
+    case 'Nourish': return visible(d,'nourish')
+    case 'Talk It Out':return visible(d,'talk')
+    case 'Focus Rescue':return visible(d,'rescue')
+    case 'Time budget':return visible(d,'budget')
+    case 'Brain Dump':return visible(d,'dump')
     case 'Smart Errand Bundling':
       return !d.journey.disabled.includes('errands')
     case 'Friction Detective':
@@ -30,9 +37,9 @@ function enabled(d: Data, name: Favorite) {
     case 'Simplify My Day':
       return !d.companion.disabled.includes('simplify')
     case 'My Life':
-      return d.life.disabled.length < 5
+      return visible(d,'life')&&d.life.disabled.length < 5
     case 'My Journey':
-      return d.journey.disabled.length < 5
+      return visible(d,'journey')&&d.journey.disabled.length < 5
     default:
       return true
   }
@@ -41,7 +48,7 @@ function Shortcut({ name }: { name: Favorite }) {
   const { go, show } = useApp()
   function open() {
     if (name === 'At a Glance') return go('At a Glance')
-    const panels = {
+    const panels = {Nourish:<Nourish/>,
       'Talk It Out': <Talk />,
       'Smart Errand Bundling': <Errands />,
       'Focus Rescue': <Rescue />,

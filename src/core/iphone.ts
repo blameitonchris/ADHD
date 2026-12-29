@@ -1,3 +1,4 @@
+import { mealLead, mealAlarm } from './nourish'
 import type { Data } from './model'
 import { ends, agenda, onDay, openItem, starts } from './schedule'
 import { dayOf, shift, clock } from './time'
@@ -54,9 +55,15 @@ export function requests(d: Data, now: number, access: Access) {
       const start = starts(i)
       const list = prep.get(i.key)
       if (list) add('prep-' + i.key, start - lead(list) * 60000, 'Prepare for ' + t.title)
-      const before = t.reminder ?? (p.transition ? (p.lead ?? 15) : null)
-      if (before !== null && i.key !== d.timer?.key)
-        add('plan-' + i.key, start - before * 60000, t.title + ' · ' + clock(t.time))
+      const before = mealLead(d, i.task)
+      if (before !== null && i.key !== d.timer?.key) {
+        const at = start - before * 60000
+        add(
+          'plan-' + i.key,
+          t.meal ? (mealAlarm(d, i.key, at) ?? at) : at,
+          (t.meal ? 'Planned ' + t.meal : t.title) + ' · ' + clock(t.time),
+        )
+      }
     }
     if (!d.life.disabled.includes('people'))
       for (const person of d.life.people) {
@@ -123,7 +130,7 @@ export function requests(d: Data, now: number, access: Access) {
   return [...active, ...times.slice(0, 60 - active.length)]
 }
 
-import {eventsFor} from './calendar'
+import { eventsFor } from './calendar'
 export function summary(d: Data, now: number) {
   const p = d.prefs,
     t = d.timer,
@@ -146,7 +153,14 @@ export function summary(d: Data, now: number) {
     timeOnly: timeOnly || undefined,
     current: current && p.widgetNames && !timeOnly ? current.task.title.slice(0, 70) : undefined,
     currentEnd: current ? ends(current) : undefined,
-    fixed: [fixed ? starts(fixed) : undefined, share ? eventsFor(d,dayOf(new Date(now))).find(x=>x.busy && x.start>now)?.start : undefined].filter((x):x is number=>x!==undefined).sort((a,b)=>a-b)[0],
+    fixed: [
+      fixed ? starts(fixed) : undefined,
+      share
+        ? eventsFor(d, dayOf(new Date(now))).find((x) => x.busy && x.start > now)?.start
+        : undefined,
+    ]
+      .filter((x): x is number => x !== undefined)
+      .sort((a, b) => a - b)[0],
     start: active && p.liveFocus && t.running !== null ? t.running - t.bank : undefined,
     activityTitle: active && p.liveFocus && p.liveNames ? t.title.slice(0, 70) : undefined,
     next: upcoming ? starts(upcoming) : undefined,

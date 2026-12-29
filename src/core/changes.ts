@@ -17,7 +17,7 @@ export function records(data: Data) {
   }
   for (const [scope, value] of Object.entries(data)) {
     if (['timer', 'notices', 'drafts', 'version'].includes(scope)) continue
-    if (['journey', 'life', 'companion', 'proactive'].includes(scope)) {
+    if (['journey', 'life', 'companion', 'proactive','nourish'].includes(scope)) {
       for (const [k, v] of Object.entries(value ?? {})) add(scope + '.' + k, v)
     } else add(scope, value)
   }

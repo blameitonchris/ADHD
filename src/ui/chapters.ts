@@ -49,7 +49,7 @@ export const chapters = [
       today(
         'quick',
         'Start where you are',
-        'Open Quick actions for a little help getting started. Pick one tool for today. You can leave the rest for later.',
+        'Open Quick actions for a little help getting started. Try Nourish for a meal or My Life for routines.',
         undefined,
         'Your companion offers choices. If a plan changes, try a smaller step or take a break.',
       ),
@@ -72,7 +72,7 @@ export const chapters = [
       plan(
         'Week',
         'See the whole week',
-        'Open Planner and choose Week to spot busy days. Choose Day to read a single timeline. Tap an activity to edit it.',
+        'Open Planner and choose Week to spot busy days. Choose Day to read a single timeline. Tap an activity to edit it. Use Meal Schedule to plan lunch.',
       ),
       plan(
         'add',
@@ -140,7 +140,7 @@ export const chapters = [
       plan(
         'errands',
         'Plan a shopping trip',
-        'Open Smart Errand Bundling in Planner to group stores in one outing. Use Friction Detective to add a missing ingredient to a saved grocery list. Talk It Out can group items at Walmart and Big Y.',
+        'Open Smart Errand Bundling in Planner to group stores in one outing. Use Friction Detective to add a missing ingredient to a saved grocery list. You can also review selected ingredients from Food Journal.',
       ),
       plan(
         'newTrip',
@@ -300,7 +300,7 @@ export const chapters = [
       journal(
         'dump',
         'Capture a thought',
-        'Open Brain Dump to catch a thought like “Ask about the keys”. For groceries, use Review text in Talk It Out when no other capture is pending.',
+        'Open Brain Dump to catch a thought like “Ask about the keys”. Use Review text in Talk It Out for groceries or an opt-in food entry. Journal also has Food Journal.',
       ),
       journal(
         'add',
@@ -341,7 +341,7 @@ export const chapters = [
       today(
         'energy',
         'Check in with yourself',
-        'Choose how much energy you have today to see fitting activities. A low-energy day is a useful signal, never a grade.',
+        'Choose how much energy you have today to see fitting activities. Hide this card in Settings → Make ADHD Yours → Today Dashboard.',
       ),
       today(
         'life',
@@ -362,12 +362,12 @@ export const chapters = [
       life(
         'lab',
         'Habit Laboratory',
-        'Try a small experiment like an evening walk. Record observations, then decide whether to keep it.',
+        'Try a small experiment like a flexible lunch break. Record observations, then decide whether to keep it.',
       ),
       life(
         'routines',
         'Routine Builder',
-        'Turn a helpful experiment into a routine by adding its steps. Choose a short version on busy days or follow the full routine.',
+        'Turn a helpful experiment into a routine like packing lunch by adding its steps. Choose a short version on busy days or follow the full routine.',
       ),
       journal(
         'playbook',
@@ -445,7 +445,7 @@ export const chapters = [
       settings(
         'export',
         'Protect your information',
-        'Choose Export backup and keep the file private. Save another copy before changing phones. Local storage does not sync across devices.',
+        'Choose Export backup and keep the file private. It can include unencrypted meals, photos and moods. Local storage does not sync across devices.',
         undefined,
         'Safari and a Home Screen app can have separate libraries. Check both and back up each before making changes.',
       ),
@@ -549,7 +549,7 @@ export const chapters = [
       today(
         'talk',
         'Talk It Out',
-        'Open Quick actions and choose Talk It Out. You can also start from Planner or Brain Dump. Practice uses a sample, with no microphone.',
+        'Open Quick actions and choose Talk It Out. For meal ideas enable Voice food suggestions in Nourish settings. Practice uses a sample, with no microphone.',
         'actions',
       ),
       today(
@@ -690,7 +690,7 @@ export const search8:Record<string,string>={
 const polished=[
  plan('reopen','Open your store lists','In Planner → Smart Errand Bundling, choose a saved trip. Find Walmart and its checklist. Each practice step uses a fresh example.','shops'),
  plan('check-product01','Check off groceries','Tap Paper towels. The checkmark and line through the name show it’s collected. Tap again to undo. Voice edits use this same list. In a real trip, wait for Saved successfully, then reopen it in Saved outings.','list'),
- settings('pins8','Choose My Favorites','In Settings → Help & Support, open My Favorites. Remove a tool with ×, pin a replacement and use the arrows to reorder. Save, then tap a shortcut on Today. Show Me Around still lists all tools.'),
+ settings('pins8','Choose My Favorites','In Settings → Help & Support, open My Favorites. Remove a tool with ×, pin Nourish or another tool and use the arrows to reorder. Save, then tap a shortcut on Today. Show Me Around still lists all tools.'),
  settings('return8','Come back gently','After three days away, review what still matters. Open an earlier task to reschedule it, or choose a lighter plan and pick two priorities. Dismiss or continue normally to leave the plan alone.'),
  settings('feedback8','Report a Problem','Choose a category, describe what happened and check the preview. Technical details are optional. Copy, save or share only when ready. Practice stays private.'),
  settings('calendar8','Read-only Apple Calendar',iphone?'Choose Connect Apple Calendar and allow full access to read events. Select calendars. Busy times appear in Planner. Disconnect here or deny access to keep planning locally.':'The native iPhone build can request full calendar access to read selected calendars. Busy times appear in Planner. Deny access or disconnect to plan locally. On the web use calendar export.'),
@@ -743,6 +743,60 @@ chapters.push({id:'voice',name:'Stage 9 — Voice Everywhere',steps:[
  plan('check-product01','7 · Pick up paper towels','Tap Paper towels at Walmart. The count changes. Tap again to undo.','list'),
  settings('connected9','8 · Check the save','Only a remote confirmation means other authorized devices can retrieve the update. This demo stays local.'),
  plan('reopen','9 · What is left?','Open the saved example. Check the remaining items under both stores. In your library, finish when you are ready.','shops')
+]})
+
+export const search10:Record<string,string>={
+ Nourish:'track my meals. log breakfast. record a snack. how do i log food? track calories. hide calories.',
+ 'Food Journal':'edit food entries. duplicate meals. favorite meals.',
+ 'Mindful Eating':'track hunger. fullness. eating habits.',
+ 'Meal Scheduling':'plan lunch. set a dinner reminder. repeat meals.',
+ 'Food & Mood':'track food and mood. record a feeling.',
+ 'Voice Food Logging':'log food with my voice. talk it out.',
+ 'Shopping ingredients':'add ingredients to shopping.',
+ 'Make ADHD Yours':'hide features. restore hidden tools. personalize adhd. show only the tools i use.',
+ 'Customize Today':'turn off the energy tracker. hide energy check-in. customize today. move dashboard cards.',
+ 'Suggested Layouts':'change my layout. simple & focused.'
+}
+const foodLesson=(title:string,copy:string)=>settings('nourish10',title,copy)
+const personalLesson=(title:string,copy:string)=>settings('yours10',title,copy)
+chapters.push({id:'nourish',name:'Stage 10 — Nourish & Make ADHD Yours',steps:[
+ personalLesson('Welcome to Stage 10','Start in Settings. Choose what belongs on Today, or try planning and recording meals. Practice uses a fresh example each time.'),
+ foodLesson('Nourish','Open Nourish in Settings. A plan reserves time in Planner. A food entry records what you ate. You can use either one on its own.'),
+ foodLesson('Find your meals','Use Quick actions on Today or the Nourish button in Settings. If hidden, choose Restore Nourish and switch it on.'),
+ foodLesson('Record breakfast','Choose Quick Add Food, set Breakfast and enter oats. Add another food for fruit, then check the time before saving.'),
+ foodLesson('Record a snack','Choose Log a snack. Try an apple. You can leave amounts and personal questions blank.'),
+ foodLesson('Food Journal','Open Food Journal. Find a day and choose Edit meal to correct it. Duplicate meal starts a separate entry.'),
+ foodLesson('Optional numbers','Choose Optional nutrition. Turn on only the fields you want. Enter values for the portion you ate. Hide them later without erasing them.'),
+ foodLesson('Meal Scheduling','Open Meal Schedule. Pick Lunch and Plan in Planner. Choose a time or leave it flexible. Repeat weekly for regular days.'),
+ foodLesson('Gentle reminders','Meal Schedule → Reminder options lets you allow meal or snack alerts. Also enable Reminders in Settings and choose a reminder on a timed meal. Keep the web app open.'),
+ foodLesson('Mindful Eating','Open Mindful Eating. Turn on hunger or fullness questions. In Quick Add Food you can answer or skip each one.'),
+ foodLesson('Food & Mood','Open Food & Mood and enable prompts. Use your own words in Quick Add Food. An observation is yours to interpret.'),
+ foodLesson('Nourish Insights','Choose Weekly Overview. Switch between Daily and Weekly to compare plans with entries. Missing records only mean no entry was saved.'),
+ foodLesson('Voice Food Logging','Enable Voice food suggestions in Nourish settings. In Talk It Out, type or dictate “I had oats for breakfast.” Organize, correct the time and review before saving.'),
+ foodLesson('Shopping ingredients','Allow ingredient shopping suggestions in Nourish settings. In Food Journal select ingredients, review quantities and choose a trip. Notes and check-ins stay behind.'),
+ personalLesson('Make ADHD Yours','Open Settings → Make ADHD Yours. Expand a group to see its switches. Hiding a tool keeps the information you saved.'),
+ personalLesson('Hide Energy Check-in','Expand Today Dashboard. Switch off Energy Check-in to make room without deleting your last check-in.'),
+ personalLesson('Restore hidden tools','Find the same switch and turn it back on. If its whole group is hidden, restore the group too.'),
+ personalLesson('Customize Today','Open Today Dashboard. Show Nourish on Today or a reflection shortcut. Current activity stays available.'),
+ personalLesson('Move cards','Use Move up or Move down beside a card in Today Dashboard. You can also tab to an arrow and press Enter.'),
+ personalLesson('Edit My Favorites','Under Today Dashboard, choose Edit My Favorites. Select your shortcuts, arrange them and save.'),
+ personalLesson('Suggested Layouts','Expand Suggested layouts. Try Daily Balance. Review what changes, then apply or leave it alone.'),
+ personalLesson('Restore order','Use Restore recommended order under Today Dashboard for the original arrangement. Visibility stays as you chose it.'),
+ personalLesson('Choose your privacy','Expand Wellness & Nourish. Food names on Today are optional. Store exported backups privately because they include meal records.'),
+ personalLesson('Finish personalizing','Choose View Today in your own settings to check the result. You can come back whenever your needs change.')
+]},{id:'ownDay',name:'Make Your Day Your Own',steps:[
+ personalLesson('1 · Clear space','Each step uses a separate practice example. In Today Dashboard, turn off Energy Check-in.'),
+ personalLesson('2 · Bring meals into view','In Today Dashboard turn on Nourish on Today.'),
+ personalLesson('3 · Move meals up','Press Move up beside Nourish on Today until it is near the top.'),
+ foodLesson('4 · Open Nourish','Explore today’s meals. A planned meal and a recorded meal are separate.'),
+ foodLesson('5 · Try breakfast','Use Quick Add Food to record toast for Breakfast. Save the example.'),
+ foodLesson('6 · Leave room for lunch','Choose Meal Schedule → Lunch → Plan in Planner. Set noon and save.'),
+ foodLesson('7 · Note a feeling','Open the example breakfast and add a mood if you like.'),
+ foodLesson('8 · Shop for oats','Open Food Journal. Review ingredients for breakfast and choose only oats for your sample trip.'),
+ personalLesson('9 · Find shortcuts','Expand Today Dashboard and open Edit My Favorites.'),
+ personalLesson('10 · Choose a shortcut','In Edit My Favorites choose Nourish and save. If the list is full remove a shortcut first.'),
+ personalLesson('11 · Return to Today','Use View Today to inspect a sample dashboard.'),
+ personalLesson('12 · Review your day','Choose View Today. Check where the meal card appears. End practice and use Settings to apply your own choices.')
 ]})
 
 export const quick = [

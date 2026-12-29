@@ -1,3 +1,5 @@
+import {visible} from '../core/nourish'
+import {NourishLink} from './Nourish'
 import { TalkButton } from './Talk'
 import { GlanceButton } from './Glance'
 import { StageLink } from './Proactive'
@@ -20,35 +22,35 @@ import { Note, MediaList } from './Journal'
 import { ProjectForm } from './Projects'
 
 export function Actions() {
-  const { show } = useApp()
+  const { show,d } = useApp()
   return (
     <Sheet title="Quick actions">
       <div className="sevenFields">
         <TalkButton />
         <GlanceButton />
       </div>
-      <LifeLink />
+      <NourishLink/><LifeLink />
       <JourneyLink />
       <Tools />
       <StageLink tool="stuck" />
       <StageLink tool="whatif" label="What if I…?" />
       <StageLink tool="ready" />
-      <button data-guide="rescue" className="primary" onClick={() => show(<Rescue />)}>
+      {visible(d,'rescue')&&<button data-guide="rescue" className="primary" onClick={() => show(<Rescue />)}>
         <Compass />
         Focus Rescue
-      </button>
-      <button className="outline" onClick={() => show(<Note capture />)}>
+      </button>}
+      {visible(d,'dump')&&<><button className="outline" onClick={() => show(<Note capture />)}>
         <NotebookPen />
         Brain Dump
       </button>
       <button className="outline" onClick={() => show(<Thoughts />)}>
         <Inbox />
         Thought inbox
-      </button>
-      <button data-guide="momentum" className="outline" onClick={() => show(<Momentum />)}>
+      </button></>}
+      {visible(d,'momentum')&&<button data-guide="momentum" className="outline" onClick={() => show(<Momentum />)}>
         <Timer />
         Just Two Minutes
-      </button>
+      </button>}
     </Sheet>
   )
 }

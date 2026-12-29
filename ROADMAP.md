@@ -1,5 +1,9 @@
 # Roadmap
 
+## Stage 10 follow-up
+
+Check the installed iPhone web app with VoiceOver, keyboard dictation, time-zone changes, low storage, photo formats and notification permissions. Verify native alert reconciliation on device before any signed release. Keep sensitive tracking optional. Retain local-only defaults.
+
 ## Stage 9 follow-up
 
 Validate the [account setup](CONNECTED_SHOPPING_SETUP.md) with two sandbox users after approval. Verify Amazon invocation, consent, recovery, expiry, security and household behavior. Test Shortcuts on the partner’s authorized iPhone. Prepare native secure sign-in separately. Certification, paid infrastructure and distribution each require owner approval.

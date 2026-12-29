@@ -1,3 +1,6 @@
+import {stage10,destination10} from './Stage10'
+import {visible} from '../core/nourish'
+import {search10} from './chapters'
 import {voiceTools,VoicePanel} from './Voice'
 import {search9} from './chapters'
 import { iphone } from '../core/device'
@@ -158,6 +161,7 @@ const stages: [number, string][] = [
   [7, 'The Everyday Companion'],
   [8, 'The Polished Companion'],[9,'Voice Everywhere'],
 ]
+stages.push([10,"Nourish & Make ADHD Yours"])
 stages.sort(([a], [b]) => b - a)
 const latestStage = stages[0][0]
 
@@ -168,7 +172,11 @@ export function Finder() {
     [stage, set] = useState(''),
     [category, filter] = useState('')
   const catalog = [
-    ...voiceTools.map(([key,name,Icon,purpose,example])=>({key,name,Icon,purpose,example,group:'Voice',stage:9,where:'Settings → Voice Assistants & Connections → '+(key==='voice9'?'Voice command guide':key==='groceries9'?'Open Talk It Out':name),alias:search9[key],hidden:false,open:()=>show(<VoicePanel tool={key}/>)})),
+    ...stage10.map(([name,Icon,purpose,example,path],i)=>{
+      const personal=i>=6,group=personal?'Personalization':'Nourish'
+      return {key:'ten'+i,name,Icon,purpose,example,group,stage:10,where:'Settings → '+(personal?'Make ADHD Yours':'Nourish')+(path?' → '+path:''),alias:search10[name]+(i===1?' '+search10['Shopping ingredients']:''),hidden:!personal&&!visible(d,'nourish'),open:()=>show(destination10(d,name,personal))}
+    }),
+    ...voiceTools.map(([key,name,Icon,purpose,example])=>({key,name,Icon,purpose,example,group:'Voice',stage:9,where:'Settings → Voice Assistants & Connections → '+(key==='voice9'?'Voice command guide':key==='groceries9'?'Open Talk It Out':name),alias:search9[key],hidden:!visible(d,"voice")||key==="groceries9"&&!visible(d,"talk"),open:()=>show(<VoicePanel tool={key}/>)})),
     ...([
       ['pins8','My Favorites',Star,'Personalization','Keep up to three tools within reach on Today.','Remove a pin, choose a tool, then reorder it with the arrows.'],
       ['return8','Gentle Comeback',Leaf,'Planning','Review what matters after time away.','Choose a return interval or switch it off. Try a lighter plan without moving appointments.'],
@@ -261,7 +269,7 @@ export function Finder() {
       alias: talkSearch,
       where: 'Today → Quick actions',
       stage: 7,
-      hidden: false,
+      hidden: !visible(d,"talk"),
       open: () => show(<Talk />),
     },
     {
@@ -453,7 +461,7 @@ export function Finder() {
                       <p>{example}</p>
                       {stage===8 && key!=='calendar8'&&<small>Web and iPhone · Local tools</small>}
                       <small>
-                        {stage>=8?(hidden?'Hidden · Settings → My Journey':where):hidden
+                        {(stage>=9||key==='talk')&&hidden?'Hidden · Settings → Make ADHD Yours':stage>=8?(hidden?'Hidden · Settings → My Journey':where):hidden
                           ? 'Hidden · Settings → ' +
                             ['Companion tools', 'My Life', 'My Journey', 'Proactive Companion'][
                               stage - 3
@@ -466,7 +474,7 @@ export function Finder() {
                         <button
                           className="link"
                           onClick={() =>
-                            stage===9?start('voice',chapters.find(c=>c.id==='voice')!.steps.findIndex(s=>s.target===key),true):stage === 8 ? start('polished',chapters.find(c=>c.id==='polished')!.steps.findIndex(s=>s.target===key),true) : stage === 7
+                            stage===10?start('nourish',chapters.find(c=>c.id==='nourish')!.steps.findIndex(s=>s.title===name),true):stage===9?start('voice',chapters.find(c=>c.id==='voice')!.steps.findIndex(s=>s.target===key),true):stage === 8 ? start('polished',chapters.find(c=>c.id==='polished')!.steps.findIndex(s=>s.target===key),true) : stage === 7
                               ? start(key, 0, true)
                               : stage === 6
                                 ? start(
@@ -481,7 +489,7 @@ export function Finder() {
                         </button>
                       )}
                     </details>
-                    <button className="outline" onClick={hidden ? () => go('Settings') : open}>
+                    <button className="outline" onClick={hidden&&stage!==10 ? () => go('Settings') : open}>
                       {hidden ? 'Open Settings' : key==='calendar8'&&!iphone?'View requirements':'Try it'}
                     </button>
                   </article>

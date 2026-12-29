@@ -1,3 +1,6 @@
+import {visible,option,parseMeal} from '../core/nourish'
+import {LogMeal} from './Nourish'
+import {Editor} from './Tasks'
 import { SpeechSegment, type SpeechUpdate } from '../core/speech'
 import { draftCommitted } from '../core/storage'
 import { propose, useLocalModel } from './AppleHelp'
@@ -25,7 +28,8 @@ import { Toggle } from './common'
 import { Note } from './Journal'
 
 export function TalkButton() {
-  const { show, returnToTour } = useApp()
+  const { show, returnToTour,d } = useApp()
+ if(!visible(d,'talk')&&!returnToTour)return null
   return (
     <button
       className="outline"
@@ -448,6 +452,16 @@ export function Talk({
               className="primary"
               disabled={!c.text.trim() || active}
               onClick={() => {
+                if(visible(d,'nourish')&&option(d,'voiceFood')){
+ const proposed=parseMeal(c.text)
+ if(proposed?.task){show(<Editor draft={proposed.task} mealSource={c.text}/>);return}
+ if(proposed?.meal){
+ const m=proposed.meal
+ if(!option(d,'mood'))m.mood=''
+ if(!option(d,'calories'))m.foods.forEach(f=>f.Calories='')
+ show(<LogMeal seed={m} source={c.text}/>);return
+ }
+ }
                 const rows = organize(c.text)
                 if (rows.length > 100) {
                   tell('Please organize up to 100 items at a time. Your text is still here.')

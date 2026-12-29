@@ -210,15 +210,15 @@ test('directory searches by purpose and opens all 20 tools offline', async ({ pa
   ]
   for (const [i, target] of targets.entries()) {
     await hit(p, "What's New")
-    await expect(p.locator('.discovery')).toHaveCount(34)
+    await expect(p.locator('.discovery')).toHaveCount(43)
     if (!i) {
-      const stages = ['Stage 9', 'Stage 8', 'Stage 7', 'Stage 6', 'Stage 5', 'Stage 4', 'Stage 3']
+      const stages = ['Stage 10', 'Stage 9', 'Stage 8', 'Stage 7', 'Stage 6', 'Stage 5', 'Stage 4', 'Stage 3']
       await expect(p.locator('.stageGroup > h3 span')).toHaveText(stages)
       await expect(p.locator('.discoveryFilters select').first().locator('option')).toHaveText(['All', ...stages])
-      await hit(p, 'See Stage 9')
-      await expect(p.locator('.stageGroup > h3 span')).toHaveText(['Stage 9'])
+      await hit(p, 'See Stage 10')
+      await expect(p.locator('.stageGroup > h3 span')).toHaveText(['Stage 10'])
       await hit(p, 'Clear filters')
-      await expect(p.locator('.discovery')).toHaveCount(34)
+      await expect(p.locator('.discovery')).toHaveCount(43)
       const search = p.getByRole('searchbox')
       await search.fill('I need to go shopping')
       await expect(p.locator('.discovery')).toContainText('Smart Errand Bundling')
@@ -227,7 +227,7 @@ test('directory searches by purpose and opens all 20 tools offline', async ({ pa
       await expect(p.locator('.discovery')).toHaveCount(5)
       await p.getByRole('combobox', { name: 'Stage', exact: true }).selectOption('')
     }
-    await p.locator('.stageGroup:not([aria-labelledby="stage-9"]):not([aria-labelledby="stage-7"]):not([aria-labelledby="stage-8"]) .discovery').nth(i).getByRole('button').click()
+    await p.locator('.stageGroup:not([aria-labelledby="stage-10"]):not([aria-labelledby="stage-9"]):not([aria-labelledby="stage-7"]):not([aria-labelledby="stage-8"]) .discovery').nth(i).getByRole('button').click()
     if (target === 'Auto') {
       await expect(p.getByRole('button', { name: 'Auto', exact: true })).toBeVisible()
       await p.reload()
@@ -271,7 +271,7 @@ test('mobile tour focuses steps, skips, replays and remembers completion', async
   expect(data.series).toHaveLength(7)
   expect(data.journey.outings).toEqual([])
   await hit(p, "What's New")
-  await expect(p.locator('.discovery')).toHaveCount(34)
+  await expect(p.locator('.discovery')).toHaveCount(43)
 })
 test('blocked database reports unavailable without creating a replacement', async ({ page: p }) => {
   await p.addInitScript(() => {

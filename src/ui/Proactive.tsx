@@ -1,3 +1,4 @@
+
 import {SyncLine} from './Connected'
 import {Panel8} from './Polished'
 import {CalendarRows} from './Calendar'
@@ -972,7 +973,7 @@ function Safety() {
   }, [])
   const last = returnToTour ? 0 : lastExport()
   return (
-    <Sheet title="The Safety Net"><SyncLine/>
+    <Sheet title="The Safety Net"><small>Private meal journal and dashboard settings are part of your unencrypted local backup. Verify the file in a private folder.</small><SyncLine/>
       <article className="compassCard stack">
         <ShieldCheck />
         {iphone && (

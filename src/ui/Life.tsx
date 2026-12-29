@@ -1,3 +1,4 @@
+import {visible} from '../core/nourish'
 import { JourneyLink } from './Journey'
 import { useState, useMemo } from 'react'
 import {
@@ -132,7 +133,7 @@ function AreaSelect({ value, set }: { value: string | null; set: (id: string) =>
   ) : null
 }
 export function LifeLink({ tool }: { tool?: Key }) {
-  const { enabled, show, l } = useLife()
+  const { enabled, show, l,d } = useLife()
   const entry = menu.find((x) => x[0] === tool)
   if (entry) {
     const [key, title, , Icon, Panel] = entry
@@ -143,7 +144,7 @@ export function LifeLink({ tool }: { tool?: Key }) {
       </button>
     ) : null
   }
-  return l.disabled.length < 5 ? (
+  return visible(d,'life')&&l.disabled.length < 5 ? (
     <button className="outline" data-guide="life" onClick={() => show(<Hub />)}>
       <Leaf />
       My Life

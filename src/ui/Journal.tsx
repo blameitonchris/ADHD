@@ -1,3 +1,5 @@
+import {visible} from '../core/nourish'
+import {FoodJournal} from './Nourish'
 import {Talk} from './Talk'
 import { TalkButton } from './Talk'
 import { useDraft } from './Draft'
@@ -165,7 +167,7 @@ export function Note({
       title={capture ? 'Brain Dump' : entry ? 'Edit note' : (title ?? 'New journal entry')}
     >
       {panel}
-      {capture&&text.trim()&&!busy&&!returnToTour&&!d.drafts?.some(r=>r.id==='talk')&&<button className="outline" onClick={()=>show(<Talk seed={text}/>)}>Review text in Talk It Out</button>}
+      {visible(d,'talk')&&capture&&text.trim()&&!busy&&!returnToTour&&!d.drafts?.some(r=>r.id==='talk')&&<button className="outline" onClick={()=>show(<Talk seed={text}/>)}>Review text in Talk It Out</button>}
       {capture && !entry && !text && !media.length && !busy && <TalkButton />}
       {!blocked && (
         <form
@@ -314,10 +316,10 @@ export function Journal() {
   return (
     <div className="journal">
       <Heading title="Journal" subtitle="Your notes, reflections and time together.">
-        <button data-guide="dump" className="outline" onClick={() => show(<Thoughts />)}>
+        {visible(d,'dump')&&<button data-guide="dump" className="outline" onClick={() => show(<Thoughts />)}>
           Brain Dump
-        </button>
-        {d.prefs.insights && (
+        </button>}
+        {visible(d,'reflect')&&d.prefs.insights && (
           <button
             data-guide="reflect"
             className="outline"
@@ -330,6 +332,7 @@ export function Journal() {
         <JourneyLink />
         <Add text="New entry" action={() => show(<Note group={filter} />)} />
       </Heading>
+ {visible(d,'nourish')&&<button className="link mealPlanLink" onClick={()=>show(<FoodJournal/>)}>Food Journal</button>}
       <div className="card stack">
         <div className="row">
           <select

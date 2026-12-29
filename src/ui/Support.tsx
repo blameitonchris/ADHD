@@ -31,7 +31,7 @@ export function Report() {
     body.trim(),
     ...(tech
       ? [
-          'Stage 9 · ' + (iphone ? 'iPhone app' : 'Web') + ' · ' + (version ?? 'version unknown'),
+          'Stage 10 · ' + (iphone ? 'iPhone app' : 'Web') + ' · ' + (version ?? 'version unknown'),
           when + ' · ' + (navigator.onLine ? 'Online' : 'Offline'),
         ]
       : []),

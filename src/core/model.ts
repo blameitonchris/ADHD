@@ -49,6 +49,7 @@ const task = z
       .array(z.object({ id, title: name, done: z.boolean(), minutes: minutes.optional() }))
       .max(200),
     sample: z.boolean().optional(),
+    meal: z.enum(['Breakfast', 'Lunch', 'Dinner', 'Snack', 'Other']).optional(),
   })
   .refine(
     (t) => t.time !== null || (!t.fixed && t.reminder === null),
@@ -125,6 +126,7 @@ const entry = z.object({
   media: z.array(media).max(4),
 })
 const notice = z.object({
+  mealSnooze: stamp.optional(),
   id: z.string().max(512),
   text: z.string().max(500),
   at: stamp,
@@ -145,20 +147,40 @@ const project = z
   })
   .refine((p) => !p.target || p.target >= p.start)
 export type Project = z.infer<typeof project>
-export const favorites = ['Talk It Out','Smart Errand Bundling','Focus Rescue','At a Glance','Brain Dump','Friction Detective','What-If Machine','Mission Ready','Help Me Decide','Body Double','Simplify My Day','Time budget','My Life','My Journey'] as const
-export type Favorite=typeof favorites[number]
+export const favorites = [
+  'Talk It Out',
+  'Smart Errand Bundling',
+  'Focus Rescue',
+  'At a Glance',
+  'Brain Dump',
+  'Friction Detective',
+  'What-If Machine',
+  'Mission Ready',
+  'Help Me Decide',
+  'Body Double',
+  'Simplify My Day',
+  'Time budget',
+  'My Life',
+  'My Journey',
+  'Nourish',
+] as const
+export type Favorite = (typeof favorites)[number]
 const prefs = z.object({
-  favorites: z.array(z.enum(favorites)).max(3).refine(v=>new Set(v).size===v.length).optional(),
-  hideFavorites:z.boolean().optional(),
-  comebackDays:z.union([z.literal(0),z.literal(3),z.literal(7),z.literal(14)]).optional(),
-  widgetTimeOnly:z.boolean().optional(),
-  liveNames:z.boolean().optional(),
-  widgetShare:z.boolean().optional(),
-  widgetNames:z.boolean().optional(),
-  liveFocus:z.boolean().optional(),
-  iphoneAlerts:z.boolean().optional(),
-  iphoneDetails:z.boolean().optional(),
-  arrivals:z.boolean().optional(),
+  favorites: z
+    .array(z.enum(favorites))
+    .max(3)
+    .refine((v) => new Set(v).size === v.length)
+    .optional(),
+  hideFavorites: z.boolean().optional(),
+  comebackDays: z.union([z.literal(0), z.literal(3), z.literal(7), z.literal(14)]).optional(),
+  widgetTimeOnly: z.boolean().optional(),
+  liveNames: z.boolean().optional(),
+  widgetShare: z.boolean().optional(),
+  widgetNames: z.boolean().optional(),
+  liveFocus: z.boolean().optional(),
+  iphoneAlerts: z.boolean().optional(),
+  iphoneDetails: z.boolean().optional(),
+  arrivals: z.boolean().optional(),
   glance: z
     .object({
       startup: z.boolean(),
@@ -382,7 +404,16 @@ const mapRecord = z.object({
   details: z.array(detail).refine(unique),
 })
 const errand = z.object({
-  destination:z.object({latitude:z.number().min(-90).max(90),longitude:z.number().min(-180).max(180),accuracy:z.number().nonnegative(),radius:z.int().min(100).max(1000),enabled:z.boolean(),outing:id}).optional(),
+  destination: z
+    .object({
+      latitude: z.number().min(-90).max(90),
+      longitude: z.number().min(-180).max(180),
+      accuracy: z.number().nonnegative(),
+      radius: z.int().min(100).max(1000),
+      enabled: z.boolean(),
+      outing: id,
+    })
+    .optional(),
   id,
   key: key.nullable(),
   name,
@@ -502,6 +533,91 @@ export const newJourney = (): z.infer<typeof journey> => ({
   revisit: false,
   group: true,
 })
+export const mealKinds = ['Breakfast', 'Lunch', 'Dinner', 'Snack', 'Other'] as const
+export const measures = ['Calories', 'Protein', 'Carbohydrates', 'Fat'] as const
+const numberText = z.string().max(12)
+export const foodForm = z.object({
+  id,
+  name: z.string().max(160),
+  quantity: z.string().max(40),
+  portion: z.string().max(160),
+  serving: z.string().max(160),
+  Calories: numberText,
+  Protein: numberText,
+  Carbohydrates: numberText,
+  Fat: numberText,
+})
+export const mealForm = z.object({
+  id,
+  kind: z.enum(mealKinds),
+  label: z.string().max(160),
+  day: z.string().max(10),
+  time: z.string().max(5),
+  foods: z.array(foodForm).min(1).max(80).refine(unique),
+  notes: noteText,
+  nutrition: noteText,
+  why: z.string().max(500),
+  mood: z.string().max(160),
+  hunger: z.string().max(50),
+  after: z.string().max(160),
+  intention: z.string().max(80),
+  photo: media.refine((x) => x.kind === 'photo').optional(),
+  favorite: z.boolean(),
+  created: stamp,
+  updated: stamp,
+  trip: id.optional(),
+  plan: key.optional(),
+})
+export const mealSchema = mealForm
+  .extend({ day: date, time })
+  .refine((m) =>
+    m.foods.every(
+      (f) => f.name.trim() && measures.every((k) => !f[k] || /^\d+(\.\d+)?$/.test(f[k])),
+    ),
+  )
+export type Meal = z.infer<typeof mealForm>
+export type Food = Meal['foods'][number]
+export const cards = [
+  'favorites',
+  'fast',
+  'energy',
+  'meals',
+  'timeline',
+  'progress',
+  'reflection',
+  'quick',
+  'motivation',
+  'suggestions',
+] as const
+export type Card = (typeof cards)[number]
+export const flags = [
+  'calories',
+  'macros',
+  'mood',
+  'hunger',
+  'fullness',
+  'intent',
+  'summary',
+  'voiceFood',
+  'ingredients',
+  'mealAlerts',
+  'snackAlerts',
+  'totals',
+  'patterns',
+  'todayFood',
+] as const
+export type Flag = (typeof flags)[number]
+const yours = z.object({
+  version: z.literal(1),
+  hidden: z.array(z.string().max(60)),
+  order: z
+    .array(z.enum(cards))
+    .refine((a) => a.length === cards.length && new Set(a).size === a.length),
+  layout: z.enum(['Simple & Focused', 'Daily Balance', 'Everything', 'Custom']),
+  options: z.partialRecord(z.enum(flags), z.boolean()),
+})
+export type Yours = z.infer<typeof yours>
+
 export const schema = z
   .object({
     version: z.literal(3),
@@ -525,6 +641,10 @@ export const schema = z
     companion: companion.default(newCompanion),
     life: life.default(newLife),
     journey: journey.default(newJourney),
+    nourish: z
+      .object({ version: z.literal(1), meals: z.array(mealSchema).refine(unique) })
+      .optional(),
+    yours: yours.optional(),
     thoughts: z
       .array(entry.extend({ state: z.enum(['Inbox', 'Processed', 'Archived']) }))
       .refine(unique),

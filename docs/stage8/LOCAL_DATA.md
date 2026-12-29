@@ -1,5 +1,9 @@
 # Safety Net, backups and future sync
 
+## Stage 10 backup contents
+
+Version 3 libraries accept optional version 1 Nourish and personalization sections. Meal plans live alongside Planner tasks. JSON and gzip backups include mood, food, photos, optional nutrition, drafts, selected layouts and favorites without encryption. Verify the downloaded file and keep a separate copy before restoring. Restore replaces the current library. Use the latest version when restoring Stage 10 data. An older reader may drop unfamiliar fields.
+
 ## Stage 9 · Safety Net
 
 The current site remains local. Saved successfully confirms the device write. Waiting to sync indicates differences from the last account checkpoint. Synced requires server confirmation and a local save. Sync error means refresh and compare before retrying. Not connected means there is no active connection. The account service is unconfigured. Check the exported file independently. See [Connected Shopping](../../CONNECTED_SHOPPING_SETUP.md).

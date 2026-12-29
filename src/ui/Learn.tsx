@@ -1,3 +1,6 @@
+import {destination10} from './Stage10'
+import {visible} from '../core/nourish'
+import {search10} from './chapters'
 import { iphone } from '../core/device'
 import { DestinationEditor } from './IPhone'
 import { Talk } from './Talk'
@@ -55,6 +58,9 @@ const icons = [
   Settings,
 ]
 const questions = [
+  ['How do I hide or restore a tool?', 'Open Settings → Make ADHD Yours. Choose Today Dashboard for Energy Check-in or expand a tool group. Turning a switch off keeps your records.'],
+  ['Where do meal records go?', 'Open Journal → Food Journal. Local backups include private notes, optional photos and moods without encryption. Store them privately. Only send selected ingredients to shopping.'],
+  ['How do I plan lunch?', 'Choose Planner → Meal Schedule. For a reminder, enable Reminders in Settings, allow meal alerts in Nourish settings and choose a time and reminder on lunch. Keep the web app open.'],
   [
     'Where is my unfinished capture?',
     'Reopen Today → Quick actions → Talk It Out. Drafts are local. If locking the phone or switching apps interrupted Speak, check the last words and tap Speak to append more. Wait for “Draft saved on this device” before leaving. Approved notes go to Brain Dump, tasks to Planner, and groceries to Smart Errand Bundling → Saved outings.',
@@ -131,7 +137,7 @@ export function Learn() {
         ].some((x) => x.includes(query))) ||
       [
         ...(tools.find((t) => t[0] === s.target)?.slice(3) ?? []),
-        search8[s.target],search9[s.target],
+        search10[s.title],search8[s.target],search9[s.target],
         s.title,
         s.copy,
         s.page,
@@ -143,6 +149,8 @@ export function Learn() {
         .includes(query),
   )
   function open(s: Step) {
+    if(s.target.endsWith('10'))return show(destination10(d,s.title,s.target==='yours10'))
+    if((s.target==='groceries9'&&!visible(d,'talk'))||!visible(d,s.target)||s.target.endsWith('9')&&!visible(d,'voice'))return go('Settings')
     if (s.target==='check-product01'&&!d.journey.disabled.includes('errands'))return show(<Errands/>)
     if (s.target === 'talk' || s.panel === 'talk7' || s.panel === 'review7') return show(<Talk />)
     if (s.panel === 'privacy7') return go('Settings')
@@ -456,7 +464,7 @@ export function Learn() {
                 <strong>{s.title}</strong>
                 <div className="actions">
                   <button className="link" onClick={() => open(s)}>
-                    Open {s.page}
+                    {s.target==='nourish10'&&!visible(d,'nourish')?'Restore Nourish':s.target.endsWith('10')?'Open '+s.title:'Open '+s.page}
                   </button>
                   <button className="outline" onClick={() => start(c.id, c.steps.indexOf(s), hands)}>
                     Guide me
@@ -595,7 +603,7 @@ export function Tour() {
   const [trying, setTrying] = useState(false)
   const { step } = useGuide()
   const { d } = useApp()
-  const hidden =
+  const hidden = (step.target==='groceries9'&&!visible(d,'talk'))||!visible(d,step.target)||step.target.endsWith("9")&&!visible(d,"voice")||
     (step.page === 'Insights' && !d.prefs.insights) ||
     (['shops', 'tripForm', 'list'].includes(step.panel ?? '') && d.journey.disabled.includes('errands'))
   return (

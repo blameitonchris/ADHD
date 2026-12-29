@@ -1,3 +1,5 @@
+import {visible,option} from '../core/nourish'
+import {MealSummary} from './Nourish'
 import { JourneyLink } from './Journey'
 import { LifeLink } from './Life'
 import { Garden } from './Garden'
@@ -20,10 +22,10 @@ export function Insights() {
       <Heading title="Insights" subtitle="A gentle look at your recorded activities.">
         <LifeLink />
         <JourneyLink />
-        <button data-guide="garden" className="outline" onClick={() => show(<Garden />)}>
+        {visible(d,'garden')&&<button data-guide="garden" className="outline" onClick={() => show(<Garden />)}>
           <Sprout />
           Life Balance Garden
-        </button>
+        </button>}
         <button className="primary" onClick={() => show(<Reflection end={end} />)}>
           Weekly reflection
         </button>
@@ -47,7 +49,7 @@ export function Insights() {
           value={end}
           onChange={(e) => e.target.value && select(e.target.value)}
         />
-      </Heading>
+      </Heading>{visible(d,'nourish')&&option(d,'summary')&&<button className="outline" onClick={()=>show(<MealSummary/>)}>Nourish Insights</button>}
       <div className="stack">
         <div className="grid3 metrics">
           <section className="card">

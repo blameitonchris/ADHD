@@ -1,3 +1,4 @@
+import {visible} from '../core/nourish'
 import { configured } from '../core/connection'
 import { useState } from 'react'
 import { Mic, ShoppingBag, Smartphone, Cloud, MessagesSquare, Route } from 'lucide-react'
@@ -59,12 +60,12 @@ export const voiceTools = [
 ] as const
 export const kitchen = 'I need dog food, paper towels, milk, and eggs.'
 export function VoiceCenter() {
-  const { show } = useApp()
+  const { show,d } = useApp()
   return (
     <section className="card stack">
       <h2>Voice Assistants &amp; Connections</h2>
-      <small>Talk It Out is available here. Typing works without a microphone.</small>
-      {voiceTools.map(([key, name, Icon]) => (
+      {visible(d,'talk')&&<small>Talk It Out is available here. Typing works without a microphone.</small>}
+      {voiceTools.filter(([key])=>key!=='groceries9'||visible(d,'talk')).map(([key, name, Icon]) => (
         <button
           className="outline"
           key={key}

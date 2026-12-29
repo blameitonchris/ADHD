@@ -1,5 +1,9 @@
 # Your iPhone library and permissions
 
+## Stage 10 · Food and personal settings
+
+Practice with Show Me Around → Make Your Day Your Own. Personal records, photos and check-ins use the local library. They are excluded from the Connected Shopping projection. Selected ingredients become ordinary shopping fields after review. Keep private details out of task titles, calendar exports, shopping fields and device dictation. System dictation may process speech outside the app. Backups contain unencrypted personal records. Use the keyboard for private input. Test permissions and alerts on a real iPhone before relying on them.
+
 ## Stage 9 privacy update
 
 Shopping shortcuts require foreground review. Spoken requests can be processed by the chosen keyboard, Siri or speech provider. Type instead for local parsing. Brain Dump transfers text only. No recording, location or library is automatically uploaded. Demo steps use isolated records. The proposed Alexa library would be accessible to other people near the speaker. [Setup and data scope](CONNECTED_SHOPPING_SETUP.md).

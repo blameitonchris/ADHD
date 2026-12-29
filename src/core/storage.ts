@@ -220,6 +220,7 @@ export function inspectBackup(raw: string) {
   )
     throw new Error('Duplicate records')
   const attachments = [
+    ...(data.nourish?.meals??[]).map(m=>({media:m.photo?[m.photo]:[]})),
     ...data.entries,
     ...data.thoughts,
     ...data.journey.wins,

@@ -1,4 +1,5 @@
-import {iphone} from './device'
+import { mealLead, mealAlarm } from './nourish'
+import { iphone } from './device'
 import { lead } from './proactive'
 import { anniversary, ready } from './life'
 import { type Data, type Notice, type Prefs, type Item } from './model'
@@ -6,8 +7,8 @@ import { onDay, openItem, starts } from './schedule'
 import { clock, dayOf, shift, nowMinute, wall } from './time'
 import { elapsed, remaining } from './timer'
 import { download } from './storage'
-import {quiet} from './quiet'
-export {quiet}
+import { quiet } from './quiet'
+export { quiet }
 // Reconcile wall-clock events on launch and wake, even if the page was suspended.
 export function due(d: Data, now: number) {
   const out: Notice[] = []
@@ -45,9 +46,26 @@ export function due(d: Data, now: number) {
   for (const delta of [-1, 0, 1]) {
     for (const i of onDay(d, shift(day, delta))) {
       if (!openItem(i) || !i.task.time || d.timer?.key === i.key) continue
-      const lead = i.task.reminder ?? (d.prefs.transition ? (d.prefs.lead ?? 15) : null)
+      const lead = mealLead(d, i.task)
       if (lead == null) continue
       const at = starts(i) - lead * 60000
+      if (i.task.meal) {
+        const snooze = mealAlarm(d, i.key, at)
+        const when = snooze ?? at
+        if (when <= now && now - when < 12 * 3600000)
+          add(
+            i.key + '@' + at + (snooze ? '~' + snooze : ''),
+            'Planned ' +
+              i.task.meal.toLowerCase() +
+              ' · ' +
+              i.task.day +
+              ' at ' +
+              clock(i.task.time) +
+              '. Open Nourish when you’re ready.',
+            when,
+          )
+        continue
+      }
       if (at <= now && now - at < 12 * 3600000) {
         const label = i.task.day
         add(i.key + '@' + at, i.task.title + ' · ' + label + ' at ' + clock(i.task.time), at)
@@ -109,7 +127,12 @@ export async function deliver(p: Prefs, notice: Notice) {
     tone.start()
     tone.stop(audio.currentTime + 0.75)
   }
-  if (!iphone && p.push && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+  if (
+    !iphone &&
+    p.push &&
+    typeof Notification !== 'undefined' &&
+    Notification.permission === 'granted'
+  ) {
     const opts = {
       body: 'A reminder is ready. Open the app to review it.',
       tag: notice.id,

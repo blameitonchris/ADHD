@@ -1,3 +1,4 @@
+import {visible} from '../core/nourish'
 import {Shopping} from './Voice'
 import {iphone} from '../core/device'
 import {DestinationEditor} from "./IPhone"
@@ -140,7 +141,7 @@ function flip(list: string[], id: string) {
   return list.includes(id) ? list.filter((x) => x !== id) : [...list, id]
 }
 export function JourneyLink({ tool, project }: { tool?: Key; project?: Project }) {
-  const { show, enabled, j } = useJourney()
+  const { show, enabled, j,d } = useJourney()
   const m = menu.find((x) => x[0] === tool)
   if (m) {
     const [k, name, , Icon, Panel] = m
@@ -155,7 +156,7 @@ export function JourneyLink({ tool, project }: { tool?: Key; project?: Project }
       </button>
     ) : null
   }
-  return j.disabled.length < 5 ? (
+  return visible(d,'journey')&&j.disabled.length < 5 ? (
     <button className="outline" data-guide="journey" onClick={() => show(<Journey />)}>
       <Map />
       My Journey
