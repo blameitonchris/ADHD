@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Compass, Pause, ArrowRight } from 'lucide-react'
+import { useApp } from './context'
 import { useGuide } from './useGuide'
 import { chapters, type Step } from './chapters'
 
@@ -20,7 +21,7 @@ function locationFor(step: Step) {
       case 'stuck':
         return project + ' → Help Me Get Unstuck'
       case 'supply':
-        return 'Help Me Get Unstuck → I need supplies or materials → Missing item'
+        return project + ' → Help Me Get Unstuck → I need supplies or materials → Missing item'
       case 'whatif':
         return 'Planner → Smart Errand Bundling → Saved outings → Grocery trip'
       case 'checkReady':
@@ -32,7 +33,7 @@ function locationFor(step: Step) {
   const paths = {
     appleStop: 'Planner → Smart Errand Bundling → Saved outings → Use My Location',
     talk7: 'Today → Quick actions → Talk It Out',
-    review7: 'Talk It Out → Organize My Thoughts',
+    review7: 'Today → Quick actions → Talk It Out → Organize My Thoughts',
     view7: 'Today → Quick actions → At a Glance',
     privacy7: 'Settings → Always in View',
     actions: 'Today → Quick actions',
@@ -47,7 +48,31 @@ function locationFor(step: Step) {
     journey: 'Journal → My Journey',
     dinner: project,
   }
-  return step.panel ? paths[step.panel] : step.page
+  const tools: Record<string, string> = {
+    taskType: 'Add task', results: 'Finish', appearance: 'Personalize → Appearance',
+    export: 'Privacy & backups → Export backup', yours10: 'Make ADHD Yours',
+    nourish10: 'Nourish', add: step.page === 'Journal' ? 'New entry' : 'Add task',
+    dump: 'Brain Dump', quick: 'Quick actions', reset: 'Reset my day',
+    focus: 'Quick focus', decide: 'Help Me Decide',
+  }
+  const tool = tools[step.target]
+  return step.panel ? paths[step.panel] : step.page + (tool ? ' → ' + tool : '')
+}
+
+function Directions({ step }: { step: Step }) {
+  const { d } = useApp()
+  if (step.page === 'Insights' && !d.prefs.insights)
+    return <div className="tourPath">Insights is hidden. Open Settings → Personalize → Show Insights.</div>
+  const [page, ...tools] = locationFor(step).split(' → ')
+  return (
+    <div className="tourPath" aria-label="Where to find it">
+      <span className="desktopRoute">{page === 'Settings'
+        ? 'Settings (gear beside the bell, top right)'
+        : 'Top menu → ' + page}</span>
+      <span className="mobileRoute">Bottom bar → {page}{page === 'Settings' && ' (gear)'}</span>
+      {tools.length > 0 && ' → ' + tools.join(' → ')}
+    </div>
+  )
 }
 
 export function Spotlight({
@@ -94,15 +119,9 @@ export function Spotlight({
     if (target) {
       target.classList.add('tourTarget')
       target.scrollIntoView({ block: 'center', behavior: 'instant' })
-      if (!sheet && (quick || innerHeight < 760)) {
-        const rect = target.getBoundingClientRect()
-        const inset = quick
-          ? Math.max(20, Math.min(innerHeight * 0.22, innerHeight - rect.height - 445))
-          : Math.max(48, innerHeight * 0.16)
-        const dy = rect.top - inset
-        window.scrollBy({ top: dy, behavior: 'instant' })
-      }
     }
+    const header = document.querySelector('header')!
+    const nav = header.querySelector('nav')!
     dialog.showModal()
     const title = dialog.querySelector('h3')!
     title.focus({ preventScroll: true })
@@ -115,8 +134,21 @@ export function Spotlight({
         x = viewport?.offsetLeft ?? 0,
         y = viewport?.offsetTop ?? 0
       const css = getComputedStyle(dialog)
-      const top = y + Math.max(10, parseFloat(css.paddingTop)),
-        bottom = y + h - Math.max(10, parseFloat(css.paddingBottom))
+      const mobile = getComputedStyle(nav).position === 'fixed'
+      const bar = (mobile ? nav : header).getBoundingClientRect()
+      let top = y + Math.max(10, parseFloat(css.paddingTop))
+      let bottom = y + h - Math.max(10, parseFloat(css.paddingBottom))
+      // Leave the actual navigation visible while demonstrating a page control.
+      if (!sheet && target) {
+        if (mobile) bottom = Math.min(bottom, bar.top - 8)
+        else top = Math.max(top, bar.bottom + 8)
+        const size = [w, h, top, bottom, target.offsetHeight].join('/')
+        if (size !== lastSize) {
+          lastSize = size
+          const inset = Math.max(6, Math.min(h * .12, bottom - top - target.offsetHeight - 420))
+          window.scrollBy({top: target.getBoundingClientRect().top - top - inset, behavior: 'instant'})
+        }
+      }
       const left = x + Math.max(10, parseFloat(css.paddingLeft)),
         right = x + w - Math.max(10, parseFloat(css.paddingRight))
       const available = right - left
@@ -206,9 +238,11 @@ export function Spotlight({
         height: b - t + 'px',
       })
       const shade = dialog.querySelector<HTMLElement>('.tourShade')!
+      const start = !sheet && !mobile ? bar.bottom : 0
+      const end = !sheet && mobile ? bar.top : innerHeight
       shade.style.clipPath = fallback
         ? 'none'
-        : `polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,${l}px ${t}px,${l}px ${b}px,${r}px ${b}px,${r}px ${t}px,${l}px ${t}px)`
+        : `polygon(evenodd,0 ${start}px,100% ${start}px,100% ${end}px,0 ${end}px,0 ${start}px,${l}px ${t}px,${l}px ${b}px,${r}px ${b}px,${r}px ${t}px,${l}px ${t}px)`
     }
     const refresh = () => {
       cancelAnimationFrame(frame)
@@ -216,6 +250,8 @@ export function Spotlight({
     }
     const observer = new ResizeObserver(refresh)
     observer.observe(box)
+    observer.observe(header)
+    observer.observe(nav)
     if (target) observer.observe(target)
     if (sheet) observer.observe(sheet)
     layout()
@@ -305,11 +341,7 @@ export function Spotlight({
                 step.
               </p>
             )}
-            {!quick && (
-              <div className="tourPath" aria-label="Where to find it">
-                {locationFor(step)}
-              </div>
-            )}
+            <Directions step={step} />
             <p>{step.copy}</p>
             {quick && step.more && <p className="setupHint">{step.more}</p>}
             {preview && (

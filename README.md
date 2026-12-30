@@ -65,6 +65,10 @@ Use **Settings → Privacy & backups → The Safety Net** before moving devices.
 
 Choose **Show Me Around** after Insights, or use the compass row below the main buttons on a phone. Follow the Quick Tour’s 20 guided steps at your own pace, take the Complete Guided Tour, or browse individual chapters. Learn to plan a library trip, use Focus, save notes, read Insights and protect your library. Optional previews use temporary examples. Choose Return to tour to continue. Choose Pause and return through Continue My Tour. Pick a chapter again to restart it.
 
+When a lesson shows a page, look for the gold outline in the top menu on desktop or the bottom bar on a phone. On desktop, Settings is the gear beside the bell. Follow the directions under each lesson title to find the tool yourself later.
+
+On your first visit to a supported page or tool, **How to use this** opens with a short explanation and a first action. Select that heading to hide or reopen the tip. This browser remembers which tips it showed. Tour examples do not mark them as seen.
+
 **Hands-on practice** opens the highlighted tool in a disposable practice session. Tap Quick actions to open the menu, then Return to tour to stay on step 1. Only Next moves the tour forward. You can check and uncheck Paper towels directly on the spotlight. Practice changes disappear when you return. Backup, export, reminder and phone settings are read-only during the tour. Opening a real tool from search or Try it takes you out of the tutorial. The usual save rules apply there.
 
 [Spotlight walkthrough and verification](UPDATE_6_2_TUTORIAL_AND_USABILITY_REPORT.md)

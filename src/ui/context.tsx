@@ -1,3 +1,4 @@
+import { FirstUse } from './FirstUse'
 import { localLibraries } from '../core/calendar'
 import { reconcile, iphone } from '../core/device'
 import { themeAt, nextSwitch } from '../core/appearance'
@@ -188,7 +189,7 @@ export function Sheet({
   wide?: boolean
 }) {
   const ref = useRef<HTMLDialogElement>(null)
-  const { close, status, draftError, d, returnToTour, frame } = useApp()
+  const { close, status, draftError, d, returnToTour, frame, tour } = useApp()
   useLayoutEffect(() => {
     if (frame?.covered) return
     const el = ref.current!
@@ -243,6 +244,7 @@ export function Sheet({
             <X />
           </button>
         </div>
+        {tour < 0 && !returnToTour && <FirstUse name={title} />}
         <small role="status" className="saveLine">
           {status}
         </small>

@@ -1,3 +1,4 @@
+import { FirstUse } from './ui/FirstUse'
 import {callback} from './core/connection'
 import {VoicePanel} from './ui/Voice'
 import { useCalendarRefresh } from './ui/Calendar'
@@ -79,7 +80,7 @@ function App() {
       <a href="#main" className="skip">
         Skip to content
       </a>
-      <header>
+      <header data-touring={tour >= 0 ? '' : undefined}>
         <div className="wrap header">
           <button className="brand" onClick={() => go('Today')}>
             <img src="./compass.svg" alt="" />
@@ -95,6 +96,7 @@ function App() {
                 return (
                   <button
                     key={p}
+                    data-waypoint={tour >= 0 && step.page === p ? '' : undefined}
                     aria-current={page === p ? 'page' : undefined}
                     data-guide={'nav-' + p}
                     data-invite={p === 'Show Me Around' && invite ? '' : undefined}
@@ -120,6 +122,7 @@ function App() {
             </button>
             <button
               className="icon desktopSettings"
+              data-waypoint={tour >= 0 && step.page === 'Settings' ? '' : undefined}
               aria-label="Settings"
               onClick={() => go('Settings')}
             >
@@ -146,6 +149,7 @@ function App() {
         }
       >
         <main inert={tour >= 0} className={quick ? 'wrap quickPage' : 'wrap'} id="main" tabIndex={-1}>
+          {tour < 0 && <FirstUse name={page} />}
           {page === 'Today' && tour < 0 && comeback.offer && (
             <WelcomeBack dismiss={comeback.dismiss} />
           )}

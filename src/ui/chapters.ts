@@ -49,7 +49,7 @@ export const chapters = [
       today(
         'quick',
         'Start where you are',
-        'Open Quick actions for a little help getting started. Try Nourish for a meal or My Life for routines.',
+        'The gold tab marks the page to open after the tour. Start on Today. Open Quick actions for shortcuts like Nourish for meals or My Life for routines.',
         undefined,
         'Your companion offers choices. If a plan changes, try a smaller step or take a break.',
       ),
@@ -803,7 +803,7 @@ chapters.push({id:'nourish',name:'Stage 10 — Nourish & Make ADHD Yours',steps:
 // Quick Tour uses the real page controls with a separate, disposable library.
 export const quick = [
   today('overview', 'Welcome to Your Day',
-    'Start with today’s date. Your activity card shows what’s on now or next. The timeline lists your day. We’ll use examples and leave your records alone.'),
+    'Today shows what’s next. The gold tab shows where to go after the tour. For now, choose Next to follow examples. Your own plans stay unchanged.'),
   today('add', 'Adding Something to Your Day',
     'Choose Add task. Try “Return a library book”, tomorrow, 20 minutes. Add to plan saves it to Planner. In this preview, nothing is saved to your library.'),
   today('quick', 'Help When You Need It',
@@ -813,7 +813,7 @@ export const quick = [
   today('reset', 'When Plans Change',
     'Running late? Reset my day lets you move flexible tasks around fixed appointments. Check Preview, then choose Apply new plan or Close to cancel.'),
   plan('planViews', 'Your Daily & Weekly Plan',
-    'Tasks added on Today appear here too. Pick a date, use Day for details or Week to look ahead, and tap an activity to open it.'),
+    'Tap Planner to find your tasks. Pick a date, then Day or Week. Tap a task to open it.'),
   plan('add', 'Plan an Activity',
     'Choose Add task, name the library trip and set tomorrow’s date and 20 minutes. Leave Start time blank for anytime. Choose Add to plan, then reopen the task to edit it.'),
   plan('taskType', 'Make Your Plan Work for You',

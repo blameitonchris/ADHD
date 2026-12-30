@@ -3586,3 +3586,28 @@ fieldset.compassCard legend {padding-inline:.4rem;font-weight:700;color:var(--sc
   .quickPage .plannerTools svg {display:none}
   .quickTour .coach h3 {font-size: 1.1rem}
 }
+
+/* Keep the real page selector in sight while the lesson moves down the page. */
+header[data-touring] [data-waypoint] {
+  color: #ffda8e;
+  background: #ffda8e14;
+  outline: 2px solid #ffda8e;
+  outline-offset: -3px;
+  border-radius: 12px;
+}
+.mobileRoute { display: none }
+@media (min-width: 851px) {
+  header[data-touring] { position: sticky; top: 0; z-index: 10 }
+}
+@media (max-width: 850px) {
+  .desktopRoute { display: none }
+  .mobileRoute { display: inline }
+}
+@media (max-height: 500px) and (min-width: 851px) {
+  header[data-touring] .header { height: 62px }
+}
+.firstUse {color:var(--brand);font-size:.9rem;line-height:1.5}
+.firstUse summary {cursor:pointer;font-weight:700;padding:8px 0}
+.firstUse[open] {background:var(--soft);border-inline-start:3px solid var(--gold);border-radius:12px;padding:2px 14px 12px}
+.firstUse p {color:var(--ink);margin:0;max-width:75ch}
+main > .firstUse {margin:12px auto;max-width:800px}
