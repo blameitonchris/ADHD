@@ -50,29 +50,54 @@ Source branch `stage10/usability` at `8fb7ab0c9358fe492b0442617fa198dd8351f17a` 
 
 GitHub Pages reported a successful build and deployment of the [live website](https://blameitonchris.github.io/ADHD/). The release verification workflow checks the public page and all 18 supporting files against the tested build.
 
-## Quick Tour follow-up
+## Quick Tour rebuild
 
-The existing Quick Tour now follows a dinner idea through nine stops. Allow about two minutes at your own pace. Start from Today, Show Me Around or Settings → Replay Tour.
+The previous nine stops named features but left beginners to work out which controls to use. The same Quick Tour entry now teaches 20 steps in page order. A library trip connects the task editor, timer, check-in and Journal. The invitation on Today, Show Me Around and Settings → Replay Tour open the same sequence. There is no time limit.
 
-| Stop | What the spotlight shows | Connection to the next step |
-| --- | --- | --- |
-| 1. Today & At a Glance | Today's timeline or the date when the timeline is hidden | Check the day before capturing a thought. |
-| 2. Talk It Out & Brain Dump | Talk It Out in Planner | Review dinner ideas before adding a task. |
-| 3. Planner | Add task | Fit dinner around appointments. |
-| 4. Focus | Quick focus | Check the pantry one small job at a time. |
-| 5. Smart Errand Bundling | The shopping tool in Planner | Group missing ingredients by store. |
-| 6. Nourish | Nourish in Settings | Schedule dinner or record it in Food Journal. |
-| 7. Journal & Insights | New entry | Reflect on what helped and review activity history. |
-| 8. Make ADHD Yours | Personalization in Settings | Keep useful tools close by. |
-| 9. Safety Net & What’s New | The Safety Net | Locate backups, recovery and more help. |
+### Lessons and spotlights
 
-The final card reads “Your day. Your path. Your pace.” Return to Today completes the introduction. Show Me Around still offers individual chapters and hands-on practice. Quick Tour is read-only even when practice is selected. Hidden tools stay hidden. The guide explains restoration using existing Settings controls. A separate resume link retains a paused detailed guide when the Quick Tour starts.
+The target column names the actual data-guide attribute on the example page or panel. New targets cover the overview, grouped controls, timer, check-in, history, summaries and appearance. The existing individual control targets are shared with the detailed guides.
 
-### Checks for this update
+| Step | Page | Skill and action | Target |
+| --- | --- | --- | --- |
+| 1 | Today | Read the date, current activity and timeline. An empty day is expected. | overview |
+| 2 | Today | Use Add task to name a library trip, choose tomorrow and allow 20 minutes. | add |
+| 3 | Today | Open the Quick actions menu to find shortcuts. | quick |
+| 4 | Today | Review an optional suggestion with Help Me Decide. | decide |
+| 5 | Today | Preview flexible changes before applying or closing Reset my day. | reset |
+| 6 | Planner | Locate Today’s tasks, change dates and switch between Day and Week. | planViews |
+| 7 | Planner | Preview Add task, leave the start time open, save and learn where to edit. | add |
+| 8 | Planner | Compare Flexible and Fixed in the editor and locate repeats and smaller steps. | taskType |
+| 9 | Planner | Find project, errand and budget tools and locate Meal Schedule above the calendar. | planningTools |
+| 10 | Focus | Set an activity and minutes with Quick focus. | focus |
+| 11 | Focus | See Pause, Finish, Extend and Stop on a frozen example. Learn when Resume appears. | sessionControls |
+| 12 | Focus | See Partially completed selected and learn how Save progress records time. | results |
+| 13 | Journal | Write a note, link an activity and understand attachments and local storage. | add |
+| 14 | Journal | Save a loose thought or review suggestions through Talk It Out. | dump |
+| 15 | Journal | Filter by activity and entry type and locate Weekly reflection. | historyFilters |
+| 16 | Insights | Compare planned time, recorded time and activity count. | summaryCards |
+| 17 | Insights | Select a date range and end date to review patterns. | insightRange |
+| 18 | Settings | Choose appearance and locate text, motion, privacy and reminder controls. | appearance |
+| 19 | Settings | Preview layouts, favorites and hiding or restoring tools without erasing records. | yours10 |
+| 20 | Settings | Locate Export backup, learn about private files and replacement on import, and find more help. | export |
 
-- 92 unit tests passed. The focused Chromium regression run passed all 22 cases in hands, repair10 and update62, including all 162 detailed steps, offline progress, isolated practice and Stage 10 links.
-- After the final copy and style adjustments, all five quickTour browser tests passed. These covered Simple & Focused, Daily Balance, Everything and a custom layout hiding timeline, Energy Check-in, Talk It Out, Brain Dump, shopping, Nourish and Insights. They compared exported records and preferences before and after, excluding tutorial progress and export time. No microphone or notification request was detected.
-- Checked Next, Back, Escape, pause, reload, resume, skip, completion, previous guide resumption, keyboard focus, accessible dialog names and descriptions, light and dark themes, motion preferences, visible targets and card placement. Chromium coverage included 320×568, 375×667, 390×844, 768×1024 and 1024×437. Firefox 153.5.1 also completed all nine stops and returned to Today at 1024×437 without clipped card text.
-- The duration is an estimate. Screen reader announcements and physical iPhone behavior still need human verification.
+Finish opens a completion card with Go to Today and Explore More Features. The second opens Show Me Around. The Complete Guided Tour, individual chapters and practice screens are still available.
 
-Source commit `217aa88f0e3fd7b83996d363cfb4e36ab3b3dfc1` on stage10/usability. [GitHub Pages release](https://github.com/blameitonchris/ADHD/actions/runs/52635880428) at `95d5d4682c006bb91516292f62d1cc3321d44159` uses cache `3052a35bab4fc275`. The verification manifest covers 19 public files.
+### Privacy and progress
+
+QuickPreview renders the real screens with temporary records and a frozen clock. Nothing on those pages can save to the real library. The guide uses an empty day, an example trip and note, a timer example and zeroed summaries. Hidden tools are shown as examples with restoration instructions. The guide leaves visibility, order, favorites and permissions alone. The separate practice session discards changes on return. Optional note practice omits the media controls.
+
+Pause or Escape saves the current step. Reopen Show Me Around and select Continue My Tour. A previously paused detailed guide has its own resume link. Version 2 maps earlier Quick Tour positions 1–9 to steps 1, 14, 7, 10, 9, 9, 15, 19 and 20 respectively, preserving completion and chapter history. Both earlier shopping and meal stops map to the planning tools overview.
+
+### Verification
+
+- Production build succeeded. All 92 unit tests passed. All 33 focused Chromium tests passed across quickTour, hands, update62 and repair10.
+- Completed the tour at 320×568, 375×667, 390×844, 430×932, 768×1024, 1024×437 and 1440×900. Reviewed browser screenshots and adjusted positioning and narrow-screen summaries. Firefox 153.5.1 also completed all 20 steps and returned to Today at 1024×437.
+- Checked light and dark appearance, larger text, reduced motion, accessible names and descriptions, step and section announcements in markup, keyboard activation, Escape, focus restoration, button visibility and spotlight overlap. Long instructions can scroll inside the card while navigation stays available.
+- Tested step 12 pause and reload, Back to 11, Next to 13, Skip, Replay, both completion routes, optional practice returns, migration from a saved Journal step and restoration of a paused detailed tour.
+- Compared exported test libraries excluding guide progress and export time. Covered empty offline use, existing records, active Focus, private notes, presets and custom hidden tools. No microphone or notification prompts were triggered. The full guided chapters and Stage 10 navigation, meal capture, layouts and directory returns passed regression checks.
+- Browser testing cannot verify physical iPhone Safari, VoiceOver speech or real-device touch comfort. No native build or external service was published.
+
+### Release
+
+Source commit `1b1351968c6887f0ea743a258fa7f3480d0add85` on stage10/usability. [GitHub Pages deployment](https://github.com/blameitonchris/ADHD/actions/runs/52668690299) at `029bf4859a30e512a0e4c7d6abec3ba67399440f` uses cache `7be9a3381e1a8f94`. The release manifest covers the home page and 18 supporting files.
