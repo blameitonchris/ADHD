@@ -542,43 +542,45 @@ export function Focus() {
   const items = agenda(d, now).rows.filter(openItem)
   const i = activeItem(d)
   return (
-    <div className="focusPage stack">
+    <div className="focusPage">
       <Heading title="Focus" subtitle="One thing at a time.">
         <button data-guide="focus" className="primary" onClick={() => show(<Quick />)}>
           <Stopwatch />
           Quick focus
         </button>
       </Heading>
-      <Studio />
-      {d.timer?.running === null && <StageLink tool="stuck" subject={i?.key} />}
-      <Hero
-        full
-        empty={
-          <>
-            <h2>Make a little space.</h2>
-            <button className="gold" onClick={() => show(<Quick />)}>
-              Start a session
-            </button>
-          </>
-        }
-      />
-      {i && (
-        <button className="card between" onClick={() => show(<Details item={i} />)}>
-          <Summary item={i} />
-          <ChevronRight />
-        </button>
-      )}
-      {!d.timer && items.length > 0 && (
-        <div className="card stack">
-          <h2>Choose an activity</h2>
-          {items.map((i) => (
-            <button key={i.key} className="between" onClick={() => show(<Details item={i} />)}>
-              <Summary item={i} />
-              <ChevronRight />
-            </button>
-          ))}
-        </div>
-      )}
+      <div className="stack">
+        <Studio />
+        {d.timer?.running === null && <StageLink tool="stuck" subject={i?.key} />}
+        <Hero
+          full
+          empty={
+            <>
+              <h2>Make a little space.</h2>
+              <button className="gold" onClick={() => show(<Quick />)}>
+                Start a session
+              </button>
+            </>
+          }
+        />
+        {i && (
+          <button className="card between" onClick={() => show(<Details item={i} />)}>
+            <Summary item={i} />
+            <ChevronRight />
+          </button>
+        )}
+        {!d.timer && items.length > 0 && (
+          <div className="card stack">
+            <h2>Choose an activity</h2>
+            {items.map((i) => (
+              <button key={i.key} className="between" onClick={() => show(<Details item={i} />)}>
+                <Summary item={i} />
+                <ChevronRight />
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   )
 }

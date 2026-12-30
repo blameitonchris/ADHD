@@ -1071,14 +1071,6 @@ dialog[open] {
   text-align: center;
   font: 1.8rem var(--serif);
 }
-.focusPage,
-.journal {
-  max-width: 850px;
-  margin: auto;
-}
-.focusPage .heading {
-  margin-bottom: 6px;
-}
 .full .scene {
   min-height: 420px;
   background-image:
@@ -2036,6 +2028,9 @@ footer .creator {
   }
 }
 
+@media (min-width: 851px) {
+  .studio > button { flex: 1 1 auto }
+}
 .studio,
 .soundBar,
 .presence {
@@ -3308,17 +3303,17 @@ dialog.tourPanel[open] {
 .mini7 h2 {font-size:1.25rem}
 .mini7 {gap:8px;max-width:420px}
 
-/* Keep task creation at the calendar's right edge, above Projects. */
+/* Keep the primary action at the right edge of both page headings. */
 .plannerHeader {
   margin-bottom: 20px;
 }
-.plannerHeader .heading {
+:is(.plannerHeader, .focusPage) > .heading {
   display: flex;
   flex-wrap: nowrap;
   gap: 12px;
   margin-bottom: 16px;
 }
-.plannerHeader .heading .actions:not(:empty) {
+:is(.plannerHeader, .focusPage) > .heading .actions:not(:empty) {
   flex: none;
   margin: 0;
 }
@@ -3334,12 +3329,12 @@ dialog.tourPanel[open] {
   gap: 6px;
   text-wrap: balance;
 }
-.plannerHeader .heading .actions button {
+:is(.plannerHeader, .focusPage) > .heading .actions button {
   width: 100%;
   padding-inline: 6px;
 }
 @media (min-width: 940px) {
-  .plannerHeader .heading .actions:not(:empty) {
+  :is(.plannerHeader, .focusPage) > .heading .actions:not(:empty) {
     width: calc((100% - 60px) / 7);
   }
   .plannerTools button {
@@ -3359,7 +3354,7 @@ dialog.tourPanel[open] {
   }
 }
 @media (max-width: 939px) {
-  .plannerHeader .heading .actions:not(:empty) {
+  :is(.plannerHeader, .focusPage) > .heading .actions:not(:empty) {
     width: calc((100% - 10px) / 2);
   }
   .plannerTools {
@@ -3372,7 +3367,7 @@ dialog.tourPanel[open] {
   }
 }
 @media (min-width: 621px) and (max-width: 939px) {
-  .plannerHeader .heading .actions:not(:empty) {
+  :is(.plannerHeader, .focusPage) > .heading .actions:not(:empty) {
     width: calc((100% - 30px) / 4);
   }
   .plannerTools {
@@ -3516,12 +3511,6 @@ fieldset.compassCard legend {padding-inline:.4rem;font-weight:700;color:var(--sc
     min-width: 0;
     padding-inline: 12px;
   }
-  .journal .heading > button,
-  .journal .heading .actions button.primary {
-    width: 8.5rem;
-    flex: none;
-    justify-self: end;
-  }
 }
 @media (min-width: 740px) and (max-width: 960px) {
   .journal .heading .actions button,
@@ -3532,9 +3521,13 @@ fieldset.compassCard legend {padding-inline:.4rem;font-weight:700;color:var(--sc
   }
 }
 @media (max-width: 739px) {
-  .journal .heading > button {
-    padding-inline: 10px;
-    font-size: 0.9rem;
+  .journal .heading .actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+  }
+  .journal .heading .actions button:last-child:nth-child(odd) {
+    grid-column: span 2;
   }
   .journal .heading .actions button,
   .insightsHeader .heading .actions button {
@@ -3610,4 +3603,4 @@ header[data-touring] [data-waypoint] {
 .firstUse summary {cursor:pointer;font-weight:700;padding:8px 0}
 .firstUse[open] {background:var(--soft);border-inline-start:3px solid var(--gold);border-radius:12px;padding:2px 14px 12px}
 .firstUse p {color:var(--ink);margin:0;max-width:75ch}
-main > .firstUse {margin:12px auto;max-width:800px}
+main > .firstUse {margin:12px 0}

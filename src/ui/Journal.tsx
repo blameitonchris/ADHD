@@ -315,13 +315,10 @@ export function Journal() {
   )
   return (
     <div className="journal">
-      <Heading
-        title="Journal"
-        subtitle="Your notes, reflections and time together."
-        aside={visible(d, 'nourish') && (
+      <Heading title="Journal" subtitle="Your notes, reflections and time together.">
+        {visible(d, 'nourish') && (
           <button className="outline" onClick={() => show(<FoodJournal />)}>Food Journal</button>
         )}
-      >
         {visible(d,'dump')&&<button data-guide="dump" className="outline" onClick={() => show(<Thoughts />)}>
           Brain Dump
         </button>}

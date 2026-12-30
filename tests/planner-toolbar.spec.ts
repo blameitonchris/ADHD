@@ -36,3 +36,33 @@ test('Planner tools fill the calendar width with Add task above Projects', async
   await hit('Back to planner')
   await expect(tools).toHaveCount(7)
 })
+
+test('Planner, Journal, Focus and Insights share page margins and heading positions', async ({ page }) => {
+  await page.goto('/')
+  for (const width of [320, 390, 740, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 800 })
+    let baseline
+    for (const name of ['Planner', 'Journal', 'Focus', 'Insights']) {
+      await page.getByRole('button', { name, exact: true }).click()
+      await expect(page.locator('main h1')).toHaveText(name)
+      const help = page.locator('main > .firstUse')
+      if (await help.locator('p').isVisible()) await help.locator('summary').click()
+      await page.evaluate(() => document.fonts.ready)
+      const bounds = await page.locator('.heading').evaluate(el => {
+        const { left, right } = el.getBoundingClientRect()
+        const title = el.querySelector('h1')!.getBoundingClientRect()
+        return { left, right, x: title.x, y: title.y + scrollY }
+      })
+      baseline ??= bounds
+      expect(bounds, name + ' at ' + width).toEqual(baseline)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+      if (name === 'Journal') {
+        const buttons = page.locator('.journal .heading .actions button')
+        const rows = await buttons.evaluateAll(els => els.map(el => el.getBoundingClientRect().top))
+        const heights = await buttons.evaluateAll(els => els.map(el => el.getBoundingClientRect().height))
+        expect(new Set(heights).size).toBe(1)
+        expect(new Set(rows).size).toBe(width >= 740 ? 1 : 3)
+      }
+    }
+  }
+})
