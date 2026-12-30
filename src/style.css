@@ -2959,6 +2959,7 @@ dialog.tour::backdrop {
   backdrop-filter: blur(2px);
   -webkit-backdrop-filter: blur(2px);
 }
+header[data-touring] [data-waypoint]::before,
 .practiceBar button.outline,
 .tour .tourRing,
 .tour .tourRing:disabled {
@@ -3582,11 +3583,45 @@ fieldset.compassCard legend {padding-inline:.4rem;font-weight:700;color:var(--sc
 
 /* Keep the real page selector in sight while the lesson moves down the page. */
 header[data-touring] [data-waypoint] {
-  color: #ffda8e;
-  background: #ffda8e14;
-  outline: 2px solid #ffda8e;
-  outline-offset: -3px;
-  border-radius: 12px;
+  isolation: isolate;
+  color: #fffdef;
+}
+header[data-touring] [data-waypoint]::after {
+  display: none;
+}
+/* Center the spotlight on the label instead of outlining the full header height. */
+header[data-touring] [data-waypoint]::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  box-sizing: border-box;
+  inset: 0;
+  margin-block: auto;
+  height: 44px;
+  background: #071e15;
+}
+@media (min-width: 1301px) {
+  header[data-touring] nav [data-waypoint]::before {
+    inset-inline: -14px;
+    height: 54px;
+  }
+}
+@media (min-width: 851px) and (max-width: 1300px) {
+  header[data-touring] nav [data-waypoint] { margin-inline: 10px }
+  header[data-touring] nav [data-waypoint]::before {
+    inset-inline: -8px;
+    height: min(56px, 100% - 6px);
+  }
+}
+@media (max-width: 850px) {
+  header[data-touring] nav [data-waypoint] {
+    flex-basis: 12px;
+  }
+  header[data-touring] nav [data-waypoint]::before {
+    inset-inline: 3px;
+    height: calc(100% - 6px);
+  }
 }
 .mobileRoute { display: none }
 @media (min-width: 851px) {

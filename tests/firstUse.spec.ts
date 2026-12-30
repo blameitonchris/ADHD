@@ -1,7 +1,9 @@
 import { test, expect } from '@playwright/test'
 
 for (const [width, height] of [
+  [1440, 900],
   [1024, 437],
+  [851, 600],
   [390, 844],
   [320, 568],
 ]) {
@@ -25,6 +27,17 @@ for (const [width, height] of [
         const tab = page.locator('[data-waypoint]:visible')
         await expect(tab).toHaveAccessibleName(dest)
         await expect(tab).toBeInViewport({ ratio: 0.99 })
+        await expect(tab).toHaveCSS('color', 'rgb(255, 253, 239)')
+        const style = await tab.evaluate(el => {
+          const frame = getComputedStyle(el, '::before')
+          return [frame.borderTop, frame.borderRadius, frame.boxShadow]
+        })
+        const ring = await page.locator('.tourRing').evaluate(el => {
+          const frame = getComputedStyle(el)
+          return [frame.borderTop, frame.borderRadius, frame.boxShadow]
+        })
+        expect(style).toEqual(ring)
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
         await expect(page.locator('.tourPath span:visible')).toContainText(
           width > 850 ? (dest === 'Settings' ? 'gear' : 'Top menu') : 'Bottom bar',
         )
