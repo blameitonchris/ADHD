@@ -77,7 +77,7 @@ export function Pins() {
   if (d.prefs.hideFavorites) return null
   return (
     <section className="pins8" aria-label="My Favorites">
-      <button className="link" aria-label="Edit My Favorites" onClick={() => show(<Favorites />)}>
+      <button className="link" data-guide="favorites" aria-label="Edit My Favorites" onClick={() => show(<Favorites />)}>
         <Star aria-hidden /> My Favorites
       </button>
       {list.map((name) => (

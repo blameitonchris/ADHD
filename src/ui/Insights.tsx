@@ -49,7 +49,7 @@ export function Insights() {
           )}
         >
           {visible(d, 'nourish') && option(d, 'summary') && (
-            <button className="outline" onClick={() => show(<MealSummary />)}>Nourish Insights</button>
+            <button data-guide="mealSummary" className="outline" onClick={() => show(<MealSummary />)}>Nourish Insights</button>
           )}
           <LifeLink />
           <JourneyLink />
@@ -72,7 +72,7 @@ export function Insights() {
             <small>Time logged</small>
             <h2>{spent(s.actual)}</h2>
           </section>
-          <section className="card">
+          <section data-guide="completedCount" className="card">
             <small>Activities completed</small>
             <h2>
               {s.completed} of {s.count}
@@ -106,7 +106,7 @@ export function Insights() {
               ))}
           </section>
           <section className="card stack">
-            <h2>Daily rhythm</h2>
+            <h2 data-guide="dailyRhythm">Daily rhythm</h2>
             {s.dates.map((date) => (
               <div className="row" key={date}>
                 <small>{dateLabel(date, { month: 'short', day: 'numeric' })}</small>
@@ -126,7 +126,7 @@ export function Insights() {
           </p>
           {previous && (
             <details>
-              <summary>Compare with the previous seven days</summary>
+              <summary data-guide="compareWeek">Compare with the previous seven days</summary>
               {[s, previous].map((period) => (
                 <div key={period.dates[0]} className="stack compact">
                   <small>
@@ -146,7 +146,7 @@ export function Insights() {
           )}
           {s.projects.length > 0 && (
             <>
-              <h3>Project time</h3>
+              <h3 data-guide="projectTime">Project time</h3>
               {s.projects.map((p) => (
                 <div className="between" key={p.id}>
                   <span>{p.title}</span>

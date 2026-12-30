@@ -80,7 +80,7 @@ export function Quick({
             : 'Set optional interval check-ins in Settings.'}{' '}
           This timer doesn’t monitor or limit other apps.
         </small>
-        <button className="primary">
+        <button data-guide="beginFocus" className="primary">
           <Play />
           Start focus
         </button>
@@ -267,7 +267,7 @@ export function TimerPrompt() {
   const t = d.timer
   const [seen, mark] = useState('')
   useEffect(() => {
-    if ((tour >= 0 && d.learn?.path === 'quick') || !t || t.guide || modal || t.running === null || quiet(d.prefs, new Date(now))) return
+    if ((tour >= 0 && (d.learn?.path === 'quick' || d.learn?.path === 'complete')) || !t || t.guide || modal || t.running === null || quiet(d.prefs, new Date(now))) return
     const id = t.id + '-' + t.plan
     if (remaining(t, now) === 0) {
       if (id !== seen) {
@@ -374,7 +374,7 @@ export function Controls({ timer, full }: { timer: Timer; full: boolean }) {
     <div className="controls" data-guide="sessionControls">
       {remaining(timer, now) > 0 && (
         <button
-          className="gold"
+          data-guide={running ? "pauseFocus" : "resumeFocus"} className="gold"
           onClick={() =>
             save({ timer: running ? pause(timer, Date.now()) : resume(timer, Date.now()) })
           }
@@ -384,7 +384,7 @@ export function Controls({ timer, full }: { timer: Timer; full: boolean }) {
         </button>
       )}
       <button
-        className="glass"
+        data-guide="finishFocus" className="glass"
         onClick={() => show(<CheckIn item={activeItem(d)} timer={timer} />)}
       >
         <Check />
@@ -392,7 +392,7 @@ export function Controls({ timer, full }: { timer: Timer; full: boolean }) {
       </button>
       {full ? (
         <>
-          <button className="glass" onClick={() => show(<MoreTime timer={timer} />)}>
+          <button data-guide="extendFocus" className="glass" onClick={() => show(<MoreTime timer={timer} />)}>
             <Plus />
             Extend
           </button>
@@ -443,7 +443,7 @@ export function Hero({ full = false, empty }: { full?: boolean; empty?: React.Re
               <i />
               {active}
             </div>
-            <h2>{timer?.title ?? t?.title}</h2>
+            <h2 data-guide="currentActivity">{timer?.title ?? t?.title}</h2>
             <div className="timing">
               <Clock3 />
               {t?.time ? range(t.time, t.minutes) : 'Anytime'}
@@ -571,7 +571,7 @@ export function Focus() {
         )}
         {!d.timer && items.length > 0 && (
           <div className="card stack">
-            <h2>Choose an activity</h2>
+            <h2 data-guide="chooseActivity">Choose an activity</h2>
             {items.map((i) => (
               <button key={i.key} className="between" onClick={() => show(<Details item={i} />)}>
                 <Summary item={i} />

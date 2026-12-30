@@ -13,6 +13,7 @@ for (const tour of ['Quick Tour', 'Complete Guided Tour']) {
       await page.getByRole('checkbox', { name: 'Hands-on practice' }).check()
       await hit(tour)
       const quick = tour === 'Quick Tour'
+      if (!quick) for(let i=0;i<4;i++) await page.locator('.coachActions .primary').click()
       if (quick) {
         await page.locator('.coachActions .primary').click()
         await page.locator('.coachActions .primary').click()
@@ -59,11 +60,11 @@ for (const tour of ['Quick Tour', 'Complete Guided Tour']) {
       expect(await panel.evaluate(el => el.scrollTop)).toBe(offset)
       await back.tap()
       const lesson = page.locator('.coachFoot')
-      await expect(lesson).toContainText(quick ? 'Step 3 of' : 'Step 1 of')
+      await expect(lesson).toContainText(quick ? 'Step 3 of' : 'Step 5 of')
       await open.click()
       await tap('My Life')
       await tap('Return to tour')
-      await expect(lesson).toContainText(quick ? 'Step 3 of' : 'Step 1 of')
+      await expect(lesson).toContainText(quick ? 'Step 3 of' : 'Step 5 of')
       expect(errors).toEqual([])
     })
   }

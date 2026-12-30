@@ -1,5 +1,7 @@
 import { useApp } from './context'
-import { chapters, route, quick, type Step } from './chapters'
+import { legacyLesson } from './course'
+import { iphone } from '../core/device'
+import { chapters, completeSteps, route, quick, type Step } from './chapters'
 import { visible } from '../core/nourish'
 import type { Data } from '../core/model'
 
@@ -55,12 +57,26 @@ function introduction(d: Data, lesson: Step): Step {
       }
     : lesson
 }
+export function migrateGuide(saved: Data['learn'], native = iphone) {
+  if (!saved) return
+  function resolve<T extends { path: string; step: number; lessonId?: string }>(place: T) {
+    if (place.path !== 'complete') return place
+    const id = place.lessonId ?? legacyLesson(place.step, native)
+    const step = Math.max(
+      0,
+      completeSteps.findIndex((s) => s.id === id),
+    )
+    return { ...place, step, lessonId: completeSteps[step].id }
+  }
+  const active = resolve(saved)
+  return { ...active, previousGuide: saved.previousGuide && resolve(saved.previousGuide) }
+}
 export function useGuide() {
   const { d, save, go, guide } = useApp()
-  const progress =
+  const progress: NonNullable<Data['learn']> =
     d.learn?.path === 'quick' && !d.learn.quickVersion
-      ? { ...d.learn, step: oldTopics[d.learn.step] ?? 0 }
-      : (d.learn ?? {
+      ? { ...migrateGuide(d.learn)!, step: oldTopics[d.learn.step] ?? 0 }
+      : (migrateGuide(d.learn) ?? {
           path: 'quick',
           step: 0,
           done: [],
@@ -74,18 +90,24 @@ export function useGuide() {
     const step = Math.min(index, sequence.length - 1)
     const page = path === 'quick' ? introduction(d, sequence[step]).page : sequence[step].page
     const previousGuide =
-      path !== 'quick'
-        ? undefined
-        : progress.path === 'quick'
-          ? progress.previousGuide
-          : progress.finished
-            ? undefined
-            : { path: progress.path, step: progress.step }
+      path === progress.path
+        ? progress.previousGuide
+        : d.learn && !progress.finished
+          ? {
+              path: progress.path,
+              step: progress.step,
+              lessonId: progress.lessonId,
+              hands: progress.hands,
+            }
+          : progress.previousGuide?.path !== path
+            ? progress.previousGuide
+            : undefined
     save({
       tour6: 'started',
       learn: {
         ...progress,
         previousGuide,
+        lessonId: sequence[step].id,
         quickVersion: 2,
         path,
         step,
@@ -95,7 +117,11 @@ export function useGuide() {
         done,
       },
     })
-    go(path !== 'quick' && page === 'Insights' && !d.prefs.insights ? 'Settings' : page)
+    go(
+      path !== 'quick' && path !== 'complete' && page === 'Insights' && !d.prefs.insights
+        ? 'Settings'
+        : page,
+    )
     guide(step)
   }
   function leave(finished: boolean, done = progress.done, skip = false, explore = false) {
@@ -103,12 +129,15 @@ export function useGuide() {
       tour6: finished ? 'finished' : skip ? 'skip' : 'started',
       learn: { ...progress, quickVersion: 2, done, finished, paused: !finished, dismissed: true },
     })
-    go(explore || (finished && progress.path !== 'quick') ? 'Show Me Around' : 'Today')
+    const chapterEnd = finished && progress.path !== 'quick' && progress.path !== 'complete'
+    go(explore || chapterEnd ? 'Show Me Around' : 'Today')
   }
   const sequence = route(progress.path)
   const lesson = sequence[Math.min(progress.step, sequence.length - 1)]
   const step = progress.path === 'quick' ? introduction(d, lesson) : lesson
-  const chapter = chapters.find((c) => c.steps.includes(lesson)) ?? {
+  const chapter: { id: string; name: string; steps: Step[] } = chapters.find((c) =>
+    c.steps.some((s) => s === lesson),
+  ) ?? {
     id: 'quick',
     name: 'Quick Tour',
     steps: quick,
@@ -116,9 +145,7 @@ export function useGuide() {
   function advance() {
     const { path, step: i } = progress
     const done =
-      path !== 'quick' &&
-      (path === 'complete' || path === chapter.id) &&
-      chapter.steps.at(-1) === step
+      path !== 'quick' && path === chapter.id && chapter.steps.at(-1) === step
         ? [...new Set([...progress.done, chapter.id])]
         : progress.done
     if (i + 1 >= sequence.length) leave(true, done)

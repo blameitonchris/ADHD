@@ -1,4 +1,7 @@
 import { useState, type ReactNode } from 'react'
+import { settings } from '../core/nourish'
+import { dinnerData } from './practiceData'
+import { pause } from '../core/timer'
 import { initial } from '../core/schedule'
 import { blank, newSeries } from '../core/model'
 import { dayOf, shift } from '../core/time'
@@ -17,11 +20,11 @@ export function exampleTimer(now: number) {
 const ignore = () => {}
 // The spotlight has the live guide context. The page behind it only gets
 // example records and a frozen clock, even if a real session is in progress.
-export function QuickPreview({ children, target }: { children: ReactNode; target: string }) {
+export function QuickPreview({ children, target, course = false }: { children: ReactNode; target: string; course?: boolean }) {
   const { page, tour, d: real } = useApp()
   const [now] = useState(Date.now)
   const [d] = useState(() => {
-    const data = initial(false)
+    const data = initial(course)
     data.prefs = {
       ...data.prefs,
       setup: true,
@@ -30,6 +33,19 @@ export function QuickPreview({ children, target }: { children: ReactNode; target
       reduce: real.prefs.reduce,
     }
     data.tour6 = 'started'
+    if (course) {
+      data.yours = {...settings(data),options:{summary:true}}
+      if (['pauseFocus','extendFocus','finishFocus','resumeFocus'].includes(target)) {
+        const t = exampleTimer(now)
+        data.timer = target === 'resumeFocus' ? pause(t, now) : t
+      }
+      if (page === 'Insights') {
+        data.projects = dinnerData().projects
+        const ms = 20 * 60000
+        data.sessions = [{id:'sample-session', title:'Make spaghetti', category:'general',
+          start:now-ms, end:now, ms, plan:ms, group:'dinner', key:null, step:null, outcome:'Completed'}]
+      }
+    }
     if (page === 'Planner') data.series.push(newSeries(libraryTrip()))
     if (target === 'sessionControls' || target === 'results') data.timer = exampleTimer(now)
     if (page === 'Journal')
@@ -51,7 +67,7 @@ export function QuickPreview({ children, target }: { children: ReactNode; target
         now,
         tour,
         modal: false,
-        returnToTour: target === 'results' || target === 'taskType' ? undefined : ignore,
+        returnToTour: course || target === 'results' || target === 'taskType' ? undefined : ignore,
         filter: '',
         status: 'Example only',
         draftError: '',

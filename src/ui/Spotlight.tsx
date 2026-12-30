@@ -2,7 +2,8 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { Compass, Pause, ArrowRight } from 'lucide-react'
 import { useApp } from './context'
 import { useGuide } from './useGuide'
-import { chapters, type Step } from './chapters'
+import { visible, option } from '../core/nourish'
+import { chapters, sections, type Step } from './chapters'
 
 const previews: Record<string, string> = {
   add: 'Preview task editor',
@@ -31,9 +32,17 @@ function locationFor(step: Step) {
     }
   }
   const paths = {
+    inbox: 'Journal → Brain Dump → Talk It Out',
+    note: 'Journal → New entry',
     appleStop: 'Planner → Smart Errand Bundling → Saved outings → Use My Location',
-    talk7: 'Today → Quick actions → Talk It Out',
-    review7: 'Today → Quick actions → Talk It Out → Organize My Thoughts',
+    talk7:
+      step.page === 'Journal'
+        ? 'Journal → Brain Dump → Talk It Out'
+        : 'Today → Quick actions → Talk It Out',
+    review7:
+      step.page === 'Journal'
+        ? 'Journal → Brain Dump → Talk It Out → Organize My Thoughts'
+        : 'Today → Quick actions → Talk It Out → Organize My Thoughts',
     view7: 'Today → Quick actions → At a Glance',
     privacy7: 'Settings → Always in View',
     actions: 'Today → Quick actions',
@@ -49,11 +58,23 @@ function locationFor(step: Step) {
     dinner: project,
   }
   const tools: Record<string, string> = {
-    taskType: 'Add task', results: 'Finish', appearance: 'Personalize → Appearance',
-    export: 'Privacy & backups → Export backup', yours10: 'Make ADHD Yours',
-    nourish10: 'Nourish', add: step.page === 'Journal' ? 'New entry' : 'Add task',
-    dump: 'Brain Dump', quick: 'Quick actions', reset: 'Reset my day',
-    focus: 'Quick focus', decide: 'Help Me Decide',
+    mealSummary: 'Nourish Insights',
+    mealPlan: 'Meal Schedule',
+    foodJournal: 'Food Journal',
+    largeText: 'Personalize → Larger text',
+    Auto: 'Personalize → Appearance',
+    taskType: 'Add task',
+    results: 'Finish',
+    appearance: 'Personalize → Appearance',
+    export: 'Privacy & backups → Export backup',
+    yours10: 'Make ADHD Yours',
+    nourish10: 'Nourish',
+    add: step.page === 'Journal' ? 'New entry' : 'Add task',
+    dump: 'Brain Dump',
+    quick: 'Quick actions',
+    reset: 'Reset my day',
+    focus: 'Quick focus',
+    decide: 'Help Me Decide',
   }
   const tool = tools[step.target]
   return step.panel ? paths[step.panel] : step.page + (tool ? ' → ' + tool : '')
@@ -62,15 +83,55 @@ function locationFor(step: Step) {
 function Directions({ step }: { step: Step }) {
   const { d } = useApp()
   if (step.page === 'Insights' && !d.prefs.insights)
-    return <div className="tourPath">Insights is hidden. Open Settings → Personalize → Show Insights.</div>
+    return (
+      <div className="tourPath">
+        Insights is hidden. {step.id && 'This is a sample. '}Open Settings → Personalize → Show
+        Insights.
+      </div>
+    )
+  const keys = [step.target]
+  if (step.panel === 'actions' || step.panel === 'life') keys.push('quick')
+  if (step.panel === 'life') keys.push('life')
+  if (step.panel === 'journey') keys.push('journey')
+  if (['shops', 'tripForm', 'list'].includes(step.panel ?? '')) keys.push('errands')
+  if (['projects', 'projectForm'].includes(step.panel ?? '')) keys.push('projects')
+  if (step.page === 'Journal' && ['inbox', 'talk7', 'review7'].includes(step.panel ?? ''))
+    keys.push('dump', 'talk')
+  if (['mealPlan', 'foodJournal', 'mealSummary', 'nourish10'].includes(step.target))
+    keys.push('nourish')
+  if (step.target.endsWith('9')) keys.push('voice')
+  if (step.target === 'decide') keys.push('suggestions')
+  if (step.target === 'reflect') keys.push('insights')
+  const unavailable =
+    step.id &&
+    (keys.some(
+      (k) =>
+        !visible(d, k) ||
+        d.proactive?.hidden.some((x) => x === k) ||
+        d.journey.disabled.some((x) => x === k),
+    ) ||
+      (step.target === 'mealSummary' && !option(d, 'summary')))
   const [page, ...tools] = locationFor(step).split(' → ')
   return (
     <div className="tourPath" aria-label="Where to find it">
-      <span className="desktopRoute">{page === 'Settings'
-        ? 'Settings (gear beside the bell, top right)'
-        : 'Top menu → ' + page}</span>
-      <span className="mobileRoute">Bottom bar → {page}{page === 'Settings' && ' (gear)'}</span>
+      <span className="desktopRoute">
+        {page === 'Settings' ? 'Settings (gear beside the bell, top right)' : 'Top menu → ' + page}
+      </span>
+      <span className="mobileRoute">
+        Bottom bar → {page}
+        {page === 'Settings' && ' (gear)'}
+      </span>
       {tools.length > 0 && ' → ' + tools.join(' → ')}
+      {unavailable && (
+        <p className="setupHint">
+          Hidden in your setup. This is a sample. To restore it later, open Settings → Make ADHD
+          Yours
+          {step.target === 'mealSummary' &&
+            !option(d, 'summary') &&
+            ' and check Nourish → Nourish in Insights'}
+          .
+        </p>
+      )}
     </div>
   )
 }
@@ -94,6 +155,8 @@ export function Spotlight({
   const index = progress.step,
     quick = progress.path === 'quick',
     last = index === sequence.length - 1
+  const section =
+    progress.path === 'complete' ? sections.find((s) => s.page === step.page) : undefined
   const preview =
     quick &&
     (step.page === 'Journal' && step.target === 'add' ? 'Preview a note' : previews[step.target])
@@ -101,6 +164,7 @@ export function Spotlight({
   const interact =
     !quick &&
     progress.hands &&
+    step.practice !== false &&
     !missing &&
     !['export', 'backup', 'reminders', 'phone'].includes(step.target)
   useLayoutEffect(() => {
@@ -110,7 +174,7 @@ export function Spotlight({
     const selector = '[data-guide="' + step.target + '"]'
     const target = hidden
       ? null
-      : ((step.panel === 'dinner'
+      : ((step.panel && step.panel !== 'projects'
           ? document.querySelector<HTMLElement>('dialog[open] ' + selector)
           : null) ?? document.querySelector<HTMLElement>(selector))
     const sheet = target?.closest('dialog')
@@ -145,8 +209,11 @@ export function Spotlight({
         const size = [w, h, top, bottom, target.offsetHeight].join('/')
         if (size !== lastSize) {
           lastSize = size
-          const inset = Math.max(6, Math.min(h * .12, bottom - top - target.offsetHeight - 420))
-          window.scrollBy({top: target.getBoundingClientRect().top - top - inset, behavior: 'instant'})
+          const inset = Math.max(6, Math.min(h * 0.12, bottom - top - target.offsetHeight - 420))
+          window.scrollBy({
+            top: target.getBoundingClientRect().top - top - inset,
+            behavior: 'instant',
+          })
         }
       }
       const left = x + Math.max(10, parseFloat(css.paddingLeft)),
@@ -279,7 +346,13 @@ export function Spotlight({
       className={quick ? 'tour quickTour' : 'tour'}
       ref={layer}
       aria-labelledby="tourTitle"
-      aria-describedby={quick ? 'tourPosition tourCopy' : 'tourCopy'}
+      aria-describedby={
+        section
+          ? 'coursePosition tourPosition tourCopy'
+          : quick
+            ? 'tourPosition tourCopy'
+            : 'tourCopy'
+      }
       onCancel={(e) => {
         e.preventDefault()
         leave(false)
@@ -308,21 +381,23 @@ export function Spotlight({
       <article className="coach" ref={card}>
         <div className="coachHead">
           <Compass aria-hidden />
-          <span>
-            {progress.path === 'thought'
-              ? 'From Thought to Action'
-              : progress.path === 'talk'
-                ? 'Talk It Out'
-                : progress.path === 'glance'
-                  ? 'Always in View'
-                  : quick
-                    ? step.page + ' · Example'
-                    : 'Chapter ' +
-                      (chapters.indexOf(chapter) + 1) +
-                      ' · ' +
-                      (local + 1) +
-                      '/' +
-                      chapter.steps.length}
+          <span id="coursePosition">
+            {section
+              ? `Section ${sections.indexOf(section) + 1} of 6 · ${section.page}`
+              : progress.path === 'thought'
+                ? 'From Thought to Action'
+                : progress.path === 'talk'
+                  ? 'Talk It Out'
+                  : progress.path === 'glance'
+                    ? 'Always in View'
+                    : quick
+                      ? step.page + ' · Example'
+                      : 'Chapter ' +
+                        (chapters.findIndex((c) => c.id === chapter.id) + 1) +
+                        ' · ' +
+                        (local + 1) +
+                        '/' +
+                        chapter.steps.length}
           </span>
           <button aria-label="Pause tour" onClick={() => leave(false)}>
             <Pause />
@@ -335,6 +410,12 @@ export function Spotlight({
             {step.title}
           </h3>
           <div id="tourCopy">
+            {section && (
+              <small>
+                Lesson {section.steps.findIndex((s) => s.id === step.id) + 1} of{' '}
+                {section.steps.length} · Example
+              </small>
+            )}
             {missing && (
               <p className="tourHint">
                 This control isn’t visible. Check optional tools in Settings or continue to the next
@@ -343,6 +424,7 @@ export function Spotlight({
             )}
             <Directions step={step} />
             <p>{step.copy}</p>
+            {step.transition && <p className="tourPath">{step.transition}</p>}
             {quick && step.more && <p className="setupHint">{step.more}</p>}
             {preview && (
               <button className="outline previewButton" onClick={practice}>
@@ -377,7 +459,7 @@ export function Spotlight({
           >
             Back
           </button>
-          <button className="primary" onClick={quick && last ? finish : advance}>
+          <button className="primary" onClick={(quick || section) && last ? finish : advance}>
             {last ? 'Finish' : 'Next'}
             <ArrowRight />
           </button>

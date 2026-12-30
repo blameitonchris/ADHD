@@ -1,3 +1,5 @@
+import { Favorites } from './Favorites'
+import { FoodJournal, MealSummary, ScheduleMeal } from './Nourish'
 import {libraryTrip} from './QuickPreview'
 import {destination10} from './Stage10'
 import {meal,food,settings} from '../core/nourish'
@@ -96,6 +98,11 @@ function Destination({ step }: { step: Step }) {
           subject={step.panel === 'dinner' ? (step.target === 'whatif' ? 'example' : 'dinner') : ''}
         />
       )
+    case 'mealPlan': return <ScheduleMeal day={today} />
+    case 'foodJournal': return <FoodJournal />
+    case 'mealSummary': return <MealSummary />
+    case 'favorites': return <Favorites />
+    case 'noteText': return <Note />
     case 'quick':
       return <Actions />
     case 'timeline':
@@ -114,6 +121,7 @@ function Destination({ step }: { step: Step }) {
       )
     case 'add':
       return step.page === 'Journal' ? <Note /> : <Editor />
+    case 'repeat':
     case 'task':
     case 'minutes':
     case 'priority':
@@ -141,6 +149,8 @@ function Destination({ step }: { step: Step }) {
       return <Errands />
     case 'reopen':
       return <Trip id={example.id} />
+    case 'beginFocus':
+    case 'fast':
     case 'focus':
     case 'focusTime':
       return <Quick />
@@ -162,6 +172,7 @@ function Destination({ step }: { step: Step }) {
         </Sheet>
       )
     case 'project':
+    case 'milestones':
     case 'projectName':
       return <ProjectForm />
     case 'dump':

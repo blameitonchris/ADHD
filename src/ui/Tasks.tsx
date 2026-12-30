@@ -539,7 +539,7 @@ export function Editor({
         {(!recurring || series) && (
           <>
             <Toggle
-              value={days.length > 0}
+              guide="repeat" value={days.length > 0}
               change={(b) => setDays(b ? [localDate(t.day || dayOf()).getDay()] : [])}
             >
               Repeat weekly

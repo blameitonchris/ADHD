@@ -50,11 +50,12 @@ function App() {
   useEffect(()=>{void callback().then(ok=>{if(ok)show(<VoicePanel tool="connected9"/>)}).catch(()=>show(<VoicePanel tool="connected9"/>))},[])
   const { step, progress } = useGuide()
   const quick = tour >= 0 && progress.path === 'quick'
-  const wasQuick = useRef(false)
+  const course = tour >= 0 && progress.path === 'complete'
+  const wasPreview = useRef(false)
   useEffect(() => {
-    if (wasQuick.current && !quick) document.getElementById('main')?.focus({ preventScroll: true })
-    wasQuick.current = quick
-  }, [quick])
+    if (wasPreview.current && !quick && !course) document.getElementById('main')?.focus({ preventScroll: true })
+    wasPreview.current = quick || course
+  }, [quick, course])
   const comeback = useReturn()
   const [invite, setInvite] = useState(() => {
     if (d.prefs.setup || d.tour6 || d.learn) return false
@@ -139,7 +140,7 @@ function App() {
         </div>
       </header>
       {iphone && <AppleEvents />}
-      {!quick && <ActiveBar />}
+      {!quick && !course && <ActiveBar />}
       {/* Mount each spotlight together with its target after lazy imports resolve. */}
       <Suspense
         fallback={
@@ -148,12 +149,16 @@ function App() {
           </p>
         }
       >
-        <main inert={tour >= 0} className={quick ? 'wrap quickPage' : 'wrap'} id="main" tabIndex={-1}>
+        <main inert={tour >= 0} className={quick || course ? 'wrap quickPage' : 'wrap'} id="main" tabIndex={-1}>
           {tour < 0 && <FirstUse name={page} />}
           {page === 'Today' && tour < 0 && comeback.offer && (
             <WelcomeBack dismiss={comeback.dismiss} />
           )}
-          {quick ? (
+          {course ? (
+            <QuickPreview key={tour} target={step.target} course>
+              {step.panel === 'projects' ? <Planner previewProjects /> : <Screen />}
+            </QuickPreview>
+          ) : quick ? (
             <QuickPreview key={tour} target={step.target}><Screen /></QuickPreview>
           ) : page === 'Planner' && tour >= 0 && step.panel === 'projects' ? (
             <Planner previewProjects />

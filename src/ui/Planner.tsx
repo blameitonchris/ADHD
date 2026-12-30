@@ -63,7 +63,7 @@ export function Planner({ previewProjects = false }: { previewProjects?: boolean
         </div>
       </div>
       <section className="card stack planner">
- {visible(d,'nourish')&&<button className="link mealPlanLink" onClick={()=>show(<ScheduleMeal day={day}/>)}>Meal Schedule</button>}
+ {visible(d,'nourish')&&<button data-guide="mealPlan" className="link mealPlanLink" onClick={()=>show(<ScheduleMeal day={day}/>)}>Meal Schedule</button>}
         <div className="between tools" data-guide="planViews">
           <div className="row">
             <button className="icon" aria-label="Previous" onClick={() => select(shift(day, -step))}>
@@ -79,7 +79,7 @@ export function Planner({ previewProjects = false }: { previewProjects?: boolean
               Today
             </button>
             <input
-              aria-label="Choose date"
+              data-guide="chooseDate" aria-label="Choose date"
               type="date"
               min="1900-01-01"
               max="9999-12-31"

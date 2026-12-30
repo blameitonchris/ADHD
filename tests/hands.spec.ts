@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test'
-import { allSteps, quick } from '../src/ui/chapters'
+import { completeSteps, quick, type Step } from '../src/ui/chapters'
 import { readFileSync } from 'node:fs'
 const destinations: Record<string, string> = {
+  fast:'Quick focus',favorites:'My Favorites',repeat:'Add task',milestones:'New project',mealPlan:'Meal Schedule',beginFocus:'Quick focus',noteText:'New journal entry',foodJournal:'Food Journal',mealSummary:'Nourish Insights',
   nourish10:'Nourish',yours10:'Make ADHD Yours',
   voice9:"Voice Assistants & Connections",alexa9:"Alexa Shopping Assistant",siri9:"Siri Shopping Assistant",errands9:"Voice-Powered Errands",groceries9:"Talk It Out",connected9:"Connected Shopping",
   pins8:'My Favorites',return8:'Gentle Comeback',feedback8:'Report a Problem',calendar8:'Apple Calendar',sync8:'Sync & Devices',
@@ -111,7 +112,7 @@ for (const [width, height, short] of [
     await hit('Show Me Around')
     await p.getByRole('checkbox', { name: 'Hands-on practice' }).check()
     await hit(short ? 'Quick Tour' : 'Complete Guided Tour')
-    const path = short ? quick : allSteps
+    const path:Step[] = short ? quick : completeSteps
     for (const [i, s] of path.entries()) {
       const key = s.target
       const ring = p.locator('.tourRing')
@@ -122,7 +123,9 @@ for (const [width, height, short] of [
         await expect(ring).toBeVisible()
         await expect(ring).toBeDisabled()
         await expect(p.locator('.tourTarget')).toHaveAttribute('data-guide', key)
-      } else if (['reminders', 'export', 'backup', 'phone'].includes(key)) {
+      } else if (!s.practice) {
+        await expect(p.locator('.tourTarget'),s.title).toHaveAttribute('data-guide',key)
+        await expect(ring,s.title).toBeVisible()
         await expect(ring).toBeDisabled()
         await expect(p.locator('#tourCopy')).toContainText('Read only')
       } else {
@@ -184,9 +187,14 @@ for (const [width, height, short] of [
         if (key === 'check-product01') await expect(ring).toBeFocused()
         else await expect(p.locator('.tour h3')).toBeFocused()
       }
+      if (!short) {
+        await expect(p.locator('nav [aria-current=page]')).toHaveText(s.page)
+        await expect(p.locator('.tourTarget')).toHaveAttribute('data-guide',key)
+      }
       console.log(width, i + 1, key)
       await p.locator('.coachActions .primary').click()
     }
+    if (!short) await hit('Explore More Features')
     if (short) {
       await hit('Go to Today')
       await expect(p.locator('[data-guide=timeline]')).toBeVisible()

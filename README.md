@@ -63,13 +63,21 @@ Use **Settings → Privacy & backups → The Safety Net** before moving devices.
 
 ## Show Me Around · Stage 6
 
-Choose **Show Me Around** after Insights, or use the compass row below the main buttons on a phone. Follow the Quick Tour’s 20 guided steps at your own pace, take the Complete Guided Tour, or browse individual chapters. Learn to plan a library trip, use Focus, save notes, read Insights and protect your library. Optional previews use temporary examples. Choose Return to tour to continue. Choose Pause and return through Continue My Tour. Pick a chapter again to restart it.
+Open **Show Me Around** from the navigation menu. On a phone look for the compass row below the main buttons.
+
+- **Quick Tour** introduces the essentials in 20 steps.
+- **Complete Guided Tour** teaches one area at a time. Start on Today, plan tasks and shopping in Planner, run a Focus session, find notes and Talk It Out in Journal, review Insights, then customize Settings. Each lesson shows your section and overall progress.
+- **Browse chapters** or search for a feature to study a single topic. **Real-World Walkthroughs** lets you practice connected tasks such as planning a grocery trip.
+
+Use **Back** for the previous lesson. **Pause** or press Escape to leave. Choose **Continue My Tour** to pick up where you left off. **Restart Complete Guided Tour** starts at Today and keeps your separate chapter records. If you paused before the reorganization, your old lesson may now be grouped with a similar topic.
+
+The Complete Guided Tour uses sample screens even with an empty library. A hidden tool can appear in an example without changing your settings. To use it afterward, follow the setup hint in the lesson.
 
 When a lesson shows a page, look for the gold outline in the top menu on desktop or the bottom bar on a phone. On desktop, Settings is the gear beside the bell. Follow the directions under each lesson title to find the tool yourself later.
 
 On your first visit to a supported page or tool, **How to use this** opens with a short explanation and a first action. Select that heading to hide or reopen the tip. This browser remembers which tips it showed. Tour examples do not mark them as seen.
 
-**Hands-on practice** opens the highlighted tool in a disposable practice session. Tap Quick actions to open the menu, then Return to tour to stay on step 1. Only Next moves the tour forward. You can check and uncheck Paper towels directly on the spotlight. Practice changes disappear when you return. Backup, export, reminder and phone settings are read-only during the tour. Opening a real tool from search or Try it takes you out of the tutorial. The usual save rules apply there.
+**Hands-on practice** opens the highlighted tool in a disposable practice session. Choose Return to tour to stay on the same lesson. Only Next moves the tour forward. You can check and uncheck Paper towels directly on the spotlight. Practice changes disappear when you return. Backup, export, reminder and phone settings are read-only during the tour. Opening a real tool from search or Try it takes you out of the tutorial. The usual save rules apply there.
 
 [Spotlight walkthrough and verification](UPDATE_6_2_TUTORIAL_AND_USABILITY_REPORT.md)
 

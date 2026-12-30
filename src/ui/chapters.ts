@@ -1,3 +1,4 @@
+import { buildCourse } from './course'
 import {iphone} from '../core/device'
 export const talkSearch =
   'i want to talk instead of typing. help me organize my thoughts. make a shopping list from what i say. turn this into a schedule. voice dictation microphone transcript'
@@ -6,6 +7,8 @@ export const glanceSearch =
 
 import type { Page } from './context'
 export type Panel =
+  | 'inbox'
+  | 'note'
   | 'appleStop'
   | 'talk7'
   | 'review7'
@@ -32,7 +35,7 @@ function step(
 ) {
   return { page, target, title, copy, panel, more }
 }
-export type Step = ReturnType<typeof step> & { example?: boolean }
+export type Step = Omit<ReturnType<typeof step>, 'more'> & { more?: string; example?: boolean; id?: string; practice?: boolean; transition?: string }
 const today = step.bind(null, 'Today'),
   plan = step.bind(null, 'Planner'),
   focus = step.bind(null, 'Focus'),
@@ -845,12 +848,14 @@ export const quick = [
     undefined, 'Open Show Me Around for help, What’s New and the Complete Guided Tour.'),
 ]
 export const allSteps = chapters.flatMap((c) => c.steps)
-export function route(path: string) {
+export const sections = buildCourse(chapters, iphone)
+export const completeSteps: Step[] = sections.flatMap(s => s.steps)
+export function route(path: string): Step[] {
   const lesson = chapters.find((c) => c.id === 'everyday')!.steps
   if (path === 'thought') return [0, 1, 2, 4, 5, 7, 10].map((i) => lesson[i])
   if (path === 'talk') return lesson.slice(0, 5)
   if (path === 'glance') return lesson.slice(5)
-  return path === 'complete' ? allSteps : (chapters.find((c) => c.id === path)?.steps ?? quick)
+  return path === 'complete' ? completeSteps : (chapters.find((c) => c.id === path)?.steps ?? quick)
 }
 export const chapterFor: Record<string, string> = {
   decide: 'welcome',

@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
-import { allSteps, chapters } from '../src/ui/chapters'
+import { completeSteps } from '../src/ui/chapters'
 const hit = (p: Page, name: string) => p.getByRole('button', { name, exact: true }).click()
 const menu = (p: Page) => hit(p, 'Show Me Around')
 const next = (p: Page) => p.locator('.tour .primary').click()
@@ -63,7 +63,7 @@ test('all chapters spotlight real controls offline and change only tutorial stat
   await p.reload()
   await menu(p)
   await hit(p, 'Complete Guided Tour')
-  for (const s of allSteps) {
+  for (const s of completeSteps) {
     await expect(p.locator('.tour h3')).toBeFocused()
     await expect(p.locator('.tour h3')).toHaveText(s.title)
     await expect(p.locator('.tourTarget')).toHaveAttribute('data-guide', s.target)
@@ -73,9 +73,10 @@ test('all chapters spotlight real controls offline and change only tutorial stat
     await next(p)
   }
   await expect(p.getByText('Complete Guided Tour complete')).toBeVisible()
+  await hit(p, 'Explore More Features')
   const { learn, tour6, ...after } = await exported(p)
   expect(tour6).toBe('finished')
-  expect(learn.done).toEqual(chapters.map((c) => c.id))
+  expect(learn.done).toEqual(before.learn?.done ?? [])
   expect(after).toEqual(before)
 })
 test('practice toggles an example item without touching shopping data, resumes and restarts', async ({

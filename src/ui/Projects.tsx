@@ -226,7 +226,7 @@ export function ProjectForm({ project, seed = '' }: { project?: Project; seed?: 
           </div>
         ))}
         <button
-          className="link"
+          data-guide="milestones" className="link"
           type="button"
           onClick={() =>
             patch({ milestones: [...p.milestones, { id: uid(), title: '', done: false }] })

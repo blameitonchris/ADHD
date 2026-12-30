@@ -101,3 +101,34 @@ Pause or Escape saves the current step. Reopen Show Me Around and select Continu
 ### Release
 
 Source commit `1b1351968c6887f0ea743a258fa7f3480d0add85` on stage10/usability. [GitHub Pages deployment](https://github.com/blameitonchris/ADHD/actions/runs/52668690299) at `029bf4859a30e512a0e4c7d6abec3ba67399440f` uses cache `7be9a3381e1a8f94`. The release manifest covers the home page and 18 supporting files.
+
+## Complete Guided Tour reorganization
+
+The former web tour followed all 162 entries in the order chapters were added. It sent users back to Planner after Focus for projects and back to Today after Journal for personal tools. Later releases repeated the same introductions.
+
+The previous order was Welcome → Planning → Shopping → Focus → Projects → Journal → Personal growth → Relationships → Insights → Personalization and backups → Proactive Companion → From Obstacle to Progress → Everyday Companion → Polished Companion → Make ADHD Your Own → Voice Everywhere → From Kitchen to Shopping Trip → Nourish & Make ADHD Yours → Make Your Day Your Own. The native catalog also placed its three iPhone chapters after Everyday Companion.
+
+The new 127-lesson web sequence is defined independently in `src/ui/course.ts`. Lessons start with the main page and work toward more specialized uses. The final lesson in each of the first five sections introduces the next section.
+
+| Section | Lessons | What changed |
+| --- | --- | --- |
+| Today | 1–23 | Start with the day, timeline and shortcuts. Group suggestions, getting unstuck, personal growth, relationships and Future Me with everyday decisions. |
+| Planner | 24–56 | Teach dates and tasks first. Move projects ahead of Focus and group schedule adjustments, preparation, shopping and meal planning here. |
+| Focus | 57–70 | Follow a session from choosing an activity to recording the outcome. Cover environments, Body Double and breaks without leaving Focus. |
+| Journal | 71–92 | Bring Brain Dump and the full Talk It Out review flow together. Include activity history, project notes, memories, personal reflection and Food Journal. |
+| Insights | 93–102 | Explain totals, trends, project time, life balance and optional Nourish summaries together. |
+| Settings | 103–127 | Consolidate appearance, layouts, favorites, privacy, backups and platform guidance. Distinguish the website from native or unconfigured integrations. |
+
+The 20-step Quick Tour retains its own route. Browse chapters and feature search keep the full catalog. Search also finds new course titles. Show Me Around → Real-World Walkthroughs offers the spaghetti dinner, thought capture, kitchen to shopping and personalization journeys separately. Native Siri practice remains conditional on the native build.
+
+The course shows the section, lesson within that section and overall step. Continue resumes by lesson ID. A frozen table translates previous web and native positions, including the saved previous guide. Consolidated topics resume at their closest lesson. Unknown IDs fall back to Today. Restart resets the course position. Existing individual chapter records remain intact and advancing through the course never checks off individual chapters.
+
+Examples render with their own records and no access to normal save actions. Practice runs separately, and sensitive settings are read-only. Hidden tools use sample screens with restoration hints. The user's visibility choices remain unchanged.
+
+### Verification and limits
+
+TypeScript and Vite production build passed. All 92 unit tests passed. Across the focused Chromium runs 40 distinct browser checks passed. The main run passed 37 of 38. A 375px directory test timed out waiting for Settings and passed alone on the final build. Two additional phone tests covered touch search, keyboard Back, Escape, Skip, the chapter directory and three optional journeys.
+
+- Checked every lesson and spotlight forward at 320, 390, 768 and 1366 CSS pixels. Exercised every previous lesson at 768. Tested the empty presets and a custom dark, large-text library with hidden tools, tasks, a project, shopping, notes, Focus history and a meal. Compared non-tutorial records before and after.
+- Checked optional practice at 390 and 1024, offline navigation, keyboard focus, interruption, restart, old Projects progress and mapping coverage for 162 web and 198 native positions. The final exit correction was retested through the entire offline and custom flows, including focus on Today and return to Show Me Around.
+- Exercised Quick Tour, chapter navigation, Stage 10 feature cards, practice backups, dinner, thought capture, shopping, personalization, Siri and Alexa guidance, and the web iPhone setup entry point. These were browser checks with emulated viewports and touch. No physical device, native build, screen reader or external voice service was tested.

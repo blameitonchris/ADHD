@@ -254,7 +254,7 @@ export function Shortcuts({ only }: { only?: 'energy' | 'fast' }) {
               <ChevronRight />
             </button>
           </div>
-          <div className="miniOpts">
+          <div data-guide="fast" className="miniOpts">
             {[5, 15, 25].map((n) => (
               <button key={n} onClick={() => show(<Quick minutes={n} />)}>
                 <Play size={14} />

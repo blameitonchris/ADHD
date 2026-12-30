@@ -559,9 +559,9 @@ export function Settings() {
       <div className="settings grid2">
         <div className="stack">
           <section className="card stack">
-            <h2>Personalize</h2>
+            <h2 data-guide="personalize">Personalize</h2>
             <Profile />
-            <Toggle value={p.large} change={(large) => prefs({ large })}>
+            <Toggle guide="largeText" value={p.large} change={(large) => prefs({ large })}>
               Larger text
             </Toggle>
             <Toggle value={p.reduce} change={(reduce) => prefs({ reduce })}>

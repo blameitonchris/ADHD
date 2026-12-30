@@ -625,7 +625,10 @@ export const schema = z
     learn: z
       .object({
         quickVersion: z.literal(2).optional(),
+        lessonId: z.string().optional(),
         previousGuide: z.object({
+          lessonId: z.string().optional(),
+          hands: z.boolean().optional(),
           path: z.string(),
           step: z.number().int().nonnegative(),
         }).optional(),

@@ -1,3 +1,5 @@
+import { Note } from './Journal'
+import { Thoughts } from './Everyday'
 import {QuickPreview, QuickPanel} from './QuickPreview'
 import {destination10} from './Stage10'
 import {visible} from '../core/nourish'
@@ -35,7 +37,7 @@ import {
 } from 'lucide-react'
 import { C, useApp } from './context'
 import { Finder } from './Discover'
-import { chapters, allSteps, quick, type Step } from './chapters'
+import { chapters, allSteps, completeSteps, quick, type Step } from './chapters'
 import { useGuide } from './useGuide'
 import { PracticeSession } from './PracticeSession'
 import { Spotlight } from './Spotlight'
@@ -59,6 +61,7 @@ const icons = [
   Settings,
 ]
 const questions = [
+  ['How does the Complete Guided Tour work?', 'Learn Today, Planner, Focus, Journal, Insights and Settings in order with example data. Choose Back to revisit a lesson or Pause to continue later. For a single topic choose Browse chapters. Real-World Walkthroughs connect several tools in one example.'],
   ['How do I try the Quick Tour?', 'Follow the examples with Next and Back. Preview buttons open practice only. Choose Return to tour to continue. Pause to save your place, then reopen Show Me Around and choose Continue My Tour.'],
  ['How do I log a meal by voice?', 'Choose Nourish → Voice Food Logging. Speak with permission or type what you ate. Review my words shows a proposal. Check the foods, portions and time before Save meal. Reopen Voice Food Logging for interrupted drafts.'],
  ['How do I add a feeling to a meal?', 'Choose Food & Mood or Mindful Eating in Nourish. Select the prompts you want and choose a meal. Optional nutrition has its own meal list and manual fields.'],
@@ -124,6 +127,10 @@ export function Learn() {
     [q, search] = useState(''),
     [hands, toggle] = useState(progress.hands)
   const query = q.trim().toLowerCase().replaceAll("’", "'")
+  const courseMatches = query ? completeSteps.filter(s =>
+    s.title.toLowerCase().replaceAll("’", "'").includes(query) &&
+    !allSteps.some(original => original.title === s.title)
+  ) : []
   const matches = allSteps.filter(
     (s) =>
       (chapters.some((c) => ['premium', 'siri'].includes(c.id) && c.steps.includes(s)) &&
@@ -230,6 +237,7 @@ export function Learn() {
           people who want a little help starting tasks, finding their place after interruptions, and
           adjusting plans as the day changes.
         </p>
+        <p>Quick Tour covers the essentials in 20 steps. The Complete Guided Tour takes you through Today, Planner, Focus, Journal, Insights and Settings with safe examples.</p>
         {progress.finished && (
           <div className="row">
             <CheckCircle2 />{' '}
@@ -256,7 +264,7 @@ export function Learn() {
         {progress.previousGuide && (
           <button className="outline" onClick={() => {
             const previous = progress.previousGuide!
-            start(previous.path, previous.step, hands)
+            start(previous.path, previous.step, previous.hands ?? hands)
           }}>
             Resume previous guide · Step {progress.previousGuide.step + 1}
           </button>
@@ -272,7 +280,7 @@ export function Learn() {
           </button>
           <button className="outline" onClick={() => start('complete', 0, hands)}>
             <Route />
-            Complete Guided Tour
+            {progress.path === 'complete' && d.learn ? 'Restart Complete Guided Tour' : 'Complete Guided Tour'}
           </button>
           <button className="outline" onClick={() => show(<Finder />)}>
             <Sparkles />
@@ -371,16 +379,23 @@ export function Learn() {
         )}
       </section>
       <section className="compassCard stack">
-        <h2>
-          {progress.finished && ['connected', 'complete'].includes(progress.path)
+        <h2>Real-World Walkthroughs</h2>
+        <p>Optional practice across several tools. Choose a goal to follow a separate example.</p>
+        <div className="actions">
+          {chapters.filter(c => ['kitchen','own','ownDay','siri'].includes(c.id)).map(c =>
+            <button key={c.id} className="outline" onClick={() => start(c.id,0,true)}>Practice · {c.name}</button>)}
+          <button className="outline" onClick={() => start('thought',0,true)}>From Thought to Action</button>
+        </div>
+        <h3>
+          {progress.finished && progress.path === 'connected'
             ? 'One obstacle. Five tools. A clear path forward.'
             : 'From Obstacle to Progress'}
-        </h2>
+        </h3>
         <p>
           You’re making spaghetti for dinner. You have the pasta, but you’re out of sauce. Here’s how to
           get what you need and pick up where you left off.
         </p>
-        {progress.finished && ['connected', 'complete'].includes(progress.path) && (
+        {progress.finished && progress.path === 'connected' && (
           <p>You’ve got the sauce. Now you know exactly where to start cooking.</p>
         )}
         <ol className="pathSteps">
@@ -468,9 +483,17 @@ export function Learn() {
           }}
         >
           <summary>
-            {query ? matches.length + ' matches · Clear search' : 'Explore all features'}
+            {query ? matches.length + courseMatches.length + ' matches · Clear search' : 'Explore all features'}
           </summary>
-          {!matches.length && <p>Try a shorter word or browse by chapter below.</p>}
+          {!matches.length && !courseMatches.length && <p>Try a shorter word or browse by chapter below.</p>}
+          {courseMatches.map(s => (
+            <div className="learnResult" key={s.id}>
+              <strong>{s.title}</strong>
+              <button className="outline" onClick={() => start('complete', completeSteps.indexOf(s), hands)}>
+                Complete Guided Tour · {s.page}
+              </button>
+            </div>
+          ))}
           {matches.map((s) => {
             const c = chapters.find((c) => c.steps.includes(s))!
             return (
@@ -571,7 +594,7 @@ function Practice({ step }: { step: Step }) {
         draftError: '',
       }}
     >
-      {panel === 'appleStop' ? (
+      {panel === 'note' ? <Note /> : panel === 'inbox' ? <Thoughts /> : panel === 'appleStop' ? (
         <DestinationEditor practice stop={stores[0]} outing={example.id} />
       ) : panel?.endsWith('7') ? (
         <SevenPractice key={step.target} step={step} />
@@ -613,7 +636,7 @@ function Practice({ step }: { step: Step }) {
     </C.Provider>
   )
 }
-function QuickCompletion() {
+function QuickCompletion({course}: {course:boolean}) {
   const { leave, progress } = useGuide()
   const dialog = useRef<HTMLDialogElement>(null)
   useLayoutEffect(() => {
@@ -626,9 +649,9 @@ function QuickCompletion() {
     <dialog ref={dialog} className="quickComplete" aria-labelledby="completeTitle"
       aria-describedby="completeMessage" onCancel={e=>{e.preventDefault();leave(true)}}>
       <div className="learnHero">
-        <span className="learnTag"><CheckCircle2 aria-hidden/> Quick Tour complete · 20 of 20</span>
+        <span className="learnTag"><CheckCircle2 aria-hidden/> {course ? 'Complete Guided Tour complete · 6 of 6 sections' : 'Quick Tour complete · 20 of 20'}</span>
         <h2 id="completeTitle" tabIndex={-1}>You’re Ready to Find Your Direction</h2>
-        <p id="completeMessage">You’ve explored the essentials. Start with what matters today, take things one step at a time, and make ADHD work for you.</p>
+        <p id="completeMessage">{course ? 'You’ve explored all six areas, from Today to Settings. Try adding your own task, or return to Show Me Around for a Real-World Walkthrough.' : 'You’ve explored the essentials. Start with what matters today, take things one step at a time, and make ADHD work for you.'}</p>
         <p className="quickMotto">Your day. Your path. Your pace.</p>
         <div className="actions">
           <button className="gold" onClick={()=>leave(true)}><Sun/>Go to Today</button>
@@ -643,8 +666,9 @@ export function Tour() {
   const [trying, setTrying] = useState(false)
   const { step, progress } = useGuide()
   const preview = progress.path === 'quick'
+  const course = progress.path === 'complete'
   const { d } = useApp()
-  if (complete) return <QuickCompletion />
+  if (complete) return <QuickCompletion course={course} />
   const hidden = (step.target==='groceries9'&&!visible(d,'talk'))||!visible(d,step.target)||step.target.endsWith("9")&&!visible(d,"voice")||
     (step.page === 'Insights' && !d.prefs.insights) ||
     (['shops', 'tripForm', 'list'].includes(step.panel ?? '') && d.journey.disabled.includes('errands'))
@@ -654,10 +678,14 @@ export function Tour() {
         <PracticeSession step={preview ? {...step, example:true} : step} exit={() => setTrying(false)} />
       ) : (
         <>
-          {preview ? (
+          {course ? (
+            <QuickPreview target={step.target} course>
+              {step.target === 'results' ? <QuickPanel target="results" /> : <Practice step={step} />}
+            </QuickPreview>
+          ) : preview ? (
             <QuickPreview target={step.target}><QuickPanel target={step.target}/></QuickPreview>
           ) : !hidden && <Practice step={step} />}
-          <Spotlight finish={()=>finish(true)} hidden={!preview && hidden} practice={() => setTrying(true)} />
+          <Spotlight finish={()=>finish(true)} hidden={!course && !preview && hidden} practice={() => setTrying(true)} />
         </>
       )}
     </>

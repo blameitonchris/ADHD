@@ -227,7 +227,7 @@ export function Note({
               </select>
             </label>
           )}
-          <label>
+          <label data-guide="noteText">
             {custom?.label ?? 'Your thoughts'}
             <textarea
               rows={6}
@@ -240,7 +240,7 @@ export function Note({
           <MediaList list={media} remove={(n) => setMedia(media.filter((_, i) => n !== i))} />
           {!returnToTour && media.length < 4 && (
             <>
-              <div className="row">
+              <div data-guide="noteMedia" className="row">
                 <label className="outline file">
                   <ImagePlus />
                   Photo
@@ -317,7 +317,7 @@ export function Journal() {
     <div className="journal">
       <Heading title="Journal" subtitle="Your notes, reflections and time together.">
         {visible(d, 'nourish') && (
-          <button className="outline" onClick={() => show(<FoodJournal />)}>Food Journal</button>
+          <button data-guide="foodJournal" className="outline" onClick={() => show(<FoodJournal />)}>Food Journal</button>
         )}
         {visible(d,'dump')&&<button data-guide="dump" className="outline" onClick={() => show(<Thoughts />)}>
           Brain Dump
@@ -349,7 +349,7 @@ export function Journal() {
               </option>
             ))}
           </select>
-          <select aria-label="Entry type" value={kind} onChange={(e) => select(e.target.value)}>
+          <select data-guide="entryType" aria-label="Entry type" value={kind} onChange={(e) => select(e.target.value)}>
             {['All', 'Notes', 'Sessions'].map((k) => (
               <option key={k}>{k}</option>
             ))}
@@ -382,7 +382,7 @@ export function Journal() {
                 <div className="row">
                   <button
                     className="icon"
-                    aria-label="Edit note"
+                    data-guide="editNote" aria-label="Edit note"
                     onClick={() => show(<Note entry={r} />)}
                   >
                     <Pencil />

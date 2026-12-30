@@ -178,7 +178,7 @@ test('invitation, back, pause, reload, skip, resume and saved detailed guide', a
   await hit(p, 'Explore More Features')
   await hit(p, 'Resume previous guide · Step 2')
   await expect(p.locator('.coachFoot')).toContainText('Step 2 of ')
-  await expect(p.locator('.coachHead')).toContainText('Chapter 1')
+  await expect(p.locator('.coachHead')).toContainText('Section 1 of 6')
 })
 
 test('optional previews work offline in an empty library and return to the lesson', async ({
