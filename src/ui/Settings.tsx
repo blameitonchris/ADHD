@@ -56,6 +56,7 @@ export function Profile() {
       </label>
       <strong>Appearance</strong>
       <Choices
+        guide="appearance"
         options={['Light', 'Dark', 'Auto'] as const}
         value={p.theme}
         change={(theme) =>

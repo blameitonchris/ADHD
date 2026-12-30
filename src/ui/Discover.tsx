@@ -522,7 +522,7 @@ export function Discovery({ intro = false }: { intro?: boolean }) {
   return (
     <section className="card stack invitation">
       <h2>Welcome! Would you like a tour?</h2>
-      <p>Try {quick.length} quick stops or explore the complete guide at your own pace.</p>
+      <p>Quick Tour · {quick.length} guided steps. Explore at your own pace.</p>
       <div className="actions">
         <button className="primary" onClick={() => start('quick')}>
           Start Quick Tour

@@ -3,6 +3,16 @@ import { Compass, Pause, ArrowRight } from 'lucide-react'
 import { useGuide } from './useGuide'
 import { chapters, type Step } from './chapters'
 
+const previews: Record<string, string> = {
+  add: 'Preview task editor',
+  quick: 'Explore Quick actions',
+  decide: 'See a sample suggestion',
+  reset: 'Preview a changed day',
+  focus: 'Preview Quick focus',
+  dump: 'Preview Brain Dump',
+  yours10: 'Explore a sample layout',
+}
+
 function locationFor(step: Step) {
   const project = 'Planner → Projects → Make spaghetti'
   if (step.panel === 'dinner') {
@@ -40,7 +50,15 @@ function locationFor(step: Step) {
   return step.panel ? paths[step.panel] : step.page
 }
 
-export function Spotlight({ hidden, practice }: { hidden: boolean; practice: () => void }) {
+export function Spotlight({
+  hidden,
+  practice,
+  finish,
+}: {
+  hidden: boolean
+  practice: () => void
+  finish: () => void
+}) {
   const { progress, chapter, sequence, step, start, advance, leave } = useGuide()
   const layer = useRef<HTMLDialogElement>(null),
     card = useRef<HTMLElement>(null),
@@ -51,6 +69,9 @@ export function Spotlight({ hidden, practice }: { hidden: boolean; practice: () 
   const index = progress.step,
     quick = progress.path === 'quick',
     last = index === sequence.length - 1
+  const preview =
+    quick &&
+    (step.page === 'Journal' && step.target === 'add' ? 'Preview a note' : previews[step.target])
   const local = chapter.steps.indexOf(step)
   const interact =
     !quick &&
@@ -73,8 +94,12 @@ export function Spotlight({ hidden, practice }: { hidden: boolean; practice: () 
     if (target) {
       target.classList.add('tourTarget')
       target.scrollIntoView({ block: 'center', behavior: 'instant' })
-      if (!sheet && innerHeight < 760) {
-        const dy = target.getBoundingClientRect().top - Math.max(48, innerHeight * 0.16)
+      if (!sheet && (quick || innerHeight < 760)) {
+        const rect = target.getBoundingClientRect()
+        const inset = quick
+          ? Math.max(20, Math.min(innerHeight * 0.22, innerHeight - rect.height - 445))
+          : Math.max(48, innerHeight * 0.16)
+        const dy = rect.top - inset
         window.scrollBy({ top: dy, behavior: 'instant' })
       }
     }
@@ -212,13 +237,13 @@ export function Spotlight({ hidden, practice }: { hidden: boolean; practice: () 
       }
       dialog.close()
     }
-  }, [step.target, step.panel, hidden])
+  }, [step.target, step.panel, hidden, quick])
   return (
     <dialog
-      className="tour"
+      className={quick ? 'tour quickTour' : 'tour'}
       ref={layer}
       aria-labelledby="tourTitle"
-      aria-describedby="tourCopy"
+      aria-describedby={quick ? 'tourPosition tourCopy' : 'tourCopy'}
       onCancel={(e) => {
         e.preventDefault()
         leave(false)
@@ -255,7 +280,7 @@ export function Spotlight({ hidden, practice }: { hidden: boolean; practice: () 
                 : progress.path === 'glance'
                   ? 'Always in View'
                   : quick
-                    ? 'Quick tour'
+                    ? step.page + ' · Example'
                     : 'Chapter ' +
                       (chapters.indexOf(chapter) + 1) +
                       ' · ' +
@@ -280,11 +305,18 @@ export function Spotlight({ hidden, practice }: { hidden: boolean; practice: () 
                 step.
               </p>
             )}
-            <div className="tourPath" aria-label="Where to find it">
-              {locationFor(step)}
-            </div>
+            {!quick && (
+              <div className="tourPath" aria-label="Where to find it">
+                {locationFor(step)}
+              </div>
+            )}
             <p>{step.copy}</p>
-            {quick && last && <p className="quickMotto">Your day. Your path. Your pace.</p>}
+            {quick && step.more && <p className="setupHint">{step.more}</p>}
+            {preview && (
+              <button className="outline previewButton" onClick={practice}>
+                {preview}
+              </button>
+            )}
             {interact && (
               <small>
                 {practiceCheck
@@ -297,7 +329,7 @@ export function Spotlight({ hidden, practice }: { hidden: boolean; practice: () 
             {!quick && progress.hands && !interact && !missing && (
               <small>Read only in practice. Choose Next to continue.</small>
             )}
-            {step.more && (
+            {!quick && step.more && (
               <details>
                 <summary>Learn more</summary>
                 <p>{step.more}</p>
@@ -313,15 +345,16 @@ export function Spotlight({ hidden, practice }: { hidden: boolean; practice: () 
           >
             Back
           </button>
-          <button className="primary" onClick={advance}>
-            {last ? (quick ? 'Return to Today' : 'Finish') : 'Next'}
+          <button className="primary" onClick={quick && last ? finish : advance}>
+            {last ? 'Finish' : 'Next'}
             <ArrowRight />
           </button>
         </div>
         <div className="coachFoot">
           <button onClick={() => leave(false, progress.done, true)}>Skip Tour</button>
-          <small>
+          <small id="tourPosition" aria-live="polite">
             Step {index + 1} of {sequence.length}
+            {quick && ' · ' + step.page}
           </small>
         </div>
       </article>

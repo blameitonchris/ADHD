@@ -32,7 +32,7 @@ function step(
 ) {
   return { page, target, title, copy, panel, more }
 }
-export type Step = ReturnType<typeof step>
+export type Step = ReturnType<typeof step> & { example?: boolean }
 const today = step.bind(null, 'Today'),
   plan = step.bind(null, 'Planner'),
   focus = step.bind(null, 'Focus'),
@@ -800,26 +800,49 @@ chapters.push({id:'nourish',name:'Stage 10 — Nourish & Make ADHD Yours',steps:
  personalLesson('12 · Review your day','Choose View Today. Check where the meal card appears. End practice and use Settings to apply your own choices.')
 ]})
 
-// A read-only first day. Keep these separate from the full, interactive chapters.
+// Quick Tour uses the real page controls with a separate, disposable library.
 export const quick = [
-  today('timeline', 'Today & At a Glance',
-    'Start on Today to see your current activity, time left and next appointment. For a simpler view, open Quick actions → At a Glance.'),
-  plan('talk', 'Talk It Out & Brain Dump',
-    'Speak or type dinner ideas in Talk It Out, or jot them in Brain Dump. Use Organize My Thoughts to review tasks, groceries, meals or notes before saving.'),
-  plan('add', 'Planner',
-    'Turn that idea into a plan with Add task. Keep dinner prep flexible and check the day or week for appointments.'),
-  focus('focus', 'Focus',
-    'Start a timer for one small job, like checking what’s in the pantry. Pause, resume or add more time as needed.'),
-  plan('errands', 'Smart Errand Bundling',
-    'Missing ingredients? Group groceries by store, combine errands into one trip and check off items as you shop.'),
-  settings('nourish10', 'Nourish',
-    'With groceries sorted, schedule dinner or log it in Food Journal. Mindful Eating and nutrition tracking are optional.'),
-  journal('add', 'Journal & Insights',
-    'Save a note in Journal about what made dinner easier. Insights summarizes your activity history so you can spot progress.'),
-  settings('yours10', 'Make ADHD Yours',
-    'Keep what helped close by with My Favorites. Try a suggested layout, rearrange Today, or hide and restore tools without losing records.'),
-  settings('safety', "Safety Net & What’s New",
-    'Use Safety Net to check your saves and find local backup and recovery options. Open Show Me Around for detailed tutorials and What’s New.'),
+  today('overview', 'Welcome to Your Day',
+    'Start with today’s date. Your activity card shows what’s on now or next. The timeline lists your day. We’ll use examples and leave your records alone.'),
+  today('add', 'Adding Something to Your Day',
+    'Choose Add task. Try “Return a library book”, tomorrow, 20 minutes. Add to plan saves it to Planner. In this preview, nothing is saved to your library.'),
+  today('quick', 'Help When You Need It',
+    'Open Quick actions to find shortcuts in one place. Try the menu to see where to capture a thought or get help starting.'),
+  today('decide', 'When You Don’t Know What to Do Next',
+    'Open Help Me Decide to see what fits before your next commitment. With ten minutes free, you might pack the book. You choose whether to start.'),
+  today('reset', 'When Plans Change',
+    'Running late? Reset my day lets you move flexible tasks around fixed appointments. Check Preview, then choose Apply new plan or Close to cancel.'),
+  plan('planViews', 'Your Daily & Weekly Plan',
+    'Tasks added on Today appear here too. Pick a date, use Day for details or Week to look ahead, and tap an activity to open it.'),
+  plan('add', 'Plan an Activity',
+    'Choose Add task, name the library trip and set tomorrow’s date and 20 minutes. Leave Start time blank for anytime. Choose Add to plan, then reopen the task to edit it.'),
+  plan('taskType', 'Make Your Plan Work for You',
+    'Keep the library trip Flexible. Pick Fixed for a timed appointment. Further down, use Repeat weekly for routines or Break it down to add a step like “Pack the book”.', 'editor'),
+  plan('planningTools', 'Planning More Than Tasks',
+    'Use Projects for bigger jobs, Smart Errand Bundling to combine stops, or Time budget to check what fits. Meal Schedule sits above the calendar. Explore each in Show Me Around.'),
+  focus('focus', 'Getting Started with Focus',
+    'Ready to go? Choose Quick focus, type “Return a library book” in Activity, set Minutes to 20 and tap Start focus. Practice won’t start a timer.'),
+  focus('sessionControls', 'Pause, Resume or Extend',
+    'In this example, Pause changes to Resume for a break. Extend adds time. Stop records the time but leaves the task open. Choose Finish to report how it went.'),
+  focus('results', 'Save Your Progress',
+    'Finish opens this check-in. Packed the book but didn’t return it? Choose Partially completed. Check the minutes and tap Save progress to record the session in Journal and Insights.'),
+  journal('add', 'A Place for Your Thoughts',
+    'Choose New entry. Write a note, link an activity for its title if you like, then tap Save note. Photos and supported voice memos stay local with your notes and are included in backups.'),
+  journal('dump', 'Capture Thoughts Without Organizing Them First',
+    'In Brain Dump, choose Capture thought, write an idea and tap Save thought. Or use Talk It Out to type or speak if supported. Review tasks, notes, groceries or meals before saving.'),
+  journal('historyFilters', 'Look Back at What You’ve Done',
+    'Choose an activity, then filter by Notes or Sessions to find past entries. Weekly reflection helps you record what worked. An empty list just means there’s nothing to show yet.'),
+  insight('summaryCards', 'Understanding Your Progress',
+    'Compare Planned time with Time logged from recorded sessions. Activities completed counts finished tasks. Zeroes are normal when you’re just starting.'),
+  insight('insightRange', 'Find What Works for You',
+    'Choose a range and end date. Compare Time by category with Daily rhythm to see when you got things done. Look for project time or optional Nourish Insights when available.'),
+  settings('appearance', 'Your Preferences, Your Experience',
+    'Choose Light, Dark or Auto. Try Larger text or Reduce motion for comfort. Check Reminders and Privacy & backups here too. Notifications depend on your device and permission.'),
+  settings('yours10', 'Choose What Works for You',
+    'Open Make ADHD Yours to hide or restore tools without deleting records. Arrange Today, edit My Favorites or preview Simple & Focused, Daily Balance and Everything in Suggested layouts.'),
+  settings('export', 'Keep Your Information Safe',
+    'Check The Safety Net. Choose Export backup and keep the unencrypted file private. Web and Home Screen libraries may differ and don’t sync across devices. Import backup can replace this library.',
+    undefined, 'Open Show Me Around for help, What’s New and the Complete Guided Tour.'),
 ]
 export const allSteps = chapters.flatMap((c) => c.steps)
 export function route(path: string) {

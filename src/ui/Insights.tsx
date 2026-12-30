@@ -24,7 +24,7 @@ export function Insights() {
           title="Insights"
           subtitle="A gentle look at your recorded activities."
           aside={(
-            <div className="insightDates">
+            <div className="insightDates" data-guide="insightRange">
               <select
                 data-guide="range"
                 aria-label="Date range"
@@ -63,7 +63,7 @@ export function Insights() {
         </Heading>
       </div>
       <div className="stack">
-        <div className="grid3 metrics">
+        <div className="grid3 metrics" data-guide="summaryCards">
           <section className="card">
             <small>Planned time</small>
             <h2>{duration(s.planned)}</h2>

@@ -55,7 +55,7 @@ Use **Settings → Privacy & backups → The Safety Net** before moving devices.
 
 ## Stage 6 · Show Me Around
 
-- A permanent compass opens search, common questions, What’s New, a nine-stop Quick Tour and the full set of hands-on chapters.
+- A permanent compass opens search, common questions, What’s New, a 20-step Quick Tour and the full set of hands-on chapters.
 - The spotlight highlights real controls. The example outing lets you try checking an item without changing your own shopping list.
 - Pause, continue, restart chapters and see completed chapters. Progress travels in compatible backups.
 - Open How it works on a What’s New card for a chapter shortcut. Try it takes you to the tool itself.

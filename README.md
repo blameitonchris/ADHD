@@ -63,7 +63,7 @@ Use **Settings → Privacy & backups → The Safety Net** before moving devices.
 
 ## Show Me Around · Stage 6
 
-Choose **Show Me Around** after Insights, or use the compass row below the main buttons on a phone. Follow the nine-stop Quick Tour in about two minutes, take the Complete Guided Tour, or browse individual chapters. The Quick Tour follows a dinner idea from Today through planning, focus, errands, meals and reflection to personalization and backups. It needs no permissions or practice entries. Choose Pause and return through Continue My Tour. Pick a chapter again to restart it.
+Choose **Show Me Around** after Insights, or use the compass row below the main buttons on a phone. Follow the Quick Tour’s 20 guided steps at your own pace, take the Complete Guided Tour, or browse individual chapters. Learn to plan a library trip, use Focus, save notes, read Insights and protect your library. Optional previews use temporary examples. Choose Return to tour to continue. Choose Pause and return through Continue My Tour. Pick a chapter again to restart it.
 
 **Hands-on practice** opens the highlighted tool in a disposable practice session. Tap Quick actions to open the menu, then Return to tour to stay on step 1. Only Next moves the tour forward. You can check and uncheck Paper towels directly on the spotlight. Practice changes disappear when you return. Backup, export, reminder and phone settings are read-only during the tour. Opening a real tool from search or Try it takes you out of the tutorial. The usual save rules apply there.
 
@@ -75,7 +75,7 @@ Open **Planner → Smart Errand Bundling → New shopping trip**. Name the outin
 
 Return to the same editor to resume, review or discard an interrupted draft. Drafts remain local. Before switching browsers or updating, export a private copy under **Settings → Privacy & backups**. Restore Update 6 exports only in an Update 6 compatible build. Earlier builds can omit new fields. A Home Screen installation, Safari tab and a separate preview may each show a different library.
 
-**Settings → What's New** searches features by name or purpose. **Replay Tour** starts the optional nine-stop Quick Tour. The invitation at the bottom of Today can be dismissed.
+**Settings → What's New** searches features by name or purpose. **Replay Tour** starts the optional 20-step Quick Tour. The invitation at the bottom of Today can be dismissed.
 
 See the [Update 6 reliability report](UPDATE_6_RELIABILITY_REPORT.md) for the shopping test, storage limits and iPhone checklist. See the [6.1 investigation](UPDATE_6_1_FINAL_VERIFICATION_REPORT.md) for the original incident and remaining uncertainty.
 

@@ -3532,3 +3532,41 @@ fieldset.compassCard legend {padding-inline:.4rem;font-weight:700;color:var(--sc
     flex: 1;
   }
 }
+
+.quickTour .previewButton {
+  width: 100%;
+  margin-top: 10px;
+  min-height: 44px;
+  padding: 6px;
+}
+.quickTour .setupHint {
+  margin-top: 8px;
+  color: var(--brand);
+  font-size: .88rem;
+}
+.quickTour .coachFoot small {text-align: right;}
+.quickTour .coachHead button, .quickTour .coachFoot button {min-height: 40px;}
+.quickComplete {padding:0; border:1px solid var(--gold); max-width:min(94vw,560px)}
+.quickComplete .learnHero {margin:0}
+.quickComplete h2 {color:#fffbed; font-size:clamp(1.7rem,5vw,2.45rem); outline:none}
+.quickComplete .quickMotto {color:#ffda8e;font:1.65rem/1.35 Pinyon,serif}
+.quickComplete .actions button {min-height:44px;flex:1 1 auto}
+/* Reserve space for the coach when the target is near the foot of a page. */
+.quickPage {padding-bottom: 75vh}
+@media (max-width: 700px) {
+  .quickPage .metrics {gap: 6px}
+  .quickPage .metrics .card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 9px 14px;
+  }
+  .quickPage .metrics h2 {margin:0;font-size:1.25rem}
+}
+@media (max-width: 480px) and (max-height: 680px) {
+  .quickPage .plannerTools {gap: 5px}
+  .quickPage .plannerTools button {font-size: .8rem; padding: 2px; min-height: 38px}
+  .quickPage .plannerTools svg {display:none}
+  .quickTour .coach h3 {font-size: 1.1rem}
+}

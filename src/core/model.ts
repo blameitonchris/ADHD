@@ -624,6 +624,7 @@ export const schema = z
     proactive: proactive.optional(),
     learn: z
       .object({
+        quickVersion: z.literal(2).optional(),
         previousGuide: z.object({
           path: z.string(),
           step: z.number().int().nonnegative(),

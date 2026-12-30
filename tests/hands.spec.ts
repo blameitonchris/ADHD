@@ -187,6 +187,7 @@ for (const [width, height, short] of [
       await p.locator('.coachActions .primary').click()
     }
     if (short) {
+      await hit('Go to Today')
       await expect(p.locator('[data-guide=timeline]')).toBeVisible()
       await hit('Show Me Around')
     }

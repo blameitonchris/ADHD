@@ -339,7 +339,7 @@ export function Journal() {
         <Add text="New entry" action={() => show(<Note group={filter} />)} />
       </Heading>
       <div className="card stack">
-        <div className="row">
+        <div className="row" data-guide="historyFilters">
           <select
             aria-label="Activity history"
             value={filter}

@@ -397,6 +397,7 @@ export function Editor({
           />
         </label>
         <Choices
+          guide="taskType"
           options={['Flexible', 'Fixed'] as const}
           value={t.fixed ? 'Fixed' : 'Flexible'}
           change={(s) =>

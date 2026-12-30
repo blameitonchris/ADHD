@@ -4,7 +4,8 @@ import { useCalendarRefresh } from './ui/Calendar'
 import { iphone } from './core/device'
 import { AppleEvents } from './ui/IPhone'
 import { Glance } from './ui/Glance'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { QuickPreview } from './ui/QuickPreview'
 import { useGuide } from './ui/useGuide'
 import { lazy, Suspense, startTransition } from 'react'
 import { useReturn, WelcomeBack } from './ui/Comeback'
@@ -46,7 +47,13 @@ function App() {
   useCalendarRefresh()
   const { page, go, d, show, tour } = useApp()
   useEffect(()=>{void callback().then(ok=>{if(ok)show(<VoicePanel tool="connected9"/>)}).catch(()=>show(<VoicePanel tool="connected9"/>))},[])
-  const { step } = useGuide()
+  const { step, progress } = useGuide()
+  const quick = tour >= 0 && progress.path === 'quick'
+  const wasQuick = useRef(false)
+  useEffect(() => {
+    if (wasQuick.current && !quick) document.getElementById('main')?.focus({ preventScroll: true })
+    wasQuick.current = quick
+  }, [quick])
   const comeback = useReturn()
   const [invite, setInvite] = useState(() => {
     if (d.prefs.setup || d.tour6 || d.learn) return false
@@ -129,7 +136,7 @@ function App() {
         </div>
       </header>
       {iphone && <AppleEvents />}
-      <ActiveBar />
+      {!quick && <ActiveBar />}
       {/* Mount each spotlight together with its target after lazy imports resolve. */}
       <Suspense
         fallback={
@@ -138,11 +145,13 @@ function App() {
           </p>
         }
       >
-        <main inert={tour >= 0} className="wrap" id="main" tabIndex={-1}>
+        <main inert={tour >= 0} className={quick ? 'wrap quickPage' : 'wrap'} id="main" tabIndex={-1}>
           {page === 'Today' && tour < 0 && comeback.offer && (
             <WelcomeBack dismiss={comeback.dismiss} />
           )}
-          {page === 'Planner' && tour >= 0 && step.panel === 'projects' ? (
+          {quick ? (
+            <QuickPreview key={tour} target={step.target}><Screen /></QuickPreview>
+          ) : page === 'Planner' && tour >= 0 && step.panel === 'projects' ? (
             <Planner previewProjects />
           ) : (
             <Screen key={page} />

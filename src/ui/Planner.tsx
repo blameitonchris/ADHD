@@ -21,6 +21,7 @@ import { Timeline } from './Today'
 export function Planner({ previewProjects = false }: { previewProjects?: boolean } = {}) {
   const { show, d } = useApp()
   const [projects, setProjects] = useState(false)
+  const previewTour = useApp().tour >= 0
   const [day, select] = useState(dayOf())
   const [view, set] = useState<'Day' | 'Week'>('Week')
   const week = Array.from({ length: 7 }, (_, n) => shift(monday(day), n))
@@ -42,7 +43,7 @@ export function Planner({ previewProjects = false }: { previewProjects?: boolean
         <Heading title="Planner" subtitle="Make time for what matters.">
           <Add action={() => show(<Editor day={day} />)} />
         </Heading>
-        <div className="plannerTools" role="group" aria-label="Planning tools">
+        <div className="plannerTools" data-guide="planningTools" role="group" aria-label="Planning tools">
           <TalkButton />
           <LifeLink />
           <JourneyLink tool="errands" />
@@ -63,7 +64,7 @@ export function Planner({ previewProjects = false }: { previewProjects?: boolean
       </div>
       <section className="card stack planner">
  {visible(d,'nourish')&&<button className="link mealPlanLink" onClick={()=>show(<ScheduleMeal day={day}/>)}>Meal Schedule</button>}
-        <div className="between tools">
+        <div className="between tools" data-guide="planViews">
           <div className="row">
             <button className="icon" aria-label="Previous" onClick={() => select(shift(day, -step))}>
               <ChevronLeft />
@@ -108,7 +109,7 @@ export function Planner({ previewProjects = false }: { previewProjects?: boolean
                 <button className="columnTitle" onClick={() => select(s)}>
                   {dateLabel(s)} <ChevronRight />
                 </button>
-                {iphone && <CalendarRows day={s}/>}
+                {iphone && !previewTour && <CalendarRows day={s}/>}
                 {onDay(d, s).map((i) => (
                   <button
                     key={i.key}
@@ -144,7 +145,7 @@ export function Planner({ previewProjects = false }: { previewProjects?: boolean
         )}
       </section>
       <div className="dayDetail">
-        {iphone && <CalendarRows day={day}/> }
+        {iphone && !previewTour && <CalendarRows day={day}/> }
         <Timeline rows={onDay(d, day)} day={day} />
       </div>
     </>

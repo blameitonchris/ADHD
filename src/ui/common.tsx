@@ -156,16 +156,18 @@ export function Add({ action, text = 'Add task' }: { action: () => void; text?: 
   )
 }
 export function Choices<T extends string>({
+  guide,
   options,
   value,
   change,
 }: {
+  guide?: string
   options: readonly T[]
   value: T
   change: (s: T) => void
 }) {
   return (
-    <div className="choices">
+    <div className="choices" data-guide={guide}>
       {options.map((n) => (
         <button
           type="button"

@@ -1,3 +1,4 @@
+import {QuickPreview, QuickPanel} from './QuickPreview'
 import {destination10} from './Stage10'
 import {visible} from '../core/nourish'
 import {search10} from './chapters'
@@ -10,7 +11,7 @@ import { dinnerData } from './practiceData'
 import { Sheet } from './context'
 import { StagePanel, StageLink, tools } from './Proactive'
 import { BridgeLink } from './Intelligence'
-import { useState } from 'react'
+import { useState, useLayoutEffect, useRef } from 'react'
 import {
   Smartphone,
   Compass,
@@ -58,6 +59,7 @@ const icons = [
   Settings,
 ]
 const questions = [
+  ['How do I try the Quick Tour?', 'Follow the examples with Next and Back. Preview buttons open practice only. Choose Return to tour to continue. Pause to save your place, then reopen Show Me Around and choose Continue My Tour.'],
  ['How do I log a meal by voice?', 'Choose Nourish → Voice Food Logging. Speak with permission or type what you ate. Review my words shows a proposal. Check the foods, portions and time before Save meal. Reopen Voice Food Logging for interrupted drafts.'],
  ['How do I add a feeling to a meal?', 'Choose Food & Mood or Mindful Eating in Nourish. Select the prompts you want and choose a meal. Optional nutrition has its own meal list and manual fields.'],
  ['How do layouts work?', 'In Make ADHD Yours, choose Suggested layouts. Preview the changes and apply or cancel. You can undo before leaving the panel.'],
@@ -259,7 +261,7 @@ export function Learn() {
             Resume previous guide · Step {progress.previousGuide.step + 1}
           </button>
         )}
-        <small>Quick Tour · {quick.length} stops · About 2 minutes. Just follow the spotlight.</small>
+        <small>Quick Tour · {quick.length} guided steps. Explore at your own pace.</small>
         <div className="actions">
           <button
             className={d.learn && !progress.finished ? 'outline' : 'gold'}
@@ -611,21 +613,51 @@ function Practice({ step }: { step: Step }) {
     </C.Provider>
   )
 }
+function QuickCompletion() {
+  const { leave, progress } = useGuide()
+  const dialog = useRef<HTMLDialogElement>(null)
+  useLayoutEffect(() => {
+    const el = dialog.current!
+    el.showModal()
+    el.querySelector('h2')!.focus()
+    return () => el.close()
+  }, [])
+  return (
+    <dialog ref={dialog} className="quickComplete" aria-labelledby="completeTitle"
+      aria-describedby="completeMessage" onCancel={e=>{e.preventDefault();leave(true)}}>
+      <div className="learnHero">
+        <span className="learnTag"><CheckCircle2 aria-hidden/> Quick Tour complete · 20 of 20</span>
+        <h2 id="completeTitle" tabIndex={-1}>You’re Ready to Find Your Direction</h2>
+        <p id="completeMessage">You’ve explored the essentials. Start with what matters today, take things one step at a time, and make ADHD work for you.</p>
+        <p className="quickMotto">Your day. Your path. Your pace.</p>
+        <div className="actions">
+          <button className="gold" onClick={()=>leave(true)}><Sun/>Go to Today</button>
+          <button className="outline" onClick={()=>leave(true, progress.done, false, true)}><Compass/>Explore More Features</button>
+        </div>
+      </div>
+    </dialog>
+  )
+}
 export function Tour() {
+  const [complete, finish] = useState(false)
   const [trying, setTrying] = useState(false)
-  const { step } = useGuide()
+  const { step, progress } = useGuide()
+  const preview = progress.path === 'quick'
   const { d } = useApp()
+  if (complete) return <QuickCompletion />
   const hidden = (step.target==='groceries9'&&!visible(d,'talk'))||!visible(d,step.target)||step.target.endsWith("9")&&!visible(d,"voice")||
     (step.page === 'Insights' && !d.prefs.insights) ||
     (['shops', 'tripForm', 'list'].includes(step.panel ?? '') && d.journey.disabled.includes('errands'))
   return (
     <>
       {trying ? (
-        <PracticeSession step={step} exit={() => setTrying(false)} />
+        <PracticeSession step={preview ? {...step, example:true} : step} exit={() => setTrying(false)} />
       ) : (
         <>
-          {!hidden && <Practice step={step} />}
-          <Spotlight hidden={hidden} practice={() => setTrying(true)} />
+          {preview ? (
+            <QuickPreview target={step.target}><QuickPanel target={step.target}/></QuickPreview>
+          ) : !hidden && <Practice step={step} />}
+          <Spotlight finish={()=>finish(true)} hidden={!preview && hidden} practice={() => setTrying(true)} />
         </>
       )}
     </>

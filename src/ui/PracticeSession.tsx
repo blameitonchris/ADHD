@@ -1,3 +1,4 @@
+import {libraryTrip} from './QuickPreview'
 import {destination10} from './Stage10'
 import {meal,food,settings} from '../core/nourish'
 import {VoicePanel,voiceTools} from './Voice'
@@ -43,6 +44,9 @@ function practiceData() {
 }
 function Destination({ step }: { step: Step }) {
   const { d, now, show } = useApp()
+  if (step.target === 'add' && step.page !== 'Journal' && step.example)
+    return <Editor draft={libraryTrip()} />
+  if (step.target === 'focus' && step.example) return <Quick minutes={20} />
   const { rows, today } = agenda(d, now)
   const tool = [...life, ...journey].find(([key]) => key === step.target)
   if (
@@ -235,6 +239,12 @@ function openTarget(key: string) {
 export function PracticeSession({ step, exit }: { step: Step; exit: () => void }) {
   const app = useApp()
   const [data, setData] = useState(() =>
+    step.example ? (() => {
+      const sample = initial(false)
+      sample.prefs.setup = true
+      sample.series.push(newSeries({...blank(dayOf()),title:'Pack the library book',minutes:5}))
+      return sample
+    })() :
     step.panel?.endsWith('7') || ['talk', 'glance'].includes(step.target)
       ? sampleDay()
       : step.panel === 'dinner'

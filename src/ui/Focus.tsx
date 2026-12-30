@@ -196,7 +196,7 @@ export function CheckIn({
             />
           </label>
         )}
-        <div className="grid2">
+        <div className="grid2" data-guide="results">
           {outcomes.map((o) => (
             <button
               type="button"
@@ -263,11 +263,11 @@ export function CheckIn({
   )
 }
 export function TimerPrompt() {
-  const { d, now, show, modal } = useApp()
+  const { d, now, show, modal, tour } = useApp()
   const t = d.timer
   const [seen, mark] = useState('')
   useEffect(() => {
-    if (!t || t.guide || modal || t.running === null || quiet(d.prefs, new Date(now))) return
+    if ((tour >= 0 && d.learn?.path === 'quick') || !t || t.guide || modal || t.running === null || quiet(d.prefs, new Date(now))) return
     const id = t.id + '-' + t.plan
     if (remaining(t, now) === 0) {
       if (id !== seen) {
@@ -288,7 +288,7 @@ export function TimerPrompt() {
       mark(n.id)
       show(<IntervalCheck timer={t} text={n.text} />)
     }
-  }, [d, t, now, modal, seen, show])
+  }, [d, t, now, modal, seen, show, tour])
   return null
 }
 function IntervalCheck({ timer, text }: { timer: Timer; text: string }) {
@@ -371,7 +371,7 @@ export function Controls({ timer, full }: { timer: Timer; full: boolean }) {
     })
   }
   return (
-    <div className="controls">
+    <div className="controls" data-guide="sessionControls">
       {remaining(timer, now) > 0 && (
         <button
           className="gold"

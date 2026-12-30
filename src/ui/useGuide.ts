@@ -3,73 +3,72 @@ import { chapters, route, quick, type Step } from './chapters'
 import { visible } from '../core/nourish'
 import type { Data } from '../core/model'
 
+// Keep a paused introduction at the corresponding topic after the nine-stop release.
+const oldTopics = [0, 13, 6, 9, 8, 8, 14, 18, 19]
+
 function introduction(d: Data, lesson: Step): Step {
-  const restore = (copy: string): Step => ({
-    ...lesson,
-    page: 'Settings',
-    target: 'yours10',
-    copy,
-  })
-  switch (lesson.target) {
-    case 'timeline':
-      return {
-        ...lesson,
-        target: visible(d, 'timeline') ? 'timeline' : 'todayDate',
-        copy: visible(d, 'quick')
-          ? lesson.copy
-          : 'Today shows your day and current activity. For At a Glance, restore Quick actions under Settings → Make ADHD Yours → Today Dashboard.',
-      }
-    case 'talk':
-      if (!visible(d, 'talk'))
-        return restore(
-          'Capture dinner ideas by voice or text and review them before saving. Restore Talk It Out under Voice & Connections' +
-            (visible(d, 'dump')
-              ? ' or use Brain Dump in Journal.'
-              : ' and Brain Dump under Journaling & Reflection.'),
-        )
-      return {
-        ...lesson,
-        copy: visible(d, 'dump')
-          ? lesson.copy
-          : 'Speak or type dinner ideas in Talk It Out. Review tasks, groceries, meals or notes before saving. Restore Brain Dump in Settings → Make ADHD Yours → Journaling & Reflection.',
-        more: visible(d, 'dump')
-          ? 'In Journal → Brain Dump, choose Review text in Talk It Out to organize a draft.'
-          : undefined,
-      }
-    case 'errands':
-      if (!visible(d, 'errands'))
-        return restore(
-          'Group groceries by store and check them off on one trip. Restore Smart Errand Bundling under Shopping & Errands.',
-        )
-      break
-    case 'nourish10':
-      if (!visible(d, 'nourish'))
-        return {
-          ...lesson,
-          copy: 'Nourish is optional for planning meals and keeping a Food Journal. Choose Restore Nourish and turn it on under Wellness & Nourish.',
-        }
-      break
-    case 'add':
-      if (lesson.page === 'Journal' && !visible(d, 'insights'))
-        return {
-          ...lesson,
-          copy: 'Note what made dinner easier in Journal. To see activity summaries, restore Insights in Settings → Make ADHD Yours → Journaling & Reflection.',
-        }
-      break
+  const hidden: string[] = []
+  const check = (key: string, label: string) => {
+    if (!visible(d, key)) hidden.push(label)
   }
-  return lesson
+  switch (lesson.target) {
+    case 'overview':
+      check('timeline', 'Today Dashboard → Upcoming activities')
+      break
+    case 'quick':
+      check('quick', 'Today Dashboard → Quick actions')
+      break
+    case 'decide':
+      check('decide', 'Companion Tools → Help Me Decide')
+      check('suggestions', 'Today Dashboard → Helpful suggestions')
+      break
+    case 'planningTools':
+      check('projects', 'Projects')
+      check('budget', 'Time budget')
+      check('errands', 'Smart Errand Bundling')
+      check('nourish', 'Nourish for Meal Schedule')
+      break
+    case 'dump':
+      check('dump', 'Journaling & Reflection → Brain Dump')
+      check('talk', 'Voice & Connections → Talk It Out')
+      check('nourish', 'Wellness & Nourish → Nourish')
+      break
+    case 'historyFilters':
+      check('reflect', 'Journaling & Reflection → Weekly reflection')
+      if (!d.prefs.insights) hidden.push('Insights for Weekly reflection')
+      break
+    case 'summaryCards':
+    case 'insightRange':
+      if (!d.prefs.insights)
+        return {
+          ...lesson,
+          more: 'Insights is hidden. Restore it in Settings → Personalize → Show Insights.',
+        }
+  }
+  return hidden.length
+    ? {
+        ...lesson,
+        more:
+          'Hidden in your setup. Restore in Settings → Make ADHD Yours → ' +
+          hidden.join(', ') +
+          '.',
+      }
+    : lesson
 }
 export function useGuide() {
   const { d, save, go, guide } = useApp()
-  const progress = d.learn ?? {
-    path: 'quick',
-    step: 0,
-    done: [],
-    finished: false,
-    paused: false,
-    hands: false,
-    dismissed: !!d.tour6,
-  }
+  const progress =
+    d.learn?.path === 'quick' && !d.learn.quickVersion
+      ? { ...d.learn, step: oldTopics[d.learn.step] ?? 0 }
+      : (d.learn ?? {
+          path: 'quick',
+          step: 0,
+          done: [],
+          finished: false,
+          paused: false,
+          hands: false,
+          dismissed: !!d.tour6,
+        })
   function start(path: string, index = 0, hands = progress.hands, done = progress.done) {
     const sequence = route(path)
     const step = Math.min(index, sequence.length - 1)
@@ -87,6 +86,7 @@ export function useGuide() {
       learn: {
         ...progress,
         previousGuide,
+        quickVersion: 2,
         path,
         step,
         hands,
@@ -95,15 +95,15 @@ export function useGuide() {
         done,
       },
     })
-    go(page === 'Insights' && !d.prefs.insights ? 'Settings' : page)
+    go(path !== 'quick' && page === 'Insights' && !d.prefs.insights ? 'Settings' : page)
     guide(step)
   }
-  function leave(finished: boolean, done = progress.done, skip = false) {
+  function leave(finished: boolean, done = progress.done, skip = false, explore = false) {
     save({
       tour6: finished ? 'finished' : skip ? 'skip' : 'started',
-      learn: { ...progress, done, finished, paused: !finished, dismissed: true },
+      learn: { ...progress, quickVersion: 2, done, finished, paused: !finished, dismissed: true },
     })
-    go(finished && progress.path !== 'quick' ? 'Show Me Around' : 'Today')
+    go(explore || (finished && progress.path !== 'quick') ? 'Show Me Around' : 'Today')
   }
   const sequence = route(progress.path)
   const lesson = sequence[Math.min(progress.step, sequence.length - 1)]
