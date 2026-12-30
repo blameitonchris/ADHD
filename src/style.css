@@ -3195,6 +3195,22 @@ dialog.tour::backdrop {
   min-height: 44px;
   padding: 6px 10px;
 }
+.practiceBar .practiceBack {
+  margin-left: auto;
+  padding-inline: 6px;
+  min-width: 44px;
+  color: var(--brand);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 400px) {
+  .practiceBar strong { font-size: .8rem; }
+  .practiceBar { gap: 5px; flex-wrap: wrap; }
+  .practiceBar button { padding-inline: 5px; }
+}
 dialog[data-practice] {
   scroll-padding-top: 76px;
 }

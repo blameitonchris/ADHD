@@ -81,7 +81,13 @@ function navigable(node: ReactNode) {
 }
 const controls = 'button,input,textarea,select,summary,a[href]'
 function PanelFlow({ root }: { root: ReactNode }) {
-  const app = useApp()
+  const { close } = useApp()
+  const flow = usePanelTrail(close, true)
+  return <PanelStack root={root} flow={flow} />
+}
+
+// Practice keeps its own trail in memory. Regular panels also follow browser Back.
+export function usePanelTrail(exit: () => void, browserHistory = false) {
   const [trail, set] = useState<ReactNode[]>([])
   const places = useRef<{ current: Place | null }[]>([])
   const [id] = useState(uid)
@@ -96,6 +102,7 @@ function PanelFlow({ root }: { root: ReactNode }) {
     return () => document.removeEventListener('click', track, true)
   }, [])
   useLayoutEffect(() => {
+    if (!browserHistory) return
     function popped(event: PopStateEvent) {
       leaving.current = false
       const n = event.state?.panelId === id ? event.state.depth : 0
@@ -106,16 +113,16 @@ function PanelFlow({ root }: { root: ReactNode }) {
       window.removeEventListener('popstate', popped)
       if (history.state?.panelId === id) history.go(-history.state.depth)
     }
-  }, [id])
+  }, [id, browserHistory])
   function back() {
     if (leaving.current) return
-    if (history.state?.panelId === id) {
+    if (browserHistory && history.state?.panelId === id) {
       leaving.current = true
       history.back()
     } else set((old) => old.slice(0, -1))
   }
   function push(node: ReactNode) {
-    if (!node) return depth ? back() : app.close()
+    if (!node) return depth ? back() : exit()
     const el = document.querySelector<HTMLDialogElement>('dialog[open]')
     if (el)
       places.current[depth].current = {
@@ -128,9 +135,15 @@ function PanelFlow({ root }: { root: ReactNode }) {
         expanded: Array.from(el.querySelectorAll('details'), (d) => d.open),
       }
     places.current.length = depth + 1
-    history.pushState({ panelId: id, depth: depth + 1 }, '')
+    if (browserHistory) history.pushState({ panelId: id, depth: depth + 1 }, '')
     set((old) => [...old, node])
   }
+  return { trail, places, push, back, set }
+}
+export function PanelStack({root, flow}: { root: ReactNode; flow: ReturnType<typeof usePanelTrail> }) {
+  const app = useApp()
+  const { trail, places, push, back, set } = flow
+  const depth = trail.length
   return (
     <>
       {[root, ...trail].map((node, i) => {
@@ -165,11 +178,13 @@ export function Sheet({
   title,
   children,
   back,
+  practiceBack,
   wide = false,
 }: {
   title: string
   children: ReactNode
   back?: () => void
+  practiceBack?: () => void
   wide?: boolean
 }) {
   const ref = useRef<HTMLDialogElement>(null)
@@ -188,7 +203,9 @@ export function Sheet({
     return () => el.close()
   }, [frame?.covered])
   if (frame?.covered) return null
-  const dismiss = returnToTour ?? frame?.back ?? back ?? close
+  const dismiss = returnToTour
+    ? practiceBack ?? frame?.back ?? returnToTour
+    : frame?.back ?? back ?? close
   return (
     <dialog
       ref={ref}
@@ -207,6 +224,9 @@ export function Sheet({
         {returnToTour && (
           <div className="practiceBar">
             <strong>Practice</strong>
+            <button type="button" className="practiceBack" onClick={dismiss}>
+              Back
+            </button>
             <button className="outline" onClick={returnToTour}>
               Return to tour
             </button>
@@ -214,7 +234,7 @@ export function Sheet({
         )}
         <div className="between">
           <h2>{title}</h2>
-          {frame?.back && (
+          {!returnToTour && frame?.back && (
             <button className="link flowBack" onClick={dismiss}>
               Back
             </button>

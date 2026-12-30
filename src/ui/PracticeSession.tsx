@@ -8,8 +8,8 @@ import { sampleDay, SevenPractice } from './SevenPractice'
 import { dinnerData } from './practiceData'
 import { StagePanel } from './Proactive'
 import { Bridge } from './Intelligence'
-import { useLayoutEffect, useState, type ReactNode } from 'react'
-import { C, Sheet, useApp } from './context'
+import { useLayoutEffect, useState } from 'react'
+import { C, Sheet, useApp, PanelStack, usePanelTrail, type Page } from './context'
 import type { Step } from './chapters'
 import { example, stores } from './practiceData'
 import { agenda, initial } from '../core/schedule'
@@ -17,13 +17,14 @@ import { newSeries, blank, type Data } from '../core/model'
 import { dayOf } from '../core/time'
 import { Actions, Budget, Rescue, Momentum, Thoughts, Reflection } from './Everyday'
 import { Decide, Simplify, Book } from './Intelligence'
-import { Timeline, Shortcuts } from './Today'
+import { Today, Timeline, Shortcuts } from './Today'
 import { Planner } from './Planner'
 import { Editor } from './Tasks'
 import { Reset } from './Reset'
 import { Hub, menu as life } from './Life'
 import { Errands, Journey, Trip, TripForm, menu as journey } from './Journey'
-import { Quick } from './Focus'
+import { Glance } from './Glance'
+import { Quick, Focus } from './Focus'
 import { BodyDouble, Rooms } from './Companion'
 import { Projects, ProjectForm } from './Projects'
 import { Note } from './Journal'
@@ -260,7 +261,8 @@ export function PracticeSession({ step, exit }: { step: Step; exit: () => void }
         }
         return data})(),
   )
-  const [panel, show] = useState<ReactNode>(null)
+  const flow = usePanelTrail(exit)
+  const show = flow.push
   const [status, tell] = useState('Try it here. Nothing goes into your library.')
   const [prompt, confirm] = useState<Parameters<typeof app.confirm>[0] | null>(null)
   const message = (text: string) =>
@@ -278,7 +280,7 @@ export function PracticeSession({ step, exit }: { step: Step; exit: () => void }
     tell('Updated this example only. Your library is unchanged.')
     after?.()
   }
-  useLayoutEffect(() => openTarget(step.target), [step])
+  useLayoutEffect(() => openTarget(step.target), [step.target])
   const navigate = () => message('This opens another page in the app. Your practice stays here.')
   return (
     <C.Provider
@@ -296,7 +298,12 @@ export function PracticeSession({ step, exit }: { step: Step; exit: () => void }
         save,
         show,
         confirm,
-        go: navigate,
+        go: (page: Page) => {
+          if (page === 'At a Glance') return show(<Sheet title="At a Glance"><Glance /></Sheet>)
+          if (page === 'Today') return show(<Sheet title="Your sample day" wide><Today /></Sheet>)
+          if (page === 'Focus') return show(<Sheet title="Focus" wide><Focus /></Sheet>)
+          navigate()
+        },
         guide: navigate,
         history: navigate,
         prefs: (patch) => save({ prefs: { ...data.prefs, ...patch } }),
@@ -310,9 +317,9 @@ export function PracticeSession({ step, exit }: { step: Step; exit: () => void }
         close: () => message('Practice complete. Your own information hasn’t changed.'),
       }}
     >
-      {panel ?? <Destination step={step} />}
+      <PanelStack root={<Destination step={step} />} flow={flow} />
       {prompt && (
-        <Sheet title={prompt.title} back={() => confirm(null)}>
+        <Sheet title={prompt.title} practiceBack={() => confirm(null)}>
           <p>{prompt.message}</p>
           <button className="outline" onClick={() => confirm(null)}>
             Cancel

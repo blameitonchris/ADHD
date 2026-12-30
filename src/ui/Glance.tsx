@@ -81,7 +81,7 @@ export function GlanceSettings() {
   )
 }
 export function Glance() {
-  const { d, save, prefs, now, go, show } = useApp()
+  const { d, save, prefs, now, go, show, returnToTour } = useApp()
   const p = d.prefs.glance ?? base,
     t = d.timer
   const { today, live, open } = agenda(d, now)
@@ -112,7 +112,7 @@ export function Glance() {
   return (
     <div className={'glance7 stack ' + (p.compact ? 'mini7' : '')}>
       <div className="between">
-        <h1>At a Glance</h1>
+        {returnToTour ? <strong>Today</strong> : <h1>At a Glance</h1>}
         <button
           className="icon"
           aria-label="Always in View settings"
@@ -121,7 +121,7 @@ export function Glance() {
           <Settings2 />
         </button>
       </div>
-      {iphone && p.next && <CalendarRows day={dayOf()} privateView/>}
+      {iphone && !returnToTour && p.next && <CalendarRows day={dayOf()} privateView/>}
       <section className="now7 stack" data-guide="current7">
         <strong>
           {t

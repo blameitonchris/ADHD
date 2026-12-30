@@ -180,6 +180,9 @@ test('directory, shortcut and seven isolated connected steps', async ({ page: p 
   await p.locator('.discovery').getByText('Try it').click()
   await expect(p.getByRole('dialog', { name: 'Talk It Out' })).toBeVisible()
   await hit(p, 'Close')
+  const news = p.getByRole('dialog', { name: "What's New" })
+  await expect(news.getByRole('searchbox')).toHaveValue('Help me organize my thoughts')
+  await news.getByRole('button', { name: 'Close', exact: true }).click()
   await hit(p, 'Try From Thought to Action')
   for (let i = 0; i < 7; i++) {
     await expect(p.locator('.tourRing')).toBeVisible()

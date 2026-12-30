@@ -140,6 +140,7 @@ for (const [width, height, short] of [
           expect(expected, key).toBeTruthy()
           await expect(dialog, key).toHaveAttribute('aria-label', expected)
           const returnButton = dialog.getByRole('button', { name: 'Return to tour' })
+          await expect(dialog.locator(".practiceBack")).toHaveCSS("text-decoration-line", "underline")
           await expect(returnButton).toBeVisible()
           await expect(returnButton).toHaveCSS('border-top', '2px solid rgb(255, 218, 142)')
           await expect(returnButton).toHaveCSS('box-shadow', /24px/)
